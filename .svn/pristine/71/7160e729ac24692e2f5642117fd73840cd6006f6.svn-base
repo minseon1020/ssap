@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.future.my.mapper.SystemMapper">
+
+    <!-- 제조사 목록 (패널 제조사만) -->
+    <select id="selectPanelManufacturers" resultType="com.future.my.system.ManufacturerDto">
+        SELECT MF_ID as "mfId", MF_NAME as "mfName"
+        FROM MANUFACTURER
+        WHERE PROD_TYPE = 'PNL'
+        ORDER BY MF_NAME ASC
+    </select>
+
+    <!-- 패널 모델 목록 (제조사 ID 기준 조회) -->
+    <select id="selectPanelModelsByMfId" resultType="string">
+        SELECT PNL_NAME
+        FROM PANEL_INFO
+        WHERE MF_ID = #{mfId}
+        ORDER BY PNL_NAME ASC
+    </select>
+
+    <!-- 국가 목록 (ISO_ALPHA2) -->
+    <select id="selectCountrysList" resultType="com.future.my.map.vo.CountryVO">
+        SELECT ALPHA2 AS "code", ENG_NAME AS "name", KOR_NAME AS "korName"
+        FROM ISO_ALPHA2
+        ORDER BY ENG_NAME ASC
+    </select>
+
+    <!-- 내 발전소 목록 조회 -->
+    <select id="selectSystemsList" resultType="com.future.my.system.CustSysDto">
+        SELECT
+            c.CUST_SYS_ID as "custSysId",
+            NVL(c.SYSTEM_NAME, '발전소 ' || SUBSTR(c.CUST_SYS_ID, 3) || ' (' || TO_CHAR(c.INSTALL_DATE, 'YYYY-MM-DD') || ')') as "systemName",
+            c.INSTALL_DATE as "installDate",
+            c.LAT as "lat",
+            c.LON as "lon",
+            c.PNL_CNT as "panelCount",
+            -- PNL_CNT * PNL_POWER (W -> kW 변환 / 1000)
+            -- PANEL_INFO의 개당 출력이 PNL_POWER 컬럼임
+            ROUND((c.PNL_CNT * p.PNL_POWER) / 1000, 2) as "totalOutput"
+        FROM CUST_SYS c
+        LEFT JOIN PANEL_INFO p ON c.PNL_ID = p.PNL_ID
+        WHERE c.CUST_ID = #{custId}
+          AND (c.DEL_YN IS NULL OR c.DEL_YN = 'N')
+        ORDER BY c.CUST_SYS_ID DESC
+    </select>
+    <!-- 시스템 상세 조회 -->
+    <select id="selectSystemDetail" resultType="com.future.my.system.CustSysDetailDto">
+        SELECT
+            cs.CUST_SYS_ID as "custSysId",
+            NVL(cs.SYSTEM_NAME, '발전소 ' || SUBSTR(cs.CUST_SYS_ID, 3) || ' (' || TO_CHAR(cs.INSTALL_DATE, 'YYYY-MM-DD') || ')') as "systemName",
+            m.MF_NAME as "manufacturerName",
+            p.PNL_NAME as "panelName",
+            cs.PNL_CNT as "panelCount",
+            cs.PNL_CNT * p.PNL_POWER as "panelMaxPower",
+            cs.INV_CNT * i.INV_POWER as "inverterMaxPower",
+            ioc.ENG_NAME as "countryName",
+            cs.ALPHA2 as "alpha2",
+            cs.REGION_CODE as "regionCode",
+            cs.LAT as "lat",
+            cs.LON as "lon",
+            cs.INSTALL_DATE as "installDate"
+        FROM CUST_SYS cs
+        LEFT JOIN PANEL_INFO p ON cs.PNL_ID = p.PNL_ID
+        LEFT JOIN INVERTER_INFO i ON cs.INV_ID = i.INV_ID
+        LEFT JOIN MANUFACTURER m ON p.MF_ID = m.MF_ID
+        LEFT JOIN ISO_ALPHA2 ioc ON cs.ALPHA2 = ioc.ALPHA2
+        WHERE cs.CUST_SYS_ID = #{custSysId}
+    </select>
+
+    <!-- 발전소 등록 -->
+    <insert id="insertCustomerSystem">
+        <selectKey keyProperty="custSysId" resultType="string" order="BEFORE">
+            SELECT 'CS' || LPAD(NVL(MAX(TO_NUMBER(SUBSTR(CUST_SYS_ID, 3))), 0) + 1, 6, '0')
+            FROM CUST_SYS
+        </selectKey>
+        INSERT INTO CUST_SYS (
+            CUST_SYS_ID,
+            CUST_ID,
+            SYSTEM_NAME,
+            PNL_ID,
+            INV_ID,    -- 필수(NOT NULL)
+            PNL_CNT,
+            LAT,       -- 컬럼명 수정 (LATITUDE -> LAT)
+            LON,       -- 컬럼명 수정 (LONGITUDE -> LON)
+            INSTALL_DATE,
+            ALPHA2,    -- 국가 코드 (필수)
+            REGION_CODE, -- 우편번호
+            DEL_YN
+        ) VALUES (
+            #{custSysId, jdbcType=VARCHAR},
+            #{custId, jdbcType=VARCHAR},
+            #{systemName, jdbcType=VARCHAR},
+            NVL(
+                (SELECT PNL_ID FROM PANEL_INFO WHERE PNL_NAME = #{panelName, jdbcType=VARCHAR} AND ROWNUM = 1),
+                (SELECT PNL_ID FROM PANEL_INFO WHERE ROWNUM = 1)
+            ),
+            (SELECT INV_ID FROM INVERTER_INFO WHERE ROWNUM = 1), -- 임시 인버터 ID
+            #{panelCount, jdbcType=NUMERIC},
+            #{lat, jdbcType=NUMERIC},
+            #{lon, jdbcType=NUMERIC},
+            #{installDate, jdbcType=DATE},
+            #{country, jdbcType=VARCHAR},
+            #{postalCode, jdbcType=VARCHAR},
+            'N'
+        )
+    </insert>
+
+	
+    <select id="selectDailyLogList" resultType="com.future.my.system.DailyLogVO">
+        SELECT
+            DAILY_LOG_ID as "dailyLogId",
+            CUST_SYSTEM_ID as "custSysId",
+            LOG_DATE as "logDate",
+            GEN as "gen",
+            PRED_GEN as "predGen",
+            GEN * 163 as "income",
+            GEN * 0.465 as "co2"
+        FROM DAILY_LOG
+        WHERE CUST_SYSTEM_ID = #{custSysId}
+        ORDER BY LOG_DATE DESC
+    </select>
+
+    <!-- 발전량 등록 (ID 규칙: CUST_SYS_ID + YYYYMMDD) -->
+    <insert id="insertDailyLog">
+        INSERT INTO DAILY_LOG (
+            DAILY_LOG_ID,
+            CUST_SYSTEM_ID,
+            LOG_DATE,
+            GEN,
+            PRED_GEN
+        ) VALUES (
+            #{custSysId} || TO_CHAR(#{logDate}, 'YYYYMMDD'),
+            #{custSysId},
+            #{logDate},
+            #{gen},
+            #{predGen}
+        )
+    </insert>
+	
+	
+	
+    <!-- 예측 데이터 조회 (FORECAST 테이블) ID 충돌 해결 및 Map 매핑 -->
+    <resultMap id="DailyForecastMap"
+           type="com.future.my.forecast.DailyForecastVO">
+
+    <result column="FORECAST_DAY" property="forecastDay"/>
+
+    <result column="GHI_SUM" property="ghiSum"/>
+    <result column="DNI_SUM" property="dniSum"/>
+    <result column="DHI_SUM" property="dhiSum"/>
+
+    <result column="CLEARSKY_GHI_SUM" property="clearskyGhiSum"/>
+    <result column="CLEARSKY_DNI_SUM" property="clearskyDniSum"/>
+    <result column="CLEARSKY_DHI_SUM" property="clearskyDhiSum"/>
+
+    <result column="AIR_TEMP_AVG" property="airTempAvg"/>
+    <result column="MAX_AIR_TEMP" property="maxAirTemp"/>
+    <result column="MIN_AIR_TEMP" property="minAirTemp"/>
+
+    <result column="RELATIVE_HUMIDITY_AVG" property="relativeHumidityAvg"/>
+    <result column="WIND_SPEED_AVG" property="windSpeedAvg"/>
+    <result column="SURFACE_PRESSURE_AVG" property="surfacePressureAvg"/>
+    <result column="CLOUD_OPACITY_AVG" property="cloudOpacityAvg"/>
+
+    <result column="LAT" property="lat"/>
+    <result column="LON" property="lon"/>
+</resultMap>
+    
+    <!-- 예측 데이터 조회 (FORECAST 테이블) ID 충돌 해결 및 Map 매핑 -->
+    <select id="selectForecastData" resultMap="DailyForecastMap">
+		SELECT
+            TRUNC(forecast_date) AS FORECAST_DAY,
+            SUM(ghi) AS GHI_SUM,
+            SUM(dni) AS DNI_SUM,
+            SUM(dhi) AS DHI_SUM,
+            SUM(clearsky_ghi) AS CLEARSKY_GHI_SUM,
+            SUM(clearsky_dni) AS CLEARSKY_DNI_SUM,
+            SUM(clearsky_dhi) AS CLEARSKY_DHI_SUM,
+            AVG(air_temp) AS AIR_TEMP_AVG,
+            MAX(max_air_temp) AS MAX_AIR_TEMP,
+            MIN(min_air_temp) AS MIN_AIR_TEMP,
+            AVG(relative_humidity) AS RELATIVE_HUMIDITY_AVG,
+            AVG(wind_speed_10m) AS WIND_SPEED_AVG,
+            AVG(surface_pressure) AS SURFACE_PRESSURE_AVG,
+            AVG(cloud_opacity) AS CLOUD_OPACITY_AVG,
+            lat,
+            lon
+		FROM forecast
+		WHERE lat = #{lat}
+		AND lon = #{lon}
+		AND TRUNC(search_date) = TRUNC(SYSDATE)
+        AND TRUNC(forecast_date) = TRUNC(#{date})
+		GROUP BY
+            TRUNC(forecast_date),
+            lat,
+            lon
+		ORDER BY FORECAST_DAY
+    </select>
+	
+    <!-- 시스템 삭제 (Soft Delete) -->
+    <update id="deleteCustomerSystem">
+        UPDATE CUST_SYS
+        SET DEL_YN = 'Y'
+        WHERE CUST_SYS_ID = #{custSysId}
+    </update>
+
+    <!-- 시스템 수정 -->
+    <update id="updateCustomerSystem">
+        UPDATE CUST_SYS
+        SET
+            SYSTEM_NAME = #{systemName, jdbcType=VARCHAR},
+            PNL_CNT = #{panelCount, jdbcType=NUMERIC},
+            LAT = #{lat, jdbcType=NUMERIC},
+            LON = #{lon, jdbcType=NUMERIC},
+            INSTALL_DATE = #{installDate, jdbcType=DATE},
+            ALPHA2 = #{country, jdbcType=VARCHAR},
+            REGION_CODE = #{postalCode, jdbcType=VARCHAR}
+        WHERE CUST_SYS_ID = #{custSysId, jdbcType=VARCHAR}
+    </update>
+</mapper>

@@ -1,0 +1,30 @@
+package com.future.my.mapper;
+
+import com.future.my.customer.Customer;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+@Mapper
+public interface CustomerMapper {
+
+    Customer selectActiveCustomerByLogin(
+            @Param("logId") String logId,
+            @Param("logPass") String logPass
+    );
+
+    int countByLogId(@Param("logId") String logId);
+
+    int insertCustomer(Customer customer);
+
+    // 이름 수정
+    int updateCustomerName(
+            @Param("customerId") String customerId,
+            @Param("name") String name
+    );
+
+    // 비밀번호 수정
+    int updateCustomerPassword(
+            @Param("customerId") String customerId,
+            @Param("logPass") String logPass
+    );
+}

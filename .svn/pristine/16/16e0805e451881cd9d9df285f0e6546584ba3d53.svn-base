@@ -1,0 +1,73 @@
+# Korean messages
+nav.home=홈
+nav.map=좌표기반예측
+nav.ai=AI 분석
+nav.system=시스템관리
+nav.ranking=랭킹
+nav.settings=개인정보 설정
+nav.logout=로그아웃
+
+page.title.home=시작하기
+hero.title=태양광 발전량 예측 및 수익 분석 서비스
+hero.description=SSAP와 함께 스마트한 에너지 관리를 시작하세요. 정확한 예측으로 수익을 극대화하고 지속가능한 미래를 만듭니다.
+
+card.panel.title=패널 등록
+card.panel.desc=간편하게 태양광 패널 정보를 등록하고 관리하세요.
+
+card.predict.title=발전량 예측
+card.predict.desc=AI 기반으로 미래 발전량을 정확하게 예측합니다.
+
+card.analysis.title=수익/탄소량 분석
+card.analysis.desc=예상 수익과 환경 기여도를 한눈에 확인하세요.
+
+card.alert.title=이상 알림
+card.alert.desc=시스템 이상 발생 시 즉각적인 알림을 받습니다.
+
+button.login=로그인
+button.signup=회원가입
+
+# Dashboard
+dashboard.welcome=안녕하세요, 홍길동님!
+dashboard.subtitle=오늘의 발전 현황을 확인하세요.
+dashboard.panel.manage=패널 관리
+dashboard.prediction.view=발전량 예측
+
+dashboard.stats.today.actual=오늘 실제 발전량(kWh)
+dashboard.stats.today.predicted=오늘 예측 발전량(kWh)
+dashboard.stats.month.total=이번 달 누적 발전량(kWh)
+dashboard.stats.month.revenue=이번 달 예상 수익(원)
+
+dashboard.chart.title=최근 발전량 추이
+dashboard.chart.viewmore=자세히 보기 →
+
+dashboard.alerts.title=알림
+dashboard.alert.panel3.title=3번 인버터 점검 필요
+dashboard.alert.panel3.time=방금 전에 감지
+dashboard.alert.low.title=패널 보증기간 임박
+dashboard.alert.low.time=패널 A-2, 14일 남음
+dashboard.alert.success.title=정기 점검 완료
+dashboard.alert.success.time=2024-05-20, 오전 시스템 점검
+
+# Landing Page
+landing.start=무료로 시작하기
+landing.demo=데모 보기
+landing.today.generation=오늘의 발전량
+
+landing.stats.users=활성 사용자
+landing.stats.panels=등록된 패널
+landing.stats.accuracy=예측 정확도
+landing.stats.monitoring=실시간 모니터링
+
+landing.features.title=주요 기능
+landing.features.subtitle=SSAP이 제공하는 스마트한 솔루션
+
+landing.cta.title=지금 바로 시작하세요
+landing.cta.desc=무료로 SSAP의 모든 기능을 체험해보세요
+landing.cta.button=무료 체험 시작하기
+
+landing.footer.tagline=스마트한 태양광 관리의 시작
+landing.footer.product=제품
+landing.footer.dashboard=대시보드
+landing.footer.company=회사
+landing.footer.about=회사 소개
+landing.footer.contact=문의하기

@@ -1,0 +1,96 @@
+@charset "UTF-8";
+/* Modern UI Design System for SSAP (Solar Service Analysis Platform) */
+
+@import url('https://fonts.googleapis.com/css2?family=Gugi&family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+
+:root {
+  --primary: #FA8C16;
+  --primary-hover: #D46B08;
+  --primary-bg: #FFFBE6;
+  --secondary: #1890FF;
+  --bg-soft: #F5F5F5;
+  --white: #FFFFFF;
+  --text-main: #262626;
+  --text-sub: #8C8C8C;
+  --border: #F0F0F0;
+  --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --radius: 12px;
+  --radius-lg: 20px;
+}
+
+body {
+  font-family: 'Noto Sans KR', sans-serif;
+  color: var(--text-main);
+  background-color: var(--bg-soft);
+}
+
+/* Glassmorphism / Modern Cards */
+.glass-card {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: var(--shadow);
+  border-radius: var(--radius);
+}
+
+/* SSAP Premium Buttons */
+.ssap-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 20px;
+  border-radius: 30px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  gap: 8px;
+}
+
+.ssap-btn-primary {
+  background: var(--primary);
+  color: var(--white);
+  box-shadow: 0 4px 10px rgba(250, 140, 22, 0.3);
+}
+
+.ssap-btn-primary:hover {
+  background: var(--primary-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(250, 140, 22, 0.4);
+}
+
+.ssap-btn-white {
+  background: var(--white);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+}
+
+.ssap-btn-white:hover {
+  background: var(--bg-soft);
+  border-color: var(--primary);
+}
+
+/* Input Styles */
+.ssap-input {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  outline: none;
+  transition: border-color 0.3s;
+}
+
+.ssap-input:focus {
+  border-color: var(--primary);
+}
+
+/* Stats Badges */
+.stat-badge {
+  background: var(--primary-bg);
+  color: var(--primary);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 700;
+}

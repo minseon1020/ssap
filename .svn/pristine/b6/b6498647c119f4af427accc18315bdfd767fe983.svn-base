@@ -1,0 +1,27 @@
+# Default messages (English)
+nav.home=Home
+nav.map=Location-based Prediction
+nav.ai=AI Analysis
+nav.system=System Management
+nav.ranking=Ranking
+nav.settings=Personal Settings
+nav.logout=Logout
+
+page.title.home=Get Started
+hero.title=Solar Power Generation Prediction and Revenue Analysis Service
+hero.description=Start smart energy management with SSAP. Maximize profits with accurate predictions and create a sustainable future.
+
+card.panel.title=Panel Registration
+card.panel.desc=Easily register and manage solar panel information.
+
+card.predict.title=Generation Prediction
+card.predict.desc=Accurately predict future power generation based on AI.
+
+card.analysis.title=Revenue/Carbon Analysis
+card.analysis.desc=Check expected revenue and environmental contribution at a glance.
+
+card.alert.title=Anomaly Alert
+card.alert.desc=Receive immediate notifications when system anomalies occur.
+
+button.login=Login
+button.signup=Sign Up

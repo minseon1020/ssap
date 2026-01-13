@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko" class="light" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/admin-header :: header-style}"></th:block>
+    <title>SSAP 관리자 - 알림 로그</title>
+</head>
+<body class="font-sans bg-background-light dark:bg-slate-900 text-text-primary dark:text-text-primary-dark transition-colors duration-300">
+
+    <nav th:replace="~{fragments/admin-header :: top-header('alerts')}"></nav>
+
+    <main class="w-full mx-auto p-6 animate-[fadeIn_0.3s_ease-out]">
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">notifications_active</span> 시스템 알림 로그
+            </h2>
+            <button class="text-sm text-slate-500 hover:text-primary underline">모두 읽음 처리</button>
+        </div>
+
+        <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-sm overflow-hidden">
+            <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 dark:bg-slate-700/50 text-slate-500 dark:text-slate-400 font-medium border-b border-slate-200 dark:border-slate-700">
+                    <tr>
+                        <th class="px-6 py-4 w-24">유형</th>
+                        <th class="px-6 py-4">메시지 내용</th>
+                        <th class="px-6 py-4 w-48">발생 시간</th>
+                        <th class="px-6 py-4 w-24 text-center">상태</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+                     <tr th:if="${#lists.isEmpty(alerts)}">
+                        <td colspan="4" class="px-6 py-16 text-center text-slate-400 dark:text-slate-500">
+                            <span class="material-symbols-outlined text-4xl mb-2 block">check_circle</span>
+                            새로운 알림이 없습니다.
+                        </td>
+                    </tr>
+
+                    <tr th:each="alert : ${alerts}" class="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition">
+                        <td class="px-6 py-4">
+                            <div th:switch="${alert.msgType}">
+                                <span th:case="'CRITICAL'" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-red-100 text-red-600"><span class="material-symbols-outlined text-lg">bolt</span></span>
+                                <span th:case="'WARNING'" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-orange-100 text-orange-600"><span class="material-symbols-outlined text-lg">warning</span></span>
+                                <span th:case="'INFO'" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-600"><span class="material-symbols-outlined text-lg">info</span></span>
+                                <span th:case="*" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600"><span class="material-symbols-outlined text-lg">notifications</span></span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <p class="font-bold text-slate-800 dark:text-white" th:text="${alert.msgContent}">시스템 과부하 경고</p>
+                            <p class="text-xs text-slate-400 mt-1" th:text="'ID: ' + ${alert.msgId}">ID: 1023</p>
+                        </td>
+                        <td class="px-6 py-4 text-slate-500" th:text="${#dates.format(alert.createdAt, 'yyyy-MM-dd HH:mm:ss')}">2024-01-05 12:30:00</td>
+                        <td class="px-6 py-4 text-center">
+                            <span th:if="${alert.status == 'NEW'}" class="inline-block px-2 py-1 bg-red-500 text-white text-[10px] font-bold rounded">NEW</span>
+                            <span th:if="${alert.status == 'READ'}" class="text-slate-400 text-xs">읽음</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <th:block th:replace="~{fragments/admin-header :: notification-script}"></th:block>
+</body>
+</html>

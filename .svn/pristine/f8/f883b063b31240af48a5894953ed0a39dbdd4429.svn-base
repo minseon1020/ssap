@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko" class="light" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>SSAP 관리자 페이지 - 발전량 랭킹</title>
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#FFC700',
+                        secondary: '#FF8A00',
+                        accent: '#4FD1C5',
+                        'background-light': '#F5F7FA',
+                        'background-dark': "#0d1220",
+                        'text-primary': '#1E293B',
+                        'text-primary-dark': '#F8FAFC',
+                        'text-secondary': '#64748B',
+                        'text-secondary-dark': '#94A3B8',
+                    },
+                    fontFamily: { sans: ["Noto Sans KR", "sans-serif"] }
+                }
+            }
+        };
+    </script>
+
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap">
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+    <style>
+        .material-symbols-outlined { font-variation-settings: 'FILL' 1; }
+    </style>
+
+    <script>
+        if (localStorage.getItem("theme") === "dark") {
+            document.documentElement.classList.add("dark");
+        }
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            html.classList.toggle("dark");
+            localStorage.setItem("theme",
+                html.classList.contains("dark") ? "dark" : "light");
+        }
+    </script>
+</head>
+
+<body class="font-sans bg-background-light dark:bg-background-dark 
+               text-text-primary dark:text-text-primary-dark">
+
+<div class="flex">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 h-screen bg-white dark:bg-slate-900 
+                   border-r border-slate-200 dark:border-slate-700 
+                   p-6 flex flex-col">
+
+        <div class="flex items-center gap-3 mb-10">
+            <span class="material-symbols-outlined text-primary text-4xl">admin_panel_settings</span>
+            <h1 class="text-xl font-bold dark:text-white">Admin Console</h1>
+        </div>
+
+        <nav class="flex flex-col gap-2 text-sm font-medium">
+
+            <a th:href="@{/admin/dashboard}"
+               class="flex items-center gap-3 px-4 py-3 rounded-lg 
+                      text-text-secondary dark:text-text-secondary-dark
+                      hover:bg-slate-100 dark:hover:bg-slate-800">
+                <span class="material-symbols-outlined">dashboard</span>
+                대시보드
+            </a>
+
+            <a th:href="@{/admin/members}"
+               class="flex items-center gap-3 px-4 py-3 rounded-lg
+                      text-text-secondary dark:text-text-secondary-dark
+                      hover:bg-slate-100 dark:hover:bg-slate-800">
+                <span class="material-symbols-outlined">group</span>
+                회원 관리
+            </a>
+
+            <a th:href="@{/admin/panels}"
+               class="flex items-center gap-3 px-4 py-3 rounded-lg
+                      text-text-secondary dark:text-text-secondary-dark
+                      hover:bg-slate-100 dark:hover:bg-slate-800">
+                <span class="material-symbols-outlined">solar_power</span>
+                패널 승인
+            </a>
+
+            <a th:href="@{/admin/alerts}"
+               class="flex items-center gap-3 px-4 py-3 rounded-lg 
+                      text-text-secondary dark:text-text-secondary-dark
+                      hover:bg-slate-100 dark:hover:bg-slate-800">
+                <span class="material-symbols-outlined">error</span>
+                알림 로그
+            </a>
+
+            <!-- 현재 메뉴 -->
+            <a th:href="@{/admin/rank}"
+               class="flex items-center gap-3 px-4 py-3 rounded-lg 
+                      bg-gradient-to-r from-secondary to-primary text-white shadow">
+                <span class="material-symbols-outlined">military_tech</span>
+                발전량 랭킹
+            </a>
+
+        </nav>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 p-10">
+
+        <!-- HEADER -->
+        <div class="flex justify-between items-center mb-10">
+            <h2 class="text-2xl font-bold dark:text-white">발전량 랭킹</h2>
+
+            <div class="flex items-center gap-4">
+
+                <button onclick="toggleDarkMode()"
+                        class="px-4 py-2 rounded-lg bg-slate-200 dark:bg-slate-700 
+                               hover:bg-slate-300 dark:hover:bg-slate-600 transition">
+                    <span class="material-symbols-outlined dark:hidden">dark_mode</span>
+                    <span class="material-symbols-outlined hidden dark:block">light_mode</span>
+                </button>
+
+                <div class="h-10 w-10 rounded-full bg-gradient-to-br 
+                            from-primary to-secondary flex justify-center items-center 
+                            text-white font-bold">
+                    A
+                </div>
+            </div>
+        </div>
+
+        <!-- FILTER -->
+        <div class="flex gap-3 mb-8">
+            <button
+                class="px-4 py-2 rounded-full bg-gradient-to-r from-secondary to-primary text-white text-sm font-medium shadow">
+                이번 달
+            </button>
+            <button
+                class="px-4 py-2 rounded-full bg-white dark:bg-slate-800 backdrop-blur border 
+                       text-sm hover:bg-slate-100 dark:hover:bg-slate-700">
+                이번 주
+            </button>
+            <button
+                class="px-4 py-2 rounded-full bg-white dark:bg-slate-800 backdrop-blur border 
+                       text-sm hover:bg-slate-100 dark:hover:bg-slate-700">
+                전체 기간
+            </button>
+        </div>
+
+        <!-- TOP 1~3 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+            <!-- 1위 -->
+            <div
+                class="relative rounded-xl p-6 bg-gradient-to-br from-primary to-secondary text-white shadow-xl">
+                <span
+                    class="absolute top-4 right-4 material-symbols-outlined text-4xl opacity-40">
+                    military_tech
+                </span>
+
+                <p class="text-lg font-semibold">1위</p>
+                <h2 class="text-2xl font-bold mt-2">우리집 1호기</h2>
+                <p class="mt-3 text-lg font-medium">1,234 kWh</p>
+            </div>
+
+            <!-- 2위 -->
+            <div class="rounded-xl p-6 bg-white dark:bg-slate-900 border backdrop-blur shadow-lg">
+                <p class="text-lg font-semibold text-slate-700 dark:text-white">2위</p>
+                <h2 class="text-xl font-bold mt-2">햇살농장 A동</h2>
+                <p class="mt-3 text-lg font-medium text-primary">1,120 kWh</p>
+            </div>
+
+            <!-- 3위 -->
+            <div class="rounded-xl p-6 bg-white dark:bg-slate-900 border backdrop-blur shadow-lg">
+                <p class="text-lg font-semibold text-slate-700 dark:text-white">3위</p>
+                <h2 class="text-xl font-bold mt-2">옥상발전소</h2>
+                <p class="mt-3 text-lg font-medium text-secondary">990 kWh</p>
+            </div>
+
+        </div>
+
+        <!-- 4~10위 리스트 -->
+        <div class="mt-10 space-y-4">
+
+            <!-- 예시 row -->
+            <div
+                class="flex items-center justify-between rounded-xl bg-white dark:bg-slate-900 
+                       backdrop-blur border px-6 py-4 shadow">
+                <div class="flex items-center gap-4">
+                    <span class="text-lg font-bold text-text-secondary dark:text-text-secondary-dark">4</span>
+                    <div>
+                        <p class="text-sm font-semibold dark:text-white">주차장 패널</p>
+                        <p class="text-xs text-text-secondary dark:text-text-secondary-dark">360W급 패널</p>
+                    </div>
+                </div>
+                <p class="text-base font-bold text-green-600">870 kWh</p>
+            </div>
+
+            <div
+                class="flex items-center justify-between rounded-xl bg-white dark:bg-slate-900 
+                       backdrop-blur border px-6 py-4 shadow">
+                <div class="flex items-center gap-4">
+                    <span class="text-lg font-bold text-text-secondary dark:text-text-secondary-dark">5</span>
+                    <div>
+                        <p class="text-sm font-semibold dark:text-white">빌라동 옥상패널</p>
+                        <p class="text-xs text-text-secondary dark:text-text-secondary-dark">400W급 패널</p>
+                    </div>
+                </div>
+                <p class="text-base font-bold text-green-600">820 kWh</p>
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

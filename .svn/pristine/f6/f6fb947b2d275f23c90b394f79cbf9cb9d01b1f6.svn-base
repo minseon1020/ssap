@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Forecast Test Page</title>
+
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        input { padding: 6px; margin: 5px; }
+        button { padding: 6px 12px; }
+        table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+        th { background-color: #eee; }
+        .error { color: red; font-weight: bold; margin-top: 10px; }
+        h2, h3 { margin-bottom: 15px; }
+    </style>
+</head>
+
+<body>
+
+<h2>🌞 Solcast Forecast Test</h2>
+
+<!-- 좌표 입력 form -->
+<form th:action="@{/forecast/search}" method="post">
+    <label>Latitude:</label>
+    <input type="text" name="lat" th:value="${lat}" required />
+
+    <label>Longitude:</label>
+    <input type="text" name="lon" th:value="${lon}" required />
+
+    <button type="submit">Search</button>
+</form>
+
+<!-- 에러 메시지 -->
+<div th:if="${error}" class="error" th:text="'Error: ' + ${error}"></div>
+
+<!-- 결과 테이블 -->
+<div th:if="${result}">
+    <h3 th:text="'검색 결과 (' + ${lat} + ', ' + ${lon} + ')'"></h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Forecast Time (KST)</th>
+                <th>GHI</th>
+                <th>DNI</th>
+                <th>DHI</th>
+                <th>Cloud Opacity</th>
+                <th>Air Temp</th>
+                <th>Wind 10m</th>
+                <th>Humidity</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr th:each="f : ${result}">
+                <td th:text="${#dates.format(f.forecastDate, 'yyyy-MM-dd HH:mm')}"></td>
+                <td th:text="${f.ghi}"></td>
+                <td th:text="${f.dni}"></td>
+                <td th:text="${f.dhi}"></td>
+                <td th:text="${f.cloudOpacity}"></td>
+                <td th:text="${f.airTemp}"></td>
+                <td th:text="${f.windSpeed10m}"></td>
+                <td th:text="${f.relativeHumidity}"></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,348 @@
+2025-12-30 17:41:56,543 | INFO | Loading model and feature list...
+2025-12-30 17:42:46,509 | INFO | Loading model and feature list...
+2025-12-30 17:42:48,422 | INFO | Model loaded: lgbm_pv_gpu_optuna.pkl
+2025-12-30 17:42:48,422 | INFO | Feature count: 19
+2025-12-30 17:42:48,426 | INFO | Starting PV prediction server...
+2025-12-30 17:42:48,481 | INFO | [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.0.45:5000
+2025-12-30 17:42:48,481 | INFO | [33mPress CTRL+C to quit[0m
+2025-12-30 17:42:48,485 | INFO |  * Restarting with stat
+2025-12-30 17:42:49,617 | INFO | Loading model and feature list...
+2025-12-30 17:42:50,940 | INFO | Model loaded: lgbm_pv_gpu_optuna.pkl
+2025-12-30 17:42:50,941 | INFO | Feature count: 19
+2025-12-30 17:42:50,944 | INFO | Starting PV prediction server...
+2025-12-30 17:42:50,978 | WARNING |  * Debugger is active!
+2025-12-30 17:42:50,984 | INFO |  * Debugger PIN: 402-214-728
+2025-12-30 17:43:05,797 | INFO | ========================================
+2025-12-30 17:43:05,797 | INFO | Prediction request received
+2025-12-30 17:43:05,797 | INFO | Request payload: [{'date': '2025-12-30', 'CLRSKY_SFC_SW_DWN': 27.561, 'WS10M': 1.8855670103092783, 'PS': 1038.7958762886599, 'lng': 12.492231, 'T2M_MIN': 5.2, 'cloud_opacity_pred': 9.32680412371134, 'ALLSKY_SFC_SW_DNI': 55.063, 'CLRSKY_SFC_SW_DNI': 64.115, 'T2M': 8.092783505154639, 'system_size': 153750.0, 'ALLSKY_SFC_SW_DWN': 26.511, 'T2M_MAX': 12.9, 'ALLSKY_SFC_SW_DIFF': 8.263, 'RH2M': 72.30446735395189, 'inverter_size': 115312.5, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 7.077}]
+2025-12-30 17:43:05,803 | INFO | Raw input DataFrame columns: ['date', 'CLRSKY_SFC_SW_DWN', 'WS10M', 'PS', 'lng', 'T2M_MIN', 'cloud_opacity_pred', 'ALLSKY_SFC_SW_DNI', 'CLRSKY_SFC_SW_DNI', 'T2M', 'system_size', 'ALLSKY_SFC_SW_DWN', 'T2M_MAX', 'ALLSKY_SFC_SW_DIFF', 'RH2M', 'inverter_size', 'lat', 'CLRSKY_SFC_SW_DIFF']
+2025-12-30 17:43:05,842 | INFO | Preprocessed input shape: (1, 19)
+2025-12-30 17:43:05,842 | INFO | Feature cols used:
+2025-12-30 17:43:05,843 | INFO |         lat        lng  ALLSKY_SFC_SW_DWN  ...  inverter_size  day_of_year  month
+0  41.89021  12.492231             26.511  ...       115312.5          364     12
+
+[1 rows x 19 columns]
+2025-12-30 17:43:05,950 | INFO | lat                   1
+lng                   1
+ALLSKY_SFC_SW_DWN     1
+CLRSKY_SFC_SW_DWN     1
+ALLSKY_SFC_SW_DNI     1
+CLRSKY_SFC_SW_DNI     1
+ALLSKY_SFC_SW_DIFF    1
+CLRSKY_SFC_SW_DIFF    1
+T2M                   1
+T2M_MAX               1
+T2M_MIN               1
+PS                    1
+WS10M                 1
+RH2M                  1
+cloud_opacity_pred    1
+system_size           1
+inverter_size         1
+day_of_year           1
+month                 1
+dtype: int64
+2025-12-30 17:43:09,145 | INFO | Prediction result (raw): [2534.1084336120653]
+2025-12-30 17:43:09,146 | INFO | Response payload: {'generated_pred_list': [2534.1084336120653]}
+2025-12-30 17:43:09,146 | INFO | Prediction latency: 3348.60 ms
+2025-12-30 17:43:09,146 | INFO | ========================================
+2025-12-30 17:43:09,147 | INFO | 127.0.0.1 - - [30/Dec/2025 17:43:09] "POST /predict HTTP/1.1" 200 -
+2025-12-30 17:43:40,228 | INFO | ========================================
+2025-12-30 17:43:40,229 | INFO | Prediction request received
+2025-12-30 17:43:40,230 | INFO | Request payload: [{'date': '2025-12-30', 'CLRSKY_SFC_SW_DWN': 27.561, 'WS10M': 1.8855670103092783, 'PS': 1038.7958762886599, 'lng': 12.492231, 'T2M_MIN': 5.2, 'cloud_opacity_pred': 9.32680412371134, 'ALLSKY_SFC_SW_DNI': 55.063, 'CLRSKY_SFC_SW_DNI': 64.115, 'T2M': 8.092783505154639, 'system_size': 153750.0, 'ALLSKY_SFC_SW_DWN': 26.511, 'T2M_MAX': 12.9, 'ALLSKY_SFC_SW_DIFF': 8.263, 'RH2M': 72.30446735395189, 'inverter_size': 115312.5, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 7.077}]
+2025-12-30 17:43:40,233 | INFO | Raw input DataFrame columns: ['date', 'CLRSKY_SFC_SW_DWN', 'WS10M', 'PS', 'lng', 'T2M_MIN', 'cloud_opacity_pred', 'ALLSKY_SFC_SW_DNI', 'CLRSKY_SFC_SW_DNI', 'T2M', 'system_size', 'ALLSKY_SFC_SW_DWN', 'T2M_MAX', 'ALLSKY_SFC_SW_DIFF', 'RH2M', 'inverter_size', 'lat', 'CLRSKY_SFC_SW_DIFF']
+2025-12-30 17:43:40,263 | INFO | Preprocessed input shape: (1, 19)
+2025-12-30 17:43:40,264 | INFO | Feature cols used:
+2025-12-30 17:43:40,264 | INFO |         lat        lng  ALLSKY_SFC_SW_DWN  ...  inverter_size  day_of_year  month
+0  41.89021  12.492231             26.511  ...       115312.5          364     12
+
+[1 rows x 19 columns]
+2025-12-30 17:43:40,356 | INFO | lat                   1
+lng                   1
+ALLSKY_SFC_SW_DWN     1
+CLRSKY_SFC_SW_DWN     1
+ALLSKY_SFC_SW_DNI     1
+CLRSKY_SFC_SW_DNI     1
+ALLSKY_SFC_SW_DIFF    1
+CLRSKY_SFC_SW_DIFF    1
+T2M                   1
+T2M_MAX               1
+T2M_MIN               1
+PS                    1
+WS10M                 1
+RH2M                  1
+cloud_opacity_pred    1
+system_size           1
+inverter_size         1
+day_of_year           1
+month                 1
+dtype: int64
+2025-12-30 17:43:40,364 | INFO | Prediction result (raw): [2534.1084336120653]
+2025-12-30 17:43:40,364 | INFO | Response payload: {'generated_pred_list': [2534.1084336120653]}
+2025-12-30 17:43:40,364 | INFO | Prediction latency: 135.35 ms
+2025-12-30 17:43:40,364 | INFO | ========================================
+2025-12-30 17:43:40,365 | INFO | 127.0.0.1 - - [30/Dec/2025 17:43:40] "POST /predict HTTP/1.1" 200 -
+2025-12-30 17:46:53,691 | INFO | ========================================
+2025-12-30 17:46:53,691 | INFO | Prediction request received
+2025-12-30 17:46:53,691 | INFO | Request payload: [{'date': '2025-12-30', 'CLRSKY_SFC_SW_DWN': 27.561, 'WS10M': 1.8855670103092783, 'PS': 1038.7958762886599, 'lng': 12.492231, 'T2M_MIN': 5.2, 'cloud_opacity_pred': 9.32680412371134, 'ALLSKY_SFC_SW_DNI': 55.063, 'CLRSKY_SFC_SW_DNI': 64.115, 'T2M': 8.092783505154639, 'system_size': 153.0, 'ALLSKY_SFC_SW_DWN': 26.511, 'T2M_MAX': 12.9, 'ALLSKY_SFC_SW_DIFF': 8.263, 'RH2M': 72.30446735395189, 'inverter_size': 114.75, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 7.077}]
+2025-12-30 17:46:53,692 | INFO | Raw input DataFrame columns: ['date', 'CLRSKY_SFC_SW_DWN', 'WS10M', 'PS', 'lng', 'T2M_MIN', 'cloud_opacity_pred', 'ALLSKY_SFC_SW_DNI', 'CLRSKY_SFC_SW_DNI', 'T2M', 'system_size', 'ALLSKY_SFC_SW_DWN', 'T2M_MAX', 'ALLSKY_SFC_SW_DIFF', 'RH2M', 'inverter_size', 'lat', 'CLRSKY_SFC_SW_DIFF']
+2025-12-30 17:46:53,696 | INFO | Preprocessed input shape: (1, 19)
+2025-12-30 17:46:53,696 | INFO | Feature cols used:
+2025-12-30 17:46:53,696 | INFO |         lat        lng  ALLSKY_SFC_SW_DWN  ...  inverter_size  day_of_year  month
+0  41.89021  12.492231             26.511  ...         114.75          364     12
+
+[1 rows x 19 columns]
+2025-12-30 17:46:53,733 | INFO | lat                   1
+lng                   1
+ALLSKY_SFC_SW_DWN     1
+CLRSKY_SFC_SW_DWN     1
+ALLSKY_SFC_SW_DNI     1
+CLRSKY_SFC_SW_DNI     1
+ALLSKY_SFC_SW_DIFF    1
+CLRSKY_SFC_SW_DIFF    1
+T2M                   1
+T2M_MAX               1
+T2M_MIN               1
+PS                    1
+WS10M                 1
+RH2M                  1
+cloud_opacity_pred    1
+system_size           1
+inverter_size         1
+day_of_year           1
+month                 1
+dtype: int64
+2025-12-30 17:46:53,737 | INFO | Prediction result (raw): [1719.772840713749]
+2025-12-30 17:46:53,737 | INFO | Response payload: {'generated_pred_list': [1719.772840713749]}
+2025-12-30 17:46:53,737 | INFO | Prediction latency: 46.80 ms
+2025-12-30 17:46:53,737 | INFO | ========================================
+2025-12-30 17:46:53,738 | INFO | 127.0.0.1 - - [30/Dec/2025 17:46:53] "POST /predict HTTP/1.1" 200 -
+2025-12-30 17:47:18,626 | INFO | ========================================
+2025-12-30 17:47:18,626 | INFO | Prediction request received
+2025-12-30 17:47:18,626 | INFO | Request payload: [{'date': '2025-12-30', 'CLRSKY_SFC_SW_DWN': 27.561, 'WS10M': 1.8855670103092783, 'PS': 1038.7958762886599, 'lng': 12.492231, 'T2M_MIN': 5.2, 'cloud_opacity_pred': 9.32680412371134, 'ALLSKY_SFC_SW_DNI': 55.063, 'CLRSKY_SFC_SW_DNI': 64.115, 'T2M': 8.092783505154639, 'system_size': 153.0, 'ALLSKY_SFC_SW_DWN': 26.511, 'T2M_MAX': 12.9, 'ALLSKY_SFC_SW_DIFF': 8.263, 'RH2M': 72.30446735395189, 'inverter_size': 114.75, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 7.077}]
+2025-12-30 17:47:18,626 | INFO | Raw input DataFrame columns: ['date', 'CLRSKY_SFC_SW_DWN', 'WS10M', 'PS', 'lng', 'T2M_MIN', 'cloud_opacity_pred', 'ALLSKY_SFC_SW_DNI', 'CLRSKY_SFC_SW_DNI', 'T2M', 'system_size', 'ALLSKY_SFC_SW_DWN', 'T2M_MAX', 'ALLSKY_SFC_SW_DIFF', 'RH2M', 'inverter_size', 'lat', 'CLRSKY_SFC_SW_DIFF']
+2025-12-30 17:47:18,631 | INFO | Preprocessed input shape: (1, 19)
+2025-12-30 17:47:18,631 | INFO | Feature cols used:
+2025-12-30 17:47:18,631 | INFO |         lat        lng  ALLSKY_SFC_SW_DWN  ...  inverter_size  day_of_year  month
+0  41.89021  12.492231             26.511  ...         114.75          364     12
+
+[1 rows x 19 columns]
+2025-12-30 17:47:18,667 | INFO | lat                   1
+lng                   1
+ALLSKY_SFC_SW_DWN     1
+CLRSKY_SFC_SW_DWN     1
+ALLSKY_SFC_SW_DNI     1
+CLRSKY_SFC_SW_DNI     1
+ALLSKY_SFC_SW_DIFF    1
+CLRSKY_SFC_SW_DIFF    1
+T2M                   1
+T2M_MAX               1
+T2M_MIN               1
+PS                    1
+WS10M                 1
+RH2M                  1
+cloud_opacity_pred    1
+system_size           1
+inverter_size         1
+day_of_year           1
+month                 1
+dtype: int64
+2025-12-30 17:47:18,672 | INFO | Prediction result (raw): [1719.772840713749]
+2025-12-30 17:47:18,672 | INFO | Response payload: {'generated_pred_list': [1719.772840713749]}
+2025-12-30 17:47:18,672 | INFO | Prediction latency: 47.10 ms
+2025-12-30 17:47:18,672 | INFO | ========================================
+2025-12-30 17:47:18,672 | INFO | 127.0.0.1 - - [30/Dec/2025 17:47:18] "POST /predict HTTP/1.1" 200 -
+2025-12-30 17:48:42,038 | INFO | ========================================
+2025-12-30 17:48:42,038 | INFO | Prediction request received
+2025-12-30 17:48:42,039 | INFO | Request payload: [{'date': '2025-12-23', 'CLRSKY_SFC_SW_DWN': 14.732, 'WS10M': 2.752, 'PS': 1027.428, 'lng': 12.492231, 'T2M_MIN': 10.1, 'cloud_opacity_pred': 74.312, 'ALLSKY_SFC_SW_DNI': 0.0, 'CLRSKY_SFC_SW_DNI': 28.948, 'T2M': 12.16, 'system_size': 153.0, 'ALLSKY_SFC_SW_DWN': 3.6, 'T2M_MAX': 13.4, 'ALLSKY_SFC_SW_DIFF': 3.6, 'RH2M': 83.916, 'inverter_size': 120.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 4.546}, {'date': '2025-12-24', 'CLRSKY_SFC_SW_DWN': 17.402, 'WS10M': 3.5677083333333335, 'PS': 1026.30625, 'lng': 12.492231, 'T2M_MIN': 8.5, 'cloud_opacity_pred': 69.40625, 'ALLSKY_SFC_SW_DNI': 1.752, 'CLRSKY_SFC_SW_DNI': 41.154, 'T2M': 10.427083333333334, 'system_size': 153.0, 'ALLSKY_SFC_SW_DWN': 7.006, 'T2M_MAX': 13.4, 'ALLSKY_SFC_SW_DIFF': 6.278, 'RH2M': 87.903125, 'inverter_size': 120.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 4.156}, {'date': '2025-12-25', 'CLRSKY_SFC_SW_DWN': 16.956, 'WS10M': 3.0875, 'PS': 1034.9895833333333, 'lng': 12.492231, 'T2M_MIN': 8.3, 'cloud_opacity_pred': 78.48854166666666, 'ALLSKY_SFC_SW_DNI': 0.386, 'CLRSKY_SFC_SW_DNI': 37.006, 'T2M': 10.375, 'system_size': 153.0, 'ALLSKY_SFC_SW_DWN': 5.184, 'T2M_MAX': 14.0, 'ALLSKY_SFC_SW_DIFF': 5.092, 'RH2M': 84.7, 'inverter_size': 120.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 5.092}, {'date': '2025-12-26', 'CLRSKY_SFC_SW_DWN': 17.89, 'WS10M': 2.43125, 'PS': 1042.346875, 'lng': 12.492231, 'T2M_MIN': 7.0, 'cloud_opacity_pred': 19.678125, 'ALLSKY_SFC_SW_DNI': 35.35, 'CLRSKY_SFC_SW_DNI': 44.002, 'T2M': 9.9375, 'system_size': 153.0, 'ALLSKY_SFC_SW_DWN': 16.516, 'T2M_MAX': 14.8, 'ALLSKY_SFC_SW_DIFF': 5.416, 'RH2M': 73.83854166666667, 'inverter_size': 120.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 3.912}, {'date': '2025-12-27', 'CLRSKY_SFC_SW_DWN': 18.662, 'WS10M': 2.736458333333333, 'PS': 1045.8, 'lng': 12.492231, 'T2M_MIN': 6.1, 'cloud_opacity_pred': 14.628125, 'ALLSKY_SFC_SW_DNI': 46.352, 'CLRSKY_SFC_SW_DNI': 47.546, 'T2M': 9.385416666666666, 'system_size': 153.0, 'ALLSKY_SFC_SW_DWN': 18.542, 'T2M_MAX': 14.8, 'ALLSKY_SFC_SW_DIFF': 3.756, 'RH2M': 70.80208333333333, 'inverter_size': 120.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 3.622}, {'date': '2025-12-28', 'CLRSKY_SFC_SW_DWN': 18.79, 'WS10M': 1.9239583333333334, 'PS': 1044.4708333333333, 'lng': 12.492231, 'T2M_MIN': 5.2, 'cloud_opacity_pred': 13.146875, 'ALLSKY_SFC_SW_DNI': 46.542, 'CLRSKY_SFC_SW_DNI': 47.764, 'T2M': 8.291666666666666, 'system_size': 153.0, 'ALLSKY_SFC_SW_DWN': 18.684, 'T2M_MAX': 13.2, 'ALLSKY_SFC_SW_DIFF': 3.93, 'RH2M': 68.27708333333334, 'inverter_size': 120.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 3.766}, {'date': '2025-12-29', 'CLRSKY_SFC_SW_DWN': 18.954, 'WS10M': 1.5375, 'PS': 1043.7729166666666, 'lng': 12.492231, 'T2M_MIN': 5.2, 'cloud_opacity_pred': 13.907291666666667, 'ALLSKY_SFC_SW_DNI': 47.68, 'CLRSKY_SFC_SW_DNI': 48.78, 'T2M': 8.333333333333334, 'system_size': 153.0, 'ALLSKY_SFC_SW_DWN': 18.9, 'T2M_MAX': 12.9, 'ALLSKY_SFC_SW_DIFF': 3.682, 'RH2M': 60.33125, 'inverter_size': 120.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 3.622}, {'date': '2025-12-30', 'CLRSKY_SFC_SW_DWN': 27.561, 'WS10M': 1.8855670103092783, 'PS': 1038.7958762886599, 'lng': 12.492231, 'T2M_MIN': 5.2, 'cloud_opacity_pred': 9.32680412371134, 'ALLSKY_SFC_SW_DNI': 55.063, 'CLRSKY_SFC_SW_DNI': 64.115, 'T2M': 8.092783505154639, 'system_size': 153.0, 'ALLSKY_SFC_SW_DWN': 26.511, 'T2M_MAX': 12.9, 'ALLSKY_SFC_SW_DIFF': 8.263, 'RH2M': 72.30446735395189, 'inverter_size': 120.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 7.077}, {'date': '2025-12-31', 'CLRSKY_SFC_SW_DWN': 27.318, 'WS10M': 2.303125, 'PS': 1037.3947916666666, 'lng': 12.492231, 'T2M_MIN': 4.0, 'cloud_opacity_pred': 19.626041666666666, 'ALLSKY_SFC_SW_DNI': 24.861, 'CLRSKY_SFC_SW_DNI': 65.712, 'T2M': 7.447916666666667, 'system_size': 153.0, 'ALLSKY_SFC_SW_DWN': 20.505, 'T2M_MAX': 11.8, 'ALLSKY_SFC_SW_DIFF': 12.336, 'RH2M': 70.821875, 'inverter_size': 120.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.189}, {'date': '2026-01-01', 'CLRSKY_SFC_SW_DWN': 27.441, 'WS10M': 1.8458333333333334, 'PS': 1043.778125, 'lng': 12.492231, 'T2M_MIN': 3.6, 'cloud_opacity_pred': 18.960416666666667, 'ALLSKY_SFC_SW_DNI': 16.2, 'CLRSKY_SFC_SW_DNI': 64.863, 'T2M': 6.3125, 'system_size': 153.0, 'ALLSKY_SFC_SW_DWN': 18.918, 'T2M_MAX': 10.0, 'ALLSKY_SFC_SW_DIFF': 13.491, 'RH2M': 59.46041666666667, 'inverter_size': 120.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.735}, {'date': '2026-01-02', 'CLRSKY_SFC_SW_DWN': 26.964, 'WS10M': 3.451041666666667, 'PS': 1039.909375, 'lng': 12.492231, 'T2M_MIN': 3.6, 'cloud_opacity_pred': 46.52916666666667, 'ALLSKY_SFC_SW_DNI': 18.981, 'CLRSKY_SFC_SW_DNI': 61.971, 'T2M': 10.052083333333334, 'system_size': 153.0, 'ALLSKY_SFC_SW_DWN': 19.662, 'T2M_MAX': 14.0, 'ALLSKY_SFC_SW_DIFF': 12.921, 'RH2M': 68.053125, 'inverter_size': 120.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.966}, {'date': '2026-01-03', 'CLRSKY_SFC_SW_DWN': 26.547, 'WS10M': 4.732291666666667, 'PS': 1031.9125, 'lng': 12.492231, 'T2M_MIN': 7.9, 'cloud_opacity_pred': 43.364583333333336, 'ALLSKY_SFC_SW_DNI': 3.096, 'CLRSKY_SFC_SW_DNI': 61.008, 'T2M': 13.166666666666666, 'system_size': 153.0, 'ALLSKY_SFC_SW_DWN': 14.391, 'T2M_MAX': 16.4, 'ALLSKY_SFC_SW_DIFF': 13.221, 'RH2M': 81.41145833333333, 'inverter_size': 120.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.651}, {'date': '2026-01-04', 'CLRSKY_SFC_SW_DWN': 26.589, 'WS10M': 4.81875, 'PS': 1027.9083333333333, 'lng': 12.492231, 'T2M_MIN': 10.9, 'cloud_opacity_pred': 72.94895833333334, 'ALLSKY_SFC_SW_DNI': 0.0, 'CLRSKY_SFC_SW_DNI': 62.175, 'T2M': 13.75, 'system_size': 153.0, 'ALLSKY_SFC_SW_DWN': 7.719, 'T2M_MAX': 16.4, 'ALLSKY_SFC_SW_DIFF': 7.719, 'RH2M': 82.77395833333334, 'inverter_size': 120.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.399}, {'date': '2026-01-05', 'CLRSKY_SFC_SW_DWN': 27.45, 'WS10M': 2.63125, 'PS': 1032.3729166666667, 'lng': 12.492231, 'T2M_MIN': 7.0, 'cloud_opacity_pred': 69.4125, 'ALLSKY_SFC_SW_DNI': 0.0, 'CLRSKY_SFC_SW_DNI': 64.08, 'T2M': 10.5625, 'system_size': 153.0, 'ALLSKY_SFC_SW_DWN': 11.871, 'T2M_MAX': 14.1, 'ALLSKY_SFC_SW_DIFF': 11.871, 'RH2M': 79.48854166666666, 'inverter_size': 120.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.513}, {'date': '2026-01-06', 'CLRSKY_SFC_SW_DWN': 27.906, 'WS10M': 2.49375, 'PS': 1039.9385416666667, 'lng': 12.492231, 'T2M_MIN': 6.2, 'cloud_opacity_pred': 57.28958333333333, 'ALLSKY_SFC_SW_DNI': 5.622, 'CLRSKY_SFC_SW_DNI': 66.15, 'T2M': 7.8125, 'system_size': 153.0, 'ALLSKY_SFC_SW_DWN': 15.603, 'T2M_MAX': 12.3, 'ALLSKY_SFC_SW_DIFF': 13.389, 'RH2M': 70.09270833333333, 'inverter_size': 120.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.3}, {'date': '2026-01-07', 'CLRSKY_SFC_SW_DWN': 28.905, 'WS10M': 3.5010416666666666, 'PS': 1043.109375, 'lng': 12.492231, 'T2M_MIN': 1.4, 'cloud_opacity_pred': 39.41458333333333, 'ALLSKY_SFC_SW_DNI': 20.394, 'CLRSKY_SFC_SW_DNI': 68.175, 'T2M': 6.416666666666667, 'system_size': 153.0, 'ALLSKY_SFC_SW_DWN': 20.673, 'T2M_MAX': 9.4, 'ALLSKY_SFC_SW_DIFF': 13.365, 'RH2M': 66.57083333333334, 'inverter_size': 120.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.627}, {'date': '2026-01-08', 'CLRSKY_SFC_SW_DWN': 28.11, 'WS10M': 2.9625, 'PS': 1047.0895833333334, 'lng': 12.492231, 'T2M_MIN': 1.3, 'cloud_opacity_pred': 25.184375, 'ALLSKY_SFC_SW_DNI': 16.341, 'CLRSKY_SFC_SW_DNI': 63.498, 'T2M': 3.9479166666666665, 'system_size': 153.0, 'ALLSKY_SFC_SW_DWN': 18.612, 'T2M_MAX': 8.4, 'ALLSKY_SFC_SW_DIFF': 12.561, 'RH2M': 54.016666666666666, 'inverter_size': 120.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 7.257}, {'date': '2026-01-09', 'CLRSKY_SFC_SW_DWN': 28.449, 'WS10M': 1.9552083333333334, 'PS': 1049.5479166666667, 'lng': 12.492231, 'T2M_MIN': 1.3, 'cloud_opacity_pred': 46.40833333333333, 'ALLSKY_SFC_SW_DNI': 5.82, 'CLRSKY_SFC_SW_DNI': 60.474, 'T2M': 5.114583333333333, 'system_size': 153.0, 'ALLSKY_SFC_SW_DWN': 15.798, 'T2M_MAX': 10.6, 'ALLSKY_SFC_SW_DIFF': 13.968, 'RH2M': 57.35104166666667, 'inverter_size': 120.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 8.439}, {'date': '2026-01-10', 'CLRSKY_SFC_SW_DWN': 28.41, 'WS10M': 2.0395833333333333, 'PS': 1054.9614583333334, 'lng': 12.492231, 'T2M_MIN': 2.1, 'cloud_opacity_pred': 8.369791666666666, 'ALLSKY_SFC_SW_DNI': 58.611, 'CLRSKY_SFC_SW_DNI': 60.906, 'T2M': 6.447916666666667, 'system_size': 153.0, 'ALLSKY_SFC_SW_DWN': 28.098, 'T2M_MAX': 11.2, 'ALLSKY_SFC_SW_DIFF': 7.845, 'RH2M': 58.71458333333333, 'inverter_size': 120.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 7.866}, {'date': '2026-01-11', 'CLRSKY_SFC_SW_DWN': 28.971, 'WS10M': 1.7854166666666667, 'PS': 1057.215625, 'lng': 12.492231, 'T2M_MIN': 3.3, 'cloud_opacity_pred': 47.08125, 'ALLSKY_SFC_SW_DNI': 2.997, 'CLRSKY_SFC_SW_DNI': 64.65, 'T2M': 7.302083333333333, 'system_size': 153.0, 'ALLSKY_SFC_SW_DWN': 11.682, 'T2M_MAX': 12.1, 'ALLSKY_SFC_SW_DIFF': 11.301, 'RH2M': 64.77604166666667, 'inverter_size': 120.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 7.227}, {'date': '2026-01-12', 'CLRSKY_SFC_SW_DWN': 28.347, 'WS10M': 1.8020833333333333, 'PS': 1053.2322916666667, 'lng': 12.492231, 'T2M_MIN': 4.3, 'cloud_opacity_pred': 63.219791666666666, 'ALLSKY_SFC_SW_DNI': 0.909, 'CLRSKY_SFC_SW_DNI': 64.644, 'T2M': 8.979166666666666, 'system_size': 153.0, 'ALLSKY_SFC_SW_DWN': 12.774, 'T2M_MAX': 12.1, 'ALLSKY_SFC_SW_DIFF': 12.423, 'RH2M': 79.42916666666666, 'inverter_size': 120.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.669}, {'date': '2026-01-13', 'CLRSKY_SFC_SW_DWN': 2.778, 'WS10M': 3.2783653846153844, 'PS': 1048.1086538461539, 'lng': 12.492231, 'T2M_MIN': 7.2, 'cloud_opacity_pred': 65.84038461538462, 'ALLSKY_SFC_SW_DNI': 0.0, 'CLRSKY_SFC_SW_DNI': 9.479, 'T2M': 10.875, 'system_size': 153.0, 'ALLSKY_SFC_SW_DWN': 0.978, 'T2M_MAX': 14.5, 'ALLSKY_SFC_SW_DIFF': 0.978, 'RH2M': 82.51826923076923, 'inverter_size': 120.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 1.108}]
+2025-12-30 17:48:42,047 | INFO | Raw input DataFrame columns: ['date', 'CLRSKY_SFC_SW_DWN', 'WS10M', 'PS', 'lng', 'T2M_MIN', 'cloud_opacity_pred', 'ALLSKY_SFC_SW_DNI', 'CLRSKY_SFC_SW_DNI', 'T2M', 'system_size', 'ALLSKY_SFC_SW_DWN', 'T2M_MAX', 'ALLSKY_SFC_SW_DIFF', 'RH2M', 'inverter_size', 'lat', 'CLRSKY_SFC_SW_DIFF']
+2025-12-30 17:48:42,052 | INFO | Preprocessed input shape: (22, 19)
+2025-12-30 17:48:42,052 | INFO | Feature cols used:
+2025-12-30 17:48:42,053 | INFO |         lat        lng  ALLSKY_SFC_SW_DWN  ...  inverter_size  day_of_year  month
+0  41.89021  12.492231              3.600  ...          120.0          357     12
+1  41.89021  12.492231              7.006  ...          120.0          358     12
+2  41.89021  12.492231              5.184  ...          120.0          359     12
+3  41.89021  12.492231             16.516  ...          120.0          360     12
+4  41.89021  12.492231             18.542  ...          120.0          361     12
+
+[5 rows x 19 columns]
+2025-12-30 17:48:42,096 | INFO | lat                    1
+lng                    1
+ALLSKY_SFC_SW_DWN     22
+CLRSKY_SFC_SW_DWN     22
+ALLSKY_SFC_SW_DNI     19
+CLRSKY_SFC_SW_DNI     22
+ALLSKY_SFC_SW_DIFF    22
+CLRSKY_SFC_SW_DIFF    21
+T2M                   22
+T2M_MAX               16
+T2M_MIN               17
+PS                    22
+WS10M                 22
+RH2M                  22
+cloud_opacity_pred    22
+system_size            1
+inverter_size          1
+day_of_year           22
+month                  2
+dtype: int64
+2025-12-30 17:48:42,100 | INFO | Prediction result (raw): [771.259433939556, 1443.426346736574, 1102.8083570593537, 1707.1458532461472, 1723.6669989890408, 1755.2139674480986, 1884.0625437803822, 1719.772840713749, 1723.6669989890408, 1886.323515004137, 1800.305455756066, 1516.7669810053214, 1466.4415157659266, 1505.1974061153708, 1630.7940079491227, 1803.0113092000624, 1886.323515004137, 1737.030962299962, 1886.323515004137, 1647.7411937249965, 1505.1974061153708, 193.93142010396477]
+2025-12-30 17:48:42,100 | INFO | Response payload: {'generated_pred_list': [771.259433939556, 1443.426346736574, 1102.8083570593537, 1707.1458532461472, 1723.6669989890408, 1755.2139674480986, 1884.0625437803822, 1719.772840713749, 1723.6669989890408, 1886.323515004137, 1800.305455756066, 1516.7669810053214, 1466.4415157659266, 1505.1974061153708, 1630.7940079491227, 1803.0113092000624, 1886.323515004137, 1737.030962299962, 1886.323515004137, 1647.7411937249965, 1505.1974061153708, 193.93142010396477]}
+2025-12-30 17:48:42,100 | INFO | Prediction latency: 61.15 ms
+2025-12-30 17:48:42,100 | INFO | ========================================
+2025-12-30 17:48:42,101 | INFO | 127.0.0.1 - - [30/Dec/2025 17:48:42] "POST /predict HTTP/1.1" 200 -
+2025-12-30 17:49:08,702 | INFO | ========================================
+2025-12-30 17:49:08,703 | INFO | Prediction request received
+2025-12-30 17:49:08,703 | INFO | Request payload: [{'date': '2025-12-23', 'CLRSKY_SFC_SW_DWN': 14.732, 'WS10M': 2.752, 'PS': 1027.428, 'lng': 12.492231, 'T2M_MIN': 10.1, 'cloud_opacity_pred': 74.312, 'ALLSKY_SFC_SW_DNI': 0.0, 'CLRSKY_SFC_SW_DNI': 28.948, 'T2M': 12.16, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 3.6, 'T2M_MAX': 13.4, 'ALLSKY_SFC_SW_DIFF': 3.6, 'RH2M': 83.916, 'inverter_size': 2.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 4.546}, {'date': '2025-12-24', 'CLRSKY_SFC_SW_DWN': 17.402, 'WS10M': 3.5677083333333335, 'PS': 1026.30625, 'lng': 12.492231, 'T2M_MIN': 8.5, 'cloud_opacity_pred': 69.40625, 'ALLSKY_SFC_SW_DNI': 1.752, 'CLRSKY_SFC_SW_DNI': 41.154, 'T2M': 10.427083333333334, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 7.006, 'T2M_MAX': 13.4, 'ALLSKY_SFC_SW_DIFF': 6.278, 'RH2M': 87.903125, 'inverter_size': 2.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 4.156}, {'date': '2025-12-25', 'CLRSKY_SFC_SW_DWN': 16.956, 'WS10M': 3.0875, 'PS': 1034.9895833333333, 'lng': 12.492231, 'T2M_MIN': 8.3, 'cloud_opacity_pred': 78.48854166666666, 'ALLSKY_SFC_SW_DNI': 0.386, 'CLRSKY_SFC_SW_DNI': 37.006, 'T2M': 10.375, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 5.184, 'T2M_MAX': 14.0, 'ALLSKY_SFC_SW_DIFF': 5.092, 'RH2M': 84.7, 'inverter_size': 2.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 5.092}, {'date': '2025-12-26', 'CLRSKY_SFC_SW_DWN': 17.89, 'WS10M': 2.43125, 'PS': 1042.346875, 'lng': 12.492231, 'T2M_MIN': 7.0, 'cloud_opacity_pred': 19.678125, 'ALLSKY_SFC_SW_DNI': 35.35, 'CLRSKY_SFC_SW_DNI': 44.002, 'T2M': 9.9375, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 16.516, 'T2M_MAX': 14.8, 'ALLSKY_SFC_SW_DIFF': 5.416, 'RH2M': 73.83854166666667, 'inverter_size': 2.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 3.912}, {'date': '2025-12-27', 'CLRSKY_SFC_SW_DWN': 18.662, 'WS10M': 2.736458333333333, 'PS': 1045.8, 'lng': 12.492231, 'T2M_MIN': 6.1, 'cloud_opacity_pred': 14.628125, 'ALLSKY_SFC_SW_DNI': 46.352, 'CLRSKY_SFC_SW_DNI': 47.546, 'T2M': 9.385416666666666, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 18.542, 'T2M_MAX': 14.8, 'ALLSKY_SFC_SW_DIFF': 3.756, 'RH2M': 70.80208333333333, 'inverter_size': 2.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 3.622}, {'date': '2025-12-28', 'CLRSKY_SFC_SW_DWN': 18.79, 'WS10M': 1.9239583333333334, 'PS': 1044.4708333333333, 'lng': 12.492231, 'T2M_MIN': 5.2, 'cloud_opacity_pred': 13.146875, 'ALLSKY_SFC_SW_DNI': 46.542, 'CLRSKY_SFC_SW_DNI': 47.764, 'T2M': 8.291666666666666, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 18.684, 'T2M_MAX': 13.2, 'ALLSKY_SFC_SW_DIFF': 3.93, 'RH2M': 68.27708333333334, 'inverter_size': 2.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 3.766}, {'date': '2025-12-29', 'CLRSKY_SFC_SW_DWN': 18.954, 'WS10M': 1.5375, 'PS': 1043.7729166666666, 'lng': 12.492231, 'T2M_MIN': 5.2, 'cloud_opacity_pred': 13.907291666666667, 'ALLSKY_SFC_SW_DNI': 47.68, 'CLRSKY_SFC_SW_DNI': 48.78, 'T2M': 8.333333333333334, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 18.9, 'T2M_MAX': 12.9, 'ALLSKY_SFC_SW_DIFF': 3.682, 'RH2M': 60.33125, 'inverter_size': 2.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 3.622}, {'date': '2025-12-30', 'CLRSKY_SFC_SW_DWN': 27.561, 'WS10M': 1.8855670103092783, 'PS': 1038.7958762886599, 'lng': 12.492231, 'T2M_MIN': 5.2, 'cloud_opacity_pred': 9.32680412371134, 'ALLSKY_SFC_SW_DNI': 55.063, 'CLRSKY_SFC_SW_DNI': 64.115, 'T2M': 8.092783505154639, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 26.511, 'T2M_MAX': 12.9, 'ALLSKY_SFC_SW_DIFF': 8.263, 'RH2M': 72.30446735395189, 'inverter_size': 2.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 7.077}, {'date': '2025-12-31', 'CLRSKY_SFC_SW_DWN': 27.318, 'WS10M': 2.303125, 'PS': 1037.3947916666666, 'lng': 12.492231, 'T2M_MIN': 4.0, 'cloud_opacity_pred': 19.626041666666666, 'ALLSKY_SFC_SW_DNI': 24.861, 'CLRSKY_SFC_SW_DNI': 65.712, 'T2M': 7.447916666666667, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 20.505, 'T2M_MAX': 11.8, 'ALLSKY_SFC_SW_DIFF': 12.336, 'RH2M': 70.821875, 'inverter_size': 2.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.189}, {'date': '2026-01-01', 'CLRSKY_SFC_SW_DWN': 27.441, 'WS10M': 1.8458333333333334, 'PS': 1043.778125, 'lng': 12.492231, 'T2M_MIN': 3.6, 'cloud_opacity_pred': 18.960416666666667, 'ALLSKY_SFC_SW_DNI': 16.2, 'CLRSKY_SFC_SW_DNI': 64.863, 'T2M': 6.3125, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 18.918, 'T2M_MAX': 10.0, 'ALLSKY_SFC_SW_DIFF': 13.491, 'RH2M': 59.46041666666667, 'inverter_size': 2.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.735}, {'date': '2026-01-02', 'CLRSKY_SFC_SW_DWN': 26.964, 'WS10M': 3.451041666666667, 'PS': 1039.909375, 'lng': 12.492231, 'T2M_MIN': 3.6, 'cloud_opacity_pred': 46.52916666666667, 'ALLSKY_SFC_SW_DNI': 18.981, 'CLRSKY_SFC_SW_DNI': 61.971, 'T2M': 10.052083333333334, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 19.662, 'T2M_MAX': 14.0, 'ALLSKY_SFC_SW_DIFF': 12.921, 'RH2M': 68.053125, 'inverter_size': 2.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.966}, {'date': '2026-01-03', 'CLRSKY_SFC_SW_DWN': 26.547, 'WS10M': 4.732291666666667, 'PS': 1031.9125, 'lng': 12.492231, 'T2M_MIN': 7.9, 'cloud_opacity_pred': 43.364583333333336, 'ALLSKY_SFC_SW_DNI': 3.096, 'CLRSKY_SFC_SW_DNI': 61.008, 'T2M': 13.166666666666666, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 14.391, 'T2M_MAX': 16.4, 'ALLSKY_SFC_SW_DIFF': 13.221, 'RH2M': 81.41145833333333, 'inverter_size': 2.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.651}, {'date': '2026-01-04', 'CLRSKY_SFC_SW_DWN': 26.589, 'WS10M': 4.81875, 'PS': 1027.9083333333333, 'lng': 12.492231, 'T2M_MIN': 10.9, 'cloud_opacity_pred': 72.94895833333334, 'ALLSKY_SFC_SW_DNI': 0.0, 'CLRSKY_SFC_SW_DNI': 62.175, 'T2M': 13.75, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 7.719, 'T2M_MAX': 16.4, 'ALLSKY_SFC_SW_DIFF': 7.719, 'RH2M': 82.77395833333334, 'inverter_size': 2.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.399}, {'date': '2026-01-05', 'CLRSKY_SFC_SW_DWN': 27.45, 'WS10M': 2.63125, 'PS': 1032.3729166666667, 'lng': 12.492231, 'T2M_MIN': 7.0, 'cloud_opacity_pred': 69.4125, 'ALLSKY_SFC_SW_DNI': 0.0, 'CLRSKY_SFC_SW_DNI': 64.08, 'T2M': 10.5625, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 11.871, 'T2M_MAX': 14.1, 'ALLSKY_SFC_SW_DIFF': 11.871, 'RH2M': 79.48854166666666, 'inverter_size': 2.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.513}, {'date': '2026-01-06', 'CLRSKY_SFC_SW_DWN': 27.906, 'WS10M': 2.49375, 'PS': 1039.9385416666667, 'lng': 12.492231, 'T2M_MIN': 6.2, 'cloud_opacity_pred': 57.28958333333333, 'ALLSKY_SFC_SW_DNI': 5.622, 'CLRSKY_SFC_SW_DNI': 66.15, 'T2M': 7.8125, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 15.603, 'T2M_MAX': 12.3, 'ALLSKY_SFC_SW_DIFF': 13.389, 'RH2M': 70.09270833333333, 'inverter_size': 2.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.3}, {'date': '2026-01-07', 'CLRSKY_SFC_SW_DWN': 28.905, 'WS10M': 3.5010416666666666, 'PS': 1043.109375, 'lng': 12.492231, 'T2M_MIN': 1.4, 'cloud_opacity_pred': 39.41458333333333, 'ALLSKY_SFC_SW_DNI': 20.394, 'CLRSKY_SFC_SW_DNI': 68.175, 'T2M': 6.416666666666667, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 20.673, 'T2M_MAX': 9.4, 'ALLSKY_SFC_SW_DIFF': 13.365, 'RH2M': 66.57083333333334, 'inverter_size': 2.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.627}, {'date': '2026-01-08', 'CLRSKY_SFC_SW_DWN': 28.11, 'WS10M': 2.9625, 'PS': 1047.0895833333334, 'lng': 12.492231, 'T2M_MIN': 1.3, 'cloud_opacity_pred': 25.184375, 'ALLSKY_SFC_SW_DNI': 16.341, 'CLRSKY_SFC_SW_DNI': 63.498, 'T2M': 3.9479166666666665, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 18.612, 'T2M_MAX': 8.4, 'ALLSKY_SFC_SW_DIFF': 12.561, 'RH2M': 54.016666666666666, 'inverter_size': 2.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 7.257}, {'date': '2026-01-09', 'CLRSKY_SFC_SW_DWN': 28.449, 'WS10M': 1.9552083333333334, 'PS': 1049.5479166666667, 'lng': 12.492231, 'T2M_MIN': 1.3, 'cloud_opacity_pred': 46.40833333333333, 'ALLSKY_SFC_SW_DNI': 5.82, 'CLRSKY_SFC_SW_DNI': 60.474, 'T2M': 5.114583333333333, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 15.798, 'T2M_MAX': 10.6, 'ALLSKY_SFC_SW_DIFF': 13.968, 'RH2M': 57.35104166666667, 'inverter_size': 2.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 8.439}, {'date': '2026-01-10', 'CLRSKY_SFC_SW_DWN': 28.41, 'WS10M': 2.0395833333333333, 'PS': 1054.9614583333334, 'lng': 12.492231, 'T2M_MIN': 2.1, 'cloud_opacity_pred': 8.369791666666666, 'ALLSKY_SFC_SW_DNI': 58.611, 'CLRSKY_SFC_SW_DNI': 60.906, 'T2M': 6.447916666666667, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 28.098, 'T2M_MAX': 11.2, 'ALLSKY_SFC_SW_DIFF': 7.845, 'RH2M': 58.71458333333333, 'inverter_size': 2.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 7.866}, {'date': '2026-01-11', 'CLRSKY_SFC_SW_DWN': 28.971, 'WS10M': 1.7854166666666667, 'PS': 1057.215625, 'lng': 12.492231, 'T2M_MIN': 3.3, 'cloud_opacity_pred': 47.08125, 'ALLSKY_SFC_SW_DNI': 2.997, 'CLRSKY_SFC_SW_DNI': 64.65, 'T2M': 7.302083333333333, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 11.682, 'T2M_MAX': 12.1, 'ALLSKY_SFC_SW_DIFF': 11.301, 'RH2M': 64.77604166666667, 'inverter_size': 2.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 7.227}, {'date': '2026-01-12', 'CLRSKY_SFC_SW_DWN': 28.347, 'WS10M': 1.8020833333333333, 'PS': 1053.2322916666667, 'lng': 12.492231, 'T2M_MIN': 4.3, 'cloud_opacity_pred': 63.219791666666666, 'ALLSKY_SFC_SW_DNI': 0.909, 'CLRSKY_SFC_SW_DNI': 64.644, 'T2M': 8.979166666666666, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 12.774, 'T2M_MAX': 12.1, 'ALLSKY_SFC_SW_DIFF': 12.423, 'RH2M': 79.42916666666666, 'inverter_size': 2.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.669}, {'date': '2026-01-13', 'CLRSKY_SFC_SW_DWN': 2.778, 'WS10M': 3.2783653846153844, 'PS': 1048.1086538461539, 'lng': 12.492231, 'T2M_MIN': 7.2, 'cloud_opacity_pred': 65.84038461538462, 'ALLSKY_SFC_SW_DNI': 0.0, 'CLRSKY_SFC_SW_DNI': 9.479, 'T2M': 10.875, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 0.978, 'T2M_MAX': 14.5, 'ALLSKY_SFC_SW_DIFF': 0.978, 'RH2M': 82.51826923076923, 'inverter_size': 2.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 1.108}]
+2025-12-30 17:49:08,705 | INFO | Raw input DataFrame columns: ['date', 'CLRSKY_SFC_SW_DWN', 'WS10M', 'PS', 'lng', 'T2M_MIN', 'cloud_opacity_pred', 'ALLSKY_SFC_SW_DNI', 'CLRSKY_SFC_SW_DNI', 'T2M', 'system_size', 'ALLSKY_SFC_SW_DWN', 'T2M_MAX', 'ALLSKY_SFC_SW_DIFF', 'RH2M', 'inverter_size', 'lat', 'CLRSKY_SFC_SW_DIFF']
+2025-12-30 17:49:08,708 | INFO | Preprocessed input shape: (22, 19)
+2025-12-30 17:49:08,708 | INFO | Feature cols used:
+2025-12-30 17:49:08,708 | INFO |         lat        lng  ALLSKY_SFC_SW_DWN  ...  inverter_size  day_of_year  month
+0  41.89021  12.492231              3.600  ...            2.0          357     12
+1  41.89021  12.492231              7.006  ...            2.0          358     12
+2  41.89021  12.492231              5.184  ...            2.0          359     12
+3  41.89021  12.492231             16.516  ...            2.0          360     12
+4  41.89021  12.492231             18.542  ...            2.0          361     12
+
+[5 rows x 19 columns]
+2025-12-30 17:49:08,749 | INFO | lat                    1
+lng                    1
+ALLSKY_SFC_SW_DWN     22
+CLRSKY_SFC_SW_DWN     22
+ALLSKY_SFC_SW_DNI     19
+CLRSKY_SFC_SW_DNI     22
+ALLSKY_SFC_SW_DIFF    22
+CLRSKY_SFC_SW_DIFF    21
+T2M                   22
+T2M_MAX               16
+T2M_MIN               17
+PS                    22
+WS10M                 22
+RH2M                  22
+cloud_opacity_pred    22
+system_size            1
+inverter_size          1
+day_of_year           22
+month                  2
+dtype: int64
+2025-12-30 17:49:08,753 | INFO | Prediction result (raw): [8.746610506434198, 13.564652250068177, 11.461648619665597, 16.392812080729072, 16.392812080729072, 16.392812080729072, 16.392812080729072, 16.392812080729072, 16.392812080729072, 16.392812080729072, 16.392812080729072, 13.862293363623452, 13.595699398335542, 13.808971283995051, 15.653872770331882, 16.392812080729072, 16.392812080729072, 15.67932685380851, 16.392812080729072, 13.957495969923253, 13.808971283995051, 3.2930381592328293]
+2025-12-30 17:49:08,753 | INFO | Response payload: {'generated_pred_list': [8.746610506434198, 13.564652250068177, 11.461648619665597, 16.392812080729072, 16.392812080729072, 16.392812080729072, 16.392812080729072, 16.392812080729072, 16.392812080729072, 16.392812080729072, 16.392812080729072, 13.862293363623452, 13.595699398335542, 13.808971283995051, 15.653872770331882, 16.392812080729072, 16.392812080729072, 15.67932685380851, 16.392812080729072, 13.957495969923253, 13.808971283995051, 3.2930381592328293]}
+2025-12-30 17:49:08,753 | INFO | Prediction latency: 51.41 ms
+2025-12-30 17:49:08,753 | INFO | ========================================
+2025-12-30 17:49:08,754 | INFO | 127.0.0.1 - - [30/Dec/2025 17:49:08] "POST /predict HTTP/1.1" 200 -
+2025-12-30 17:49:28,898 | INFO | ========================================
+2025-12-30 17:49:28,898 | INFO | Prediction request received
+2025-12-30 17:49:28,898 | INFO | Request payload: [{'date': '2025-12-23', 'CLRSKY_SFC_SW_DWN': 14.732, 'WS10M': 2.752, 'PS': 1027.428, 'lng': 12.492231, 'T2M_MIN': 10.1, 'cloud_opacity_pred': 74.312, 'ALLSKY_SFC_SW_DNI': 0.0, 'CLRSKY_SFC_SW_DNI': 28.948, 'T2M': 12.16, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 3.6, 'T2M_MAX': 13.4, 'ALLSKY_SFC_SW_DIFF': 3.6, 'RH2M': 83.916, 'inverter_size': 3.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 4.546}, {'date': '2025-12-24', 'CLRSKY_SFC_SW_DWN': 17.402, 'WS10M': 3.5677083333333335, 'PS': 1026.30625, 'lng': 12.492231, 'T2M_MIN': 8.5, 'cloud_opacity_pred': 69.40625, 'ALLSKY_SFC_SW_DNI': 1.752, 'CLRSKY_SFC_SW_DNI': 41.154, 'T2M': 10.427083333333334, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 7.006, 'T2M_MAX': 13.4, 'ALLSKY_SFC_SW_DIFF': 6.278, 'RH2M': 87.903125, 'inverter_size': 3.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 4.156}, {'date': '2025-12-25', 'CLRSKY_SFC_SW_DWN': 16.956, 'WS10M': 3.0875, 'PS': 1034.9895833333333, 'lng': 12.492231, 'T2M_MIN': 8.3, 'cloud_opacity_pred': 78.48854166666666, 'ALLSKY_SFC_SW_DNI': 0.386, 'CLRSKY_SFC_SW_DNI': 37.006, 'T2M': 10.375, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 5.184, 'T2M_MAX': 14.0, 'ALLSKY_SFC_SW_DIFF': 5.092, 'RH2M': 84.7, 'inverter_size': 3.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 5.092}, {'date': '2025-12-26', 'CLRSKY_SFC_SW_DWN': 17.89, 'WS10M': 2.43125, 'PS': 1042.346875, 'lng': 12.492231, 'T2M_MIN': 7.0, 'cloud_opacity_pred': 19.678125, 'ALLSKY_SFC_SW_DNI': 35.35, 'CLRSKY_SFC_SW_DNI': 44.002, 'T2M': 9.9375, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 16.516, 'T2M_MAX': 14.8, 'ALLSKY_SFC_SW_DIFF': 5.416, 'RH2M': 73.83854166666667, 'inverter_size': 3.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 3.912}, {'date': '2025-12-27', 'CLRSKY_SFC_SW_DWN': 18.662, 'WS10M': 2.736458333333333, 'PS': 1045.8, 'lng': 12.492231, 'T2M_MIN': 6.1, 'cloud_opacity_pred': 14.628125, 'ALLSKY_SFC_SW_DNI': 46.352, 'CLRSKY_SFC_SW_DNI': 47.546, 'T2M': 9.385416666666666, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 18.542, 'T2M_MAX': 14.8, 'ALLSKY_SFC_SW_DIFF': 3.756, 'RH2M': 70.80208333333333, 'inverter_size': 3.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 3.622}, {'date': '2025-12-28', 'CLRSKY_SFC_SW_DWN': 18.79, 'WS10M': 1.9239583333333334, 'PS': 1044.4708333333333, 'lng': 12.492231, 'T2M_MIN': 5.2, 'cloud_opacity_pred': 13.146875, 'ALLSKY_SFC_SW_DNI': 46.542, 'CLRSKY_SFC_SW_DNI': 47.764, 'T2M': 8.291666666666666, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 18.684, 'T2M_MAX': 13.2, 'ALLSKY_SFC_SW_DIFF': 3.93, 'RH2M': 68.27708333333334, 'inverter_size': 3.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 3.766}, {'date': '2025-12-29', 'CLRSKY_SFC_SW_DWN': 18.954, 'WS10M': 1.5375, 'PS': 1043.7729166666666, 'lng': 12.492231, 'T2M_MIN': 5.2, 'cloud_opacity_pred': 13.907291666666667, 'ALLSKY_SFC_SW_DNI': 47.68, 'CLRSKY_SFC_SW_DNI': 48.78, 'T2M': 8.333333333333334, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 18.9, 'T2M_MAX': 12.9, 'ALLSKY_SFC_SW_DIFF': 3.682, 'RH2M': 60.33125, 'inverter_size': 3.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 3.622}, {'date': '2025-12-30', 'CLRSKY_SFC_SW_DWN': 27.561, 'WS10M': 1.8855670103092783, 'PS': 1038.7958762886599, 'lng': 12.492231, 'T2M_MIN': 5.2, 'cloud_opacity_pred': 9.32680412371134, 'ALLSKY_SFC_SW_DNI': 55.063, 'CLRSKY_SFC_SW_DNI': 64.115, 'T2M': 8.092783505154639, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 26.511, 'T2M_MAX': 12.9, 'ALLSKY_SFC_SW_DIFF': 8.263, 'RH2M': 72.30446735395189, 'inverter_size': 3.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 7.077}, {'date': '2025-12-31', 'CLRSKY_SFC_SW_DWN': 27.318, 'WS10M': 2.303125, 'PS': 1037.3947916666666, 'lng': 12.492231, 'T2M_MIN': 4.0, 'cloud_opacity_pred': 19.626041666666666, 'ALLSKY_SFC_SW_DNI': 24.861, 'CLRSKY_SFC_SW_DNI': 65.712, 'T2M': 7.447916666666667, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 20.505, 'T2M_MAX': 11.8, 'ALLSKY_SFC_SW_DIFF': 12.336, 'RH2M': 70.821875, 'inverter_size': 3.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.189}, {'date': '2026-01-01', 'CLRSKY_SFC_SW_DWN': 27.441, 'WS10M': 1.8458333333333334, 'PS': 1043.778125, 'lng': 12.492231, 'T2M_MIN': 3.6, 'cloud_opacity_pred': 18.960416666666667, 'ALLSKY_SFC_SW_DNI': 16.2, 'CLRSKY_SFC_SW_DNI': 64.863, 'T2M': 6.3125, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 18.918, 'T2M_MAX': 10.0, 'ALLSKY_SFC_SW_DIFF': 13.491, 'RH2M': 59.46041666666667, 'inverter_size': 3.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.735}, {'date': '2026-01-02', 'CLRSKY_SFC_SW_DWN': 26.964, 'WS10M': 3.451041666666667, 'PS': 1039.909375, 'lng': 12.492231, 'T2M_MIN': 3.6, 'cloud_opacity_pred': 46.52916666666667, 'ALLSKY_SFC_SW_DNI': 18.981, 'CLRSKY_SFC_SW_DNI': 61.971, 'T2M': 10.052083333333334, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 19.662, 'T2M_MAX': 14.0, 'ALLSKY_SFC_SW_DIFF': 12.921, 'RH2M': 68.053125, 'inverter_size': 3.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.966}, {'date': '2026-01-03', 'CLRSKY_SFC_SW_DWN': 26.547, 'WS10M': 4.732291666666667, 'PS': 1031.9125, 'lng': 12.492231, 'T2M_MIN': 7.9, 'cloud_opacity_pred': 43.364583333333336, 'ALLSKY_SFC_SW_DNI': 3.096, 'CLRSKY_SFC_SW_DNI': 61.008, 'T2M': 13.166666666666666, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 14.391, 'T2M_MAX': 16.4, 'ALLSKY_SFC_SW_DIFF': 13.221, 'RH2M': 81.41145833333333, 'inverter_size': 3.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.651}, {'date': '2026-01-04', 'CLRSKY_SFC_SW_DWN': 26.589, 'WS10M': 4.81875, 'PS': 1027.9083333333333, 'lng': 12.492231, 'T2M_MIN': 10.9, 'cloud_opacity_pred': 72.94895833333334, 'ALLSKY_SFC_SW_DNI': 0.0, 'CLRSKY_SFC_SW_DNI': 62.175, 'T2M': 13.75, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 7.719, 'T2M_MAX': 16.4, 'ALLSKY_SFC_SW_DIFF': 7.719, 'RH2M': 82.77395833333334, 'inverter_size': 3.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.399}, {'date': '2026-01-05', 'CLRSKY_SFC_SW_DWN': 27.45, 'WS10M': 2.63125, 'PS': 1032.3729166666667, 'lng': 12.492231, 'T2M_MIN': 7.0, 'cloud_opacity_pred': 69.4125, 'ALLSKY_SFC_SW_DNI': 0.0, 'CLRSKY_SFC_SW_DNI': 64.08, 'T2M': 10.5625, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 11.871, 'T2M_MAX': 14.1, 'ALLSKY_SFC_SW_DIFF': 11.871, 'RH2M': 79.48854166666666, 'inverter_size': 3.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.513}, {'date': '2026-01-06', 'CLRSKY_SFC_SW_DWN': 27.906, 'WS10M': 2.49375, 'PS': 1039.9385416666667, 'lng': 12.492231, 'T2M_MIN': 6.2, 'cloud_opacity_pred': 57.28958333333333, 'ALLSKY_SFC_SW_DNI': 5.622, 'CLRSKY_SFC_SW_DNI': 66.15, 'T2M': 7.8125, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 15.603, 'T2M_MAX': 12.3, 'ALLSKY_SFC_SW_DIFF': 13.389, 'RH2M': 70.09270833333333, 'inverter_size': 3.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.3}, {'date': '2026-01-07', 'CLRSKY_SFC_SW_DWN': 28.905, 'WS10M': 3.5010416666666666, 'PS': 1043.109375, 'lng': 12.492231, 'T2M_MIN': 1.4, 'cloud_opacity_pred': 39.41458333333333, 'ALLSKY_SFC_SW_DNI': 20.394, 'CLRSKY_SFC_SW_DNI': 68.175, 'T2M': 6.416666666666667, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 20.673, 'T2M_MAX': 9.4, 'ALLSKY_SFC_SW_DIFF': 13.365, 'RH2M': 66.57083333333334, 'inverter_size': 3.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.627}, {'date': '2026-01-08', 'CLRSKY_SFC_SW_DWN': 28.11, 'WS10M': 2.9625, 'PS': 1047.0895833333334, 'lng': 12.492231, 'T2M_MIN': 1.3, 'cloud_opacity_pred': 25.184375, 'ALLSKY_SFC_SW_DNI': 16.341, 'CLRSKY_SFC_SW_DNI': 63.498, 'T2M': 3.9479166666666665, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 18.612, 'T2M_MAX': 8.4, 'ALLSKY_SFC_SW_DIFF': 12.561, 'RH2M': 54.016666666666666, 'inverter_size': 3.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 7.257}, {'date': '2026-01-09', 'CLRSKY_SFC_SW_DWN': 28.449, 'WS10M': 1.9552083333333334, 'PS': 1049.5479166666667, 'lng': 12.492231, 'T2M_MIN': 1.3, 'cloud_opacity_pred': 46.40833333333333, 'ALLSKY_SFC_SW_DNI': 5.82, 'CLRSKY_SFC_SW_DNI': 60.474, 'T2M': 5.114583333333333, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 15.798, 'T2M_MAX': 10.6, 'ALLSKY_SFC_SW_DIFF': 13.968, 'RH2M': 57.35104166666667, 'inverter_size': 3.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 8.439}, {'date': '2026-01-10', 'CLRSKY_SFC_SW_DWN': 28.41, 'WS10M': 2.0395833333333333, 'PS': 1054.9614583333334, 'lng': 12.492231, 'T2M_MIN': 2.1, 'cloud_opacity_pred': 8.369791666666666, 'ALLSKY_SFC_SW_DNI': 58.611, 'CLRSKY_SFC_SW_DNI': 60.906, 'T2M': 6.447916666666667, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 28.098, 'T2M_MAX': 11.2, 'ALLSKY_SFC_SW_DIFF': 7.845, 'RH2M': 58.71458333333333, 'inverter_size': 3.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 7.866}, {'date': '2026-01-11', 'CLRSKY_SFC_SW_DWN': 28.971, 'WS10M': 1.7854166666666667, 'PS': 1057.215625, 'lng': 12.492231, 'T2M_MIN': 3.3, 'cloud_opacity_pred': 47.08125, 'ALLSKY_SFC_SW_DNI': 2.997, 'CLRSKY_SFC_SW_DNI': 64.65, 'T2M': 7.302083333333333, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 11.682, 'T2M_MAX': 12.1, 'ALLSKY_SFC_SW_DIFF': 11.301, 'RH2M': 64.77604166666667, 'inverter_size': 3.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 7.227}, {'date': '2026-01-12', 'CLRSKY_SFC_SW_DWN': 28.347, 'WS10M': 1.8020833333333333, 'PS': 1053.2322916666667, 'lng': 12.492231, 'T2M_MIN': 4.3, 'cloud_opacity_pred': 63.219791666666666, 'ALLSKY_SFC_SW_DNI': 0.909, 'CLRSKY_SFC_SW_DNI': 64.644, 'T2M': 8.979166666666666, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 12.774, 'T2M_MAX': 12.1, 'ALLSKY_SFC_SW_DIFF': 12.423, 'RH2M': 79.42916666666666, 'inverter_size': 3.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.669}, {'date': '2026-01-13', 'CLRSKY_SFC_SW_DWN': 2.778, 'WS10M': 3.2783653846153844, 'PS': 1048.1086538461539, 'lng': 12.492231, 'T2M_MIN': 7.2, 'cloud_opacity_pred': 65.84038461538462, 'ALLSKY_SFC_SW_DNI': 0.0, 'CLRSKY_SFC_SW_DNI': 9.479, 'T2M': 10.875, 'system_size': 3.0, 'ALLSKY_SFC_SW_DWN': 0.978, 'T2M_MAX': 14.5, 'ALLSKY_SFC_SW_DIFF': 0.978, 'RH2M': 82.51826923076923, 'inverter_size': 3.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 1.108}]
+2025-12-30 17:49:28,900 | INFO | Raw input DataFrame columns: ['date', 'CLRSKY_SFC_SW_DWN', 'WS10M', 'PS', 'lng', 'T2M_MIN', 'cloud_opacity_pred', 'ALLSKY_SFC_SW_DNI', 'CLRSKY_SFC_SW_DNI', 'T2M', 'system_size', 'ALLSKY_SFC_SW_DWN', 'T2M_MAX', 'ALLSKY_SFC_SW_DIFF', 'RH2M', 'inverter_size', 'lat', 'CLRSKY_SFC_SW_DIFF']
+2025-12-30 17:49:28,903 | INFO | Preprocessed input shape: (22, 19)
+2025-12-30 17:49:28,903 | INFO | Feature cols used:
+2025-12-30 17:49:28,903 | INFO |         lat        lng  ALLSKY_SFC_SW_DWN  ...  inverter_size  day_of_year  month
+0  41.89021  12.492231              3.600  ...            3.0          357     12
+1  41.89021  12.492231              7.006  ...            3.0          358     12
+2  41.89021  12.492231              5.184  ...            3.0          359     12
+3  41.89021  12.492231             16.516  ...            3.0          360     12
+4  41.89021  12.492231             18.542  ...            3.0          361     12
+
+[5 rows x 19 columns]
+2025-12-30 17:49:28,948 | INFO | lat                    1
+lng                    1
+ALLSKY_SFC_SW_DWN     22
+CLRSKY_SFC_SW_DWN     22
+ALLSKY_SFC_SW_DNI     19
+CLRSKY_SFC_SW_DNI     22
+ALLSKY_SFC_SW_DIFF    22
+CLRSKY_SFC_SW_DIFF    21
+T2M                   22
+T2M_MAX               16
+T2M_MIN               17
+PS                    22
+WS10M                 22
+RH2M                  22
+cloud_opacity_pred    22
+system_size            1
+inverter_size          1
+day_of_year           22
+month                  2
+dtype: int64
+2025-12-30 17:49:28,952 | INFO | Prediction result (raw): [8.833718582185163, 14.14137282282969, 11.89746464664058, 17.27655192764296, 17.27655192764296, 17.27655192764296, 17.27655192764296, 17.27655192764296, 17.27655192764296, 17.27655192764296, 17.27655192764296, 14.406440077872801, 14.13984611258489, 14.3956992695267, 16.26764424852548, 17.27655192764296, 17.27655192764296, 16.29309833200211, 17.27655192764296, 14.610426799065023, 14.3956992695267, 3.2930381592328293]
+2025-12-30 17:49:28,952 | INFO | Response payload: {'generated_pred_list': [8.833718582185163, 14.14137282282969, 11.89746464664058, 17.27655192764296, 17.27655192764296, 17.27655192764296, 17.27655192764296, 17.27655192764296, 17.27655192764296, 17.27655192764296, 17.27655192764296, 14.406440077872801, 14.13984611258489, 14.3956992695267, 16.26764424852548, 17.27655192764296, 17.27655192764296, 16.29309833200211, 17.27655192764296, 14.610426799065023, 14.3956992695267, 3.2930381592328293]}
+2025-12-30 17:49:28,953 | INFO | Prediction latency: 54.66 ms
+2025-12-30 17:49:28,953 | INFO | ========================================
+2025-12-30 17:49:28,953 | INFO | 127.0.0.1 - - [30/Dec/2025 17:49:28] "POST /predict HTTP/1.1" 200 -
+2025-12-30 17:49:47,496 | INFO | ========================================
+2025-12-30 17:49:47,496 | INFO | Prediction request received
+2025-12-30 17:49:47,497 | INFO | Request payload: [{'date': '2025-12-23', 'CLRSKY_SFC_SW_DWN': 14.732, 'WS10M': 2.752, 'PS': 1027.428, 'lng': 12.492231, 'T2M_MIN': 10.1, 'cloud_opacity_pred': 74.312, 'ALLSKY_SFC_SW_DNI': 0.0, 'CLRSKY_SFC_SW_DNI': 28.948, 'T2M': 12.16, 'system_size': 150.0, 'ALLSKY_SFC_SW_DWN': 3.6, 'T2M_MAX': 13.4, 'ALLSKY_SFC_SW_DIFF': 3.6, 'RH2M': 83.916, 'inverter_size': 75.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 4.546}, {'date': '2025-12-24', 'CLRSKY_SFC_SW_DWN': 17.402, 'WS10M': 3.5677083333333335, 'PS': 1026.30625, 'lng': 12.492231, 'T2M_MIN': 8.5, 'cloud_opacity_pred': 69.40625, 'ALLSKY_SFC_SW_DNI': 1.752, 'CLRSKY_SFC_SW_DNI': 41.154, 'T2M': 10.427083333333334, 'system_size': 150.0, 'ALLSKY_SFC_SW_DWN': 7.006, 'T2M_MAX': 13.4, 'ALLSKY_SFC_SW_DIFF': 6.278, 'RH2M': 87.903125, 'inverter_size': 75.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 4.156}, {'date': '2025-12-25', 'CLRSKY_SFC_SW_DWN': 16.956, 'WS10M': 3.0875, 'PS': 1034.9895833333333, 'lng': 12.492231, 'T2M_MIN': 8.3, 'cloud_opacity_pred': 78.48854166666666, 'ALLSKY_SFC_SW_DNI': 0.386, 'CLRSKY_SFC_SW_DNI': 37.006, 'T2M': 10.375, 'system_size': 150.0, 'ALLSKY_SFC_SW_DWN': 5.184, 'T2M_MAX': 14.0, 'ALLSKY_SFC_SW_DIFF': 5.092, 'RH2M': 84.7, 'inverter_size': 75.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 5.092}, {'date': '2025-12-26', 'CLRSKY_SFC_SW_DWN': 17.89, 'WS10M': 2.43125, 'PS': 1042.346875, 'lng': 12.492231, 'T2M_MIN': 7.0, 'cloud_opacity_pred': 19.678125, 'ALLSKY_SFC_SW_DNI': 35.35, 'CLRSKY_SFC_SW_DNI': 44.002, 'T2M': 9.9375, 'system_size': 150.0, 'ALLSKY_SFC_SW_DWN': 16.516, 'T2M_MAX': 14.8, 'ALLSKY_SFC_SW_DIFF': 5.416, 'RH2M': 73.83854166666667, 'inverter_size': 75.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 3.912}, {'date': '2025-12-27', 'CLRSKY_SFC_SW_DWN': 18.662, 'WS10M': 2.736458333333333, 'PS': 1045.8, 'lng': 12.492231, 'T2M_MIN': 6.1, 'cloud_opacity_pred': 14.628125, 'ALLSKY_SFC_SW_DNI': 46.352, 'CLRSKY_SFC_SW_DNI': 47.546, 'T2M': 9.385416666666666, 'system_size': 150.0, 'ALLSKY_SFC_SW_DWN': 18.542, 'T2M_MAX': 14.8, 'ALLSKY_SFC_SW_DIFF': 3.756, 'RH2M': 70.80208333333333, 'inverter_size': 75.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 3.622}, {'date': '2025-12-28', 'CLRSKY_SFC_SW_DWN': 18.79, 'WS10M': 1.9239583333333334, 'PS': 1044.4708333333333, 'lng': 12.492231, 'T2M_MIN': 5.2, 'cloud_opacity_pred': 13.146875, 'ALLSKY_SFC_SW_DNI': 46.542, 'CLRSKY_SFC_SW_DNI': 47.764, 'T2M': 8.291666666666666, 'system_size': 150.0, 'ALLSKY_SFC_SW_DWN': 18.684, 'T2M_MAX': 13.2, 'ALLSKY_SFC_SW_DIFF': 3.93, 'RH2M': 68.27708333333334, 'inverter_size': 75.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 3.766}, {'date': '2025-12-29', 'CLRSKY_SFC_SW_DWN': 18.954, 'WS10M': 1.5375, 'PS': 1043.7729166666666, 'lng': 12.492231, 'T2M_MIN': 5.2, 'cloud_opacity_pred': 13.907291666666667, 'ALLSKY_SFC_SW_DNI': 47.68, 'CLRSKY_SFC_SW_DNI': 48.78, 'T2M': 8.333333333333334, 'system_size': 150.0, 'ALLSKY_SFC_SW_DWN': 18.9, 'T2M_MAX': 12.9, 'ALLSKY_SFC_SW_DIFF': 3.682, 'RH2M': 60.33125, 'inverter_size': 75.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 3.622}, {'date': '2025-12-30', 'CLRSKY_SFC_SW_DWN': 27.561, 'WS10M': 1.8855670103092783, 'PS': 1038.7958762886599, 'lng': 12.492231, 'T2M_MIN': 5.2, 'cloud_opacity_pred': 9.32680412371134, 'ALLSKY_SFC_SW_DNI': 55.063, 'CLRSKY_SFC_SW_DNI': 64.115, 'T2M': 8.092783505154639, 'system_size': 150.0, 'ALLSKY_SFC_SW_DWN': 26.511, 'T2M_MAX': 12.9, 'ALLSKY_SFC_SW_DIFF': 8.263, 'RH2M': 72.30446735395189, 'inverter_size': 75.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 7.077}, {'date': '2025-12-31', 'CLRSKY_SFC_SW_DWN': 27.318, 'WS10M': 2.303125, 'PS': 1037.3947916666666, 'lng': 12.492231, 'T2M_MIN': 4.0, 'cloud_opacity_pred': 19.626041666666666, 'ALLSKY_SFC_SW_DNI': 24.861, 'CLRSKY_SFC_SW_DNI': 65.712, 'T2M': 7.447916666666667, 'system_size': 150.0, 'ALLSKY_SFC_SW_DWN': 20.505, 'T2M_MAX': 11.8, 'ALLSKY_SFC_SW_DIFF': 12.336, 'RH2M': 70.821875, 'inverter_size': 75.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.189}, {'date': '2026-01-01', 'CLRSKY_SFC_SW_DWN': 27.441, 'WS10M': 1.8458333333333334, 'PS': 1043.778125, 'lng': 12.492231, 'T2M_MIN': 3.6, 'cloud_opacity_pred': 18.960416666666667, 'ALLSKY_SFC_SW_DNI': 16.2, 'CLRSKY_SFC_SW_DNI': 64.863, 'T2M': 6.3125, 'system_size': 150.0, 'ALLSKY_SFC_SW_DWN': 18.918, 'T2M_MAX': 10.0, 'ALLSKY_SFC_SW_DIFF': 13.491, 'RH2M': 59.46041666666667, 'inverter_size': 75.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.735}, {'date': '2026-01-02', 'CLRSKY_SFC_SW_DWN': 26.964, 'WS10M': 3.451041666666667, 'PS': 1039.909375, 'lng': 12.492231, 'T2M_MIN': 3.6, 'cloud_opacity_pred': 46.52916666666667, 'ALLSKY_SFC_SW_DNI': 18.981, 'CLRSKY_SFC_SW_DNI': 61.971, 'T2M': 10.052083333333334, 'system_size': 150.0, 'ALLSKY_SFC_SW_DWN': 19.662, 'T2M_MAX': 14.0, 'ALLSKY_SFC_SW_DIFF': 12.921, 'RH2M': 68.053125, 'inverter_size': 75.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.966}, {'date': '2026-01-03', 'CLRSKY_SFC_SW_DWN': 26.547, 'WS10M': 4.732291666666667, 'PS': 1031.9125, 'lng': 12.492231, 'T2M_MIN': 7.9, 'cloud_opacity_pred': 43.364583333333336, 'ALLSKY_SFC_SW_DNI': 3.096, 'CLRSKY_SFC_SW_DNI': 61.008, 'T2M': 13.166666666666666, 'system_size': 150.0, 'ALLSKY_SFC_SW_DWN': 14.391, 'T2M_MAX': 16.4, 'ALLSKY_SFC_SW_DIFF': 13.221, 'RH2M': 81.41145833333333, 'inverter_size': 75.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.651}, {'date': '2026-01-04', 'CLRSKY_SFC_SW_DWN': 26.589, 'WS10M': 4.81875, 'PS': 1027.9083333333333, 'lng': 12.492231, 'T2M_MIN': 10.9, 'cloud_opacity_pred': 72.94895833333334, 'ALLSKY_SFC_SW_DNI': 0.0, 'CLRSKY_SFC_SW_DNI': 62.175, 'T2M': 13.75, 'system_size': 150.0, 'ALLSKY_SFC_SW_DWN': 7.719, 'T2M_MAX': 16.4, 'ALLSKY_SFC_SW_DIFF': 7.719, 'RH2M': 82.77395833333334, 'inverter_size': 75.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.399}, {'date': '2026-01-05', 'CLRSKY_SFC_SW_DWN': 27.45, 'WS10M': 2.63125, 'PS': 1032.3729166666667, 'lng': 12.492231, 'T2M_MIN': 7.0, 'cloud_opacity_pred': 69.4125, 'ALLSKY_SFC_SW_DNI': 0.0, 'CLRSKY_SFC_SW_DNI': 64.08, 'T2M': 10.5625, 'system_size': 150.0, 'ALLSKY_SFC_SW_DWN': 11.871, 'T2M_MAX': 14.1, 'ALLSKY_SFC_SW_DIFF': 11.871, 'RH2M': 79.48854166666666, 'inverter_size': 75.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.513}, {'date': '2026-01-06', 'CLRSKY_SFC_SW_DWN': 27.906, 'WS10M': 2.49375, 'PS': 1039.9385416666667, 'lng': 12.492231, 'T2M_MIN': 6.2, 'cloud_opacity_pred': 57.28958333333333, 'ALLSKY_SFC_SW_DNI': 5.622, 'CLRSKY_SFC_SW_DNI': 66.15, 'T2M': 7.8125, 'system_size': 150.0, 'ALLSKY_SFC_SW_DWN': 15.603, 'T2M_MAX': 12.3, 'ALLSKY_SFC_SW_DIFF': 13.389, 'RH2M': 70.09270833333333, 'inverter_size': 75.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.3}, {'date': '2026-01-07', 'CLRSKY_SFC_SW_DWN': 28.905, 'WS10M': 3.5010416666666666, 'PS': 1043.109375, 'lng': 12.492231, 'T2M_MIN': 1.4, 'cloud_opacity_pred': 39.41458333333333, 'ALLSKY_SFC_SW_DNI': 20.394, 'CLRSKY_SFC_SW_DNI': 68.175, 'T2M': 6.416666666666667, 'system_size': 150.0, 'ALLSKY_SFC_SW_DWN': 20.673, 'T2M_MAX': 9.4, 'ALLSKY_SFC_SW_DIFF': 13.365, 'RH2M': 66.57083333333334, 'inverter_size': 75.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.627}, {'date': '2026-01-08', 'CLRSKY_SFC_SW_DWN': 28.11, 'WS10M': 2.9625, 'PS': 1047.0895833333334, 'lng': 12.492231, 'T2M_MIN': 1.3, 'cloud_opacity_pred': 25.184375, 'ALLSKY_SFC_SW_DNI': 16.341, 'CLRSKY_SFC_SW_DNI': 63.498, 'T2M': 3.9479166666666665, 'system_size': 150.0, 'ALLSKY_SFC_SW_DWN': 18.612, 'T2M_MAX': 8.4, 'ALLSKY_SFC_SW_DIFF': 12.561, 'RH2M': 54.016666666666666, 'inverter_size': 75.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 7.257}, {'date': '2026-01-09', 'CLRSKY_SFC_SW_DWN': 28.449, 'WS10M': 1.9552083333333334, 'PS': 1049.5479166666667, 'lng': 12.492231, 'T2M_MIN': 1.3, 'cloud_opacity_pred': 46.40833333333333, 'ALLSKY_SFC_SW_DNI': 5.82, 'CLRSKY_SFC_SW_DNI': 60.474, 'T2M': 5.114583333333333, 'system_size': 150.0, 'ALLSKY_SFC_SW_DWN': 15.798, 'T2M_MAX': 10.6, 'ALLSKY_SFC_SW_DIFF': 13.968, 'RH2M': 57.35104166666667, 'inverter_size': 75.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 8.439}, {'date': '2026-01-10', 'CLRSKY_SFC_SW_DWN': 28.41, 'WS10M': 2.0395833333333333, 'PS': 1054.9614583333334, 'lng': 12.492231, 'T2M_MIN': 2.1, 'cloud_opacity_pred': 8.369791666666666, 'ALLSKY_SFC_SW_DNI': 58.611, 'CLRSKY_SFC_SW_DNI': 60.906, 'T2M': 6.447916666666667, 'system_size': 150.0, 'ALLSKY_SFC_SW_DWN': 28.098, 'T2M_MAX': 11.2, 'ALLSKY_SFC_SW_DIFF': 7.845, 'RH2M': 58.71458333333333, 'inverter_size': 75.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 7.866}, {'date': '2026-01-11', 'CLRSKY_SFC_SW_DWN': 28.971, 'WS10M': 1.7854166666666667, 'PS': 1057.215625, 'lng': 12.492231, 'T2M_MIN': 3.3, 'cloud_opacity_pred': 47.08125, 'ALLSKY_SFC_SW_DNI': 2.997, 'CLRSKY_SFC_SW_DNI': 64.65, 'T2M': 7.302083333333333, 'system_size': 150.0, 'ALLSKY_SFC_SW_DWN': 11.682, 'T2M_MAX': 12.1, 'ALLSKY_SFC_SW_DIFF': 11.301, 'RH2M': 64.77604166666667, 'inverter_size': 75.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 7.227}, {'date': '2026-01-12', 'CLRSKY_SFC_SW_DWN': 28.347, 'WS10M': 1.8020833333333333, 'PS': 1053.2322916666667, 'lng': 12.492231, 'T2M_MIN': 4.3, 'cloud_opacity_pred': 63.219791666666666, 'ALLSKY_SFC_SW_DNI': 0.909, 'CLRSKY_SFC_SW_DNI': 64.644, 'T2M': 8.979166666666666, 'system_size': 150.0, 'ALLSKY_SFC_SW_DWN': 12.774, 'T2M_MAX': 12.1, 'ALLSKY_SFC_SW_DIFF': 12.423, 'RH2M': 79.42916666666666, 'inverter_size': 75.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 6.669}, {'date': '2026-01-13', 'CLRSKY_SFC_SW_DWN': 2.778, 'WS10M': 3.2783653846153844, 'PS': 1048.1086538461539, 'lng': 12.492231, 'T2M_MIN': 7.2, 'cloud_opacity_pred': 65.84038461538462, 'ALLSKY_SFC_SW_DNI': 0.0, 'CLRSKY_SFC_SW_DNI': 9.479, 'T2M': 10.875, 'system_size': 150.0, 'ALLSKY_SFC_SW_DWN': 0.978, 'T2M_MAX': 14.5, 'ALLSKY_SFC_SW_DIFF': 0.978, 'RH2M': 82.51826923076923, 'inverter_size': 75.0, 'lat': 41.89021, 'CLRSKY_SFC_SW_DIFF': 1.108}]
+2025-12-30 17:49:47,510 | INFO | Raw input DataFrame columns: ['date', 'CLRSKY_SFC_SW_DWN', 'WS10M', 'PS', 'lng', 'T2M_MIN', 'cloud_opacity_pred', 'ALLSKY_SFC_SW_DNI', 'CLRSKY_SFC_SW_DNI', 'T2M', 'system_size', 'ALLSKY_SFC_SW_DWN', 'T2M_MAX', 'ALLSKY_SFC_SW_DIFF', 'RH2M', 'inverter_size', 'lat', 'CLRSKY_SFC_SW_DIFF']
+2025-12-30 17:49:47,513 | INFO | Preprocessed input shape: (22, 19)
+2025-12-30 17:49:47,513 | INFO | Feature cols used:
+2025-12-30 17:49:47,513 | INFO |         lat        lng  ALLSKY_SFC_SW_DWN  ...  inverter_size  day_of_year  month
+0  41.89021  12.492231              3.600  ...           75.0          357     12
+1  41.89021  12.492231              7.006  ...           75.0          358     12
+2  41.89021  12.492231              5.184  ...           75.0          359     12
+3  41.89021  12.492231             16.516  ...           75.0          360     12
+4  41.89021  12.492231             18.542  ...           75.0          361     12
+
+[5 rows x 19 columns]
+2025-12-30 17:49:47,554 | INFO | lat                    1
+lng                    1
+ALLSKY_SFC_SW_DWN     22
+CLRSKY_SFC_SW_DWN     22
+ALLSKY_SFC_SW_DNI     19
+CLRSKY_SFC_SW_DNI     22
+ALLSKY_SFC_SW_DIFF    22
+CLRSKY_SFC_SW_DIFF    21
+T2M                   22
+T2M_MAX               16
+T2M_MIN               17
+PS                    22
+WS10M                 22
+RH2M                  22
+cloud_opacity_pred    22
+system_size            1
+inverter_size          1
+day_of_year           22
+month                  2
+dtype: int64
+2025-12-30 17:49:47,559 | INFO | Prediction result (raw): [771.259433939556, 1443.426346736574, 1102.8083570593537, 1707.1458532461472, 1723.6669989890408, 1755.2139674480986, 1884.0625437803822, 1719.772840713749, 1723.6669989890408, 1886.323515004137, 1800.305455756066, 1516.7669810053214, 1466.4415157659266, 1505.1974061153708, 1630.7940079491227, 1803.0113092000624, 1886.323515004137, 1737.030962299962, 1886.323515004137, 1647.7411937249965, 1505.1974061153708, 193.93142010396477]
+2025-12-30 17:49:47,559 | INFO | Response payload: {'generated_pred_list': [771.259433939556, 1443.426346736574, 1102.8083570593537, 1707.1458532461472, 1723.6669989890408, 1755.2139674480986, 1884.0625437803822, 1719.772840713749, 1723.6669989890408, 1886.323515004137, 1800.305455756066, 1516.7669810053214, 1466.4415157659266, 1505.1974061153708, 1630.7940079491227, 1803.0113092000624, 1886.323515004137, 1737.030962299962, 1886.323515004137, 1647.7411937249965, 1505.1974061153708, 193.93142010396477]}
+2025-12-30 17:49:47,559 | INFO | Prediction latency: 62.91 ms
+2025-12-30 17:49:47,559 | INFO | ========================================
+2025-12-30 17:49:47,560 | INFO | 127.0.0.1 - - [30/Dec/2025 17:49:47] "POST /predict HTTP/1.1" 200 -
+2025-12-31 11:28:11,400 | INFO | ========================================
+2025-12-31 11:28:11,402 | INFO | Prediction request received
+2025-12-31 11:28:11,402 | INFO | Request payload: [{'date': '2025-12-31', 'CLRSKY_SFC_SW_DWN': 15.383, 'WS10M': 0.8762886597938144, 'PS': 993.2164948453608, 'lng': 78.042142, 'T2M_MIN': 10.0, 'cloud_opacity_pred': 15.937113402061856, 'ALLSKY_SFC_SW_DNI': 8.743, 'CLRSKY_SFC_SW_DNI': 18.221, 'T2M': 15.577319587628866, 'system_size': 125.0, 'ALLSKY_SFC_SW_DWN': 12.959, 'T2M_MAX': 23.1, 'ALLSKY_SFC_SW_DIFF': 8.362, 'RH2M': 38.228865979381446, 'inverter_size': 93.75, 'lat': 27.175145, 'CLRSKY_SFC_SW_DIFF': 6.236}]
+2025-12-31 11:28:11,415 | INFO | Raw input DataFrame columns: ['date', 'CLRSKY_SFC_SW_DWN', 'WS10M', 'PS', 'lng', 'T2M_MIN', 'cloud_opacity_pred', 'ALLSKY_SFC_SW_DNI', 'CLRSKY_SFC_SW_DNI', 'T2M', 'system_size', 'ALLSKY_SFC_SW_DWN', 'T2M_MAX', 'ALLSKY_SFC_SW_DIFF', 'RH2M', 'inverter_size', 'lat', 'CLRSKY_SFC_SW_DIFF']
+2025-12-31 11:28:11,429 | INFO | Preprocessed input shape: (1, 19)
+2025-12-31 11:28:11,430 | INFO | Feature cols used:
+2025-12-31 11:28:11,430 | INFO |          lat        lng  ALLSKY_SFC_SW_DWN  ...  inverter_size  day_of_year  month
+0  27.175145  78.042142             12.959  ...          93.75          365     12
+
+[1 rows x 19 columns]
+2025-12-31 11:28:11,480 | INFO | lat                   1
+lng                   1
+ALLSKY_SFC_SW_DWN     1
+CLRSKY_SFC_SW_DWN     1
+ALLSKY_SFC_SW_DNI     1
+CLRSKY_SFC_SW_DNI     1
+ALLSKY_SFC_SW_DIFF    1
+CLRSKY_SFC_SW_DIFF    1
+T2M                   1
+T2M_MAX               1
+T2M_MIN               1
+PS                    1
+WS10M                 1
+RH2M                  1
+cloud_opacity_pred    1
+system_size           1
+inverter_size         1
+day_of_year           1
+month                 1
+dtype: int64
+2025-12-31 11:28:11,493 | INFO | Prediction result (raw): [525.315591087759]
+2025-12-31 11:28:11,494 | INFO | Response payload: {'generated_pred_list': [525.315591087759]}
+2025-12-31 11:28:11,494 | INFO | Prediction latency: 94.91 ms
+2025-12-31 11:28:11,494 | INFO | ========================================
+2025-12-31 11:28:11,495 | INFO | 127.0.0.1 - - [31/Dec/2025 11:28:11] "POST /predict HTTP/1.1" 200 -

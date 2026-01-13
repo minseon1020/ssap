@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.future.my.mapper.PanelRequestMapper">
+
+  <insert id="insert">
+  	INSERT INTO PANEL_REQUEST (USER_ID, MANUFACTURER, MODEL_NAME, PANEL_NAME, INSTALL_ADDRESS, STATUS)
+  	VALUES (#{userId}, #{manufacturer}, #{modelName}, #{panelName, jdbcType=VARCHAR}, #{installAddress, jdbcType=VARCHAR}, 'PENDING')
+  </insert>
+
+  <select id="findAdminList" resultType="map">
+    SELECT
+      REQUEST_ID,
+      USER_ID,
+      MANUFACTURER,
+      MODEL_NAME,
+      NVL(PANEL_NAME, ' ') AS PANEL_NAME,          NVL(INSTALL_ADDRESS, ' ') AS INSTALL_ADDRESS, STATUS,
+      CREATED_AT,
+      REVIEWED_BY,
+      REVIEWED_AT,
+      REJECT_REASON
+    FROM PANEL_REQUEST
+    WHERE 1=1
+    <if test="q != null and q != ''">
+      AND (
+        LOWER(NVL(PANEL_NAME,' ')) LIKE '%'||LOWER(#{q})||'%'
+        OR LOWER(MANUFACTURER) LIKE '%'||LOWER(#{q})||'%'
+        OR LOWER(MODEL_NAME) LIKE '%'||LOWER(#{q})||'%'
+        OR LOWER(NVL(INSTALL_ADDRESS,' ')) LIKE '%'||LOWER(#{q})||'%'
+        OR LOWER(USER_ID) LIKE '%'||LOWER(#{q})||'%'
+      )
+    </if>
+    <if test="status != null and status != '' and status != 'ALL'">
+      AND STATUS = #{status}
+    </if>
+    ORDER BY REQUEST_ID DESC
+    OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+  </select>
+
+  <select id="countAdminList" resultType="int">
+    SELECT COUNT(*)
+    FROM PANEL_REQUEST
+    WHERE 1=1
+    <if test="q != null and q != ''">
+      AND (
+        LOWER(NVL(PANEL_NAME,' ')) LIKE '%'||LOWER(#{q})||'%'
+        OR LOWER(MANUFACTURER) LIKE '%'||LOWER(#{q})||'%'
+        OR LOWER(MODEL_NAME) LIKE '%'||LOWER(#{q})||'%'
+        OR LOWER(NVL(INSTALL_ADDRESS,' ')) LIKE '%'||LOWER(#{q})||'%'
+        OR LOWER(USER_ID) LIKE '%'||LOWER(#{q})||'%'
+      )
+    </if>
+    <if test="status != null and status != '' and status != 'ALL'">
+      AND STATUS = #{status}
+    </if>
+  </select>
+
+  <select id="findById" resultType="map">
+    SELECT *
+    FROM PANEL_REQUEST
+    WHERE REQUEST_ID = #{requestId}
+  </select>
+
+  <update id="approve">
+    UPDATE PANEL_REQUEST
+    SET STATUS = 'APPROVED',
+        REVIEWED_BY = #{adminId},
+        REVIEWED_AT = SYSDATE,
+        REJECT_REASON = NULL
+    WHERE REQUEST_ID = #{requestId}
+      AND STATUS = 'PENDING'
+  </update>
+
+  <update id="reject">
+    UPDATE PANEL_REQUEST
+    SET STATUS = 'REJECTED',
+        REVIEWED_BY = #{adminId},
+        REVIEWED_AT = SYSDATE,
+        REJECT_REASON = #{reason}
+    WHERE REQUEST_ID = #{requestId}
+      AND STATUS = 'PENDING'
+  </update>
+
+</mapper>

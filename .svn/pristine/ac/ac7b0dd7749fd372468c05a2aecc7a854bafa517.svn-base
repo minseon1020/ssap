@@ -1,0 +1,56 @@
+package com.future.my.controller;
+
+import com.future.my.customer.Customer;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+@Controller
+@RequestMapping("/admin")
+public class AdminController {
+
+    // admin/login.html 없으니 기존 로그인 페이지로 보내기
+    @GetMapping("/login")
+    public String login() {
+        return "redirect:/login";
+    }
+
+    @GetMapping("/dashboard")
+    public String dashboard(HttpSession session) {
+        if (!isAdmin(session)) return "redirect:/login";
+        return "admin/dashboard";
+    }
+
+    @GetMapping("/members")
+    public String members(HttpSession session) {
+        if (!isAdmin(session)) return "redirect:/login";
+        return "admin/members";
+    }
+
+    @GetMapping("/panels")
+    public String panels(HttpSession session) {
+        if (!isAdmin(session)) return "redirect:/login";
+        return "admin/panels";
+    }
+
+    @GetMapping("/alerts")
+    public String alerts(HttpSession session) {
+        if (!isAdmin(session)) return "redirect:/login";
+        return "admin/alerts";
+    }
+
+    @GetMapping("/rank")
+    public String rank(HttpSession session) {
+        if (!isAdmin(session)) return "redirect:/login";
+        return "admin/rank";
+    }
+
+    private boolean isAdmin(HttpSession session) {
+        Object obj = session.getAttribute("loginCustomer");
+        if (!(obj instanceof Customer)) return false;
+
+        Customer c = (Customer) obj;
+        return c.getRoleId() != null && c.getRoleId() == 0; // 0 = admin
+    }
+}

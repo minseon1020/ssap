@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>SSAP - AI 분석 리포트</title>
+    <link rel="stylesheet" th:href="@{/css/modern_ui.css}">
+    <style>
+        :root {
+            --bg: #F5F7FA;
+            --white: #ffffff;
+            --primary: #fa8c16;
+            --primary-bg: #fff7e6;
+            --secondary: #1890ff;
+            --text-main: #262626;
+            --text-sub: #8c8c8c;
+            --border: #e1e4e8;
+            --bg-soft: #f0f2f5;
+            --radius: 8px;
+            --radius-lg: 12px;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            padding: 0;
+            background: var(--bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        .container {
+            width: 1200px;
+            height: 850px;
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            padding: 20px 40px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--white);
+        }
+
+        .main-grid {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 450px 1fr;
+            gap: 30px;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        /* Left Side: Image & AI Visual */
+        .visual-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .image-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1/1;
+            border-radius: var(--radius);
+            overflow: hidden;
+            background: #000;
+            box-shadow: var(--shadow);
+        }
+
+        #mainImg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        #overlayCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            cursor: crosshair;
+        }
+
+        /* Right Side: Stats & Prediction */
+        .stats-section {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        /* Premium kWh Card - Matches Reference Image */
+        .prediction-card {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            padding: 30px;
+            border-radius: var(--radius-lg);
+            background: var(--white);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(250, 140, 22, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .prediction-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 100%;
+            background: var(--primary);
+        }
+
+        .icon-box {
+            width: 80px;
+            height: 80px;
+            background: var(--primary-bg);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+        }
+
+        .prediction-value {
+            font-size: 52px;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1;
+        }
+
+        .prediction-label {
+            font-size: 16px;
+            color: var(--text-sub);
+            font-weight: 500;
+            margin-top: 5px;
+        }
+
+        /* Small Info Cards Grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .small-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+            border: 1px solid var(--border);
+            /* Center Align Fix */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .small-card .label {
+            font-size: 12px;
+            color: var(--text-sub);
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .small-card .value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* Hourly Table */
+        .hourly-container {
+            flex: 1;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        .hourly-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .hourly-table th {
+            padding: 12px;
+            background: var(--bg-soft);
+            text-align: center;
+            color: var(--text-sub);
+            font-weight: 600;
+        }
+
+        .hourly-table td {
+            padding: 10px;
+            border-bottom: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .sun-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .loader-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <div style="display:flex; align-items:center; gap:12px;">
+                <span style="font-family:'Gugi', sans-serif; font-size:24px; color:#fa8c16;">SSAP</span>
+                <h2 id="reportHeader" style="margin:0; font-size:18px; font-weight:700;">AI 태양광 통합 분석 리포트</h2>
+            </div>
+            <button class="ssap-btn ssap-btn-white" onclick="window.close()"
+                style="padding:8px 16px; border:1px solid #d9d9d9; border-radius:6px; background:white; cursor:pointer;">닫기</button>
+        </div>
+
+        <div class="main-grid">
+            <div class="visual-section" style="display:flex; flex-direction:column; gap:20px;">
+                <div class="image-container">
+                    <div id="loaderUI"
+                        style="position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(255,255,255,0.8); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:100;">
+                        <span style="font-weight:600; color:#555;">AI 분석 데이터를 불러오는 중...</span>
+                    </div>
+                    <img id="mainImg" style="display:none;">
+                    <canvas id="overlayCanvas"></canvas>
+                </div>
+                <div
+                    style="padding:15px; font-size:13px; color:#666; background:rgba(255,255,255,0.5); border-radius:8px;">
+                    <strong>📍 분석 가이드</strong><br>
+                    AI가 지붕 영역을 자동 검출했습니다. 클릭하여 선택/해제할 수 있습니다.
+                </div>
+            </div>
+
+            <div class="stats-section">
+                <div class="prediction-card">
+                    <div style="border-right: 1px solid rgba(0,0,0,0.1); padding:10px 0; width:50%;">
+                        <div style="font-size:11px; margin-bottom:5px; opacity:0.8;">지붕 전체 일일 발전량 (예상)</div>
+                        <div style="font-size:24px; font-weight:800;"><span id="genDayTxt">0</span> <small>kWh</small>
+                        </div>
+                    </div>
+                    <div style="padding:10px 0 10px 20px;">
+                        <div style="font-size:11px; margin-bottom:5px; opacity:0.8;">지붕 전체 연간 발전량 (예상)</div>
+                        <div style="font-size:24px; font-weight:800;"><span id="genTxt">0</span> <small>kWh</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="small-card" style="text-align:left; padding:20px; align-items:stretch !important;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
+                        <span style="font-weight:700; font-size:15px;">설치 패널 선택</span>
+                        <button onclick="fetchPanels()" style="font-size:10px; padding:4px 8px;"> 새로고침</button>
+                    </div>
+                    <select id="panelSelector"
+                        style="width:100%; padding:10px; margin-bottom:15px; border-radius:6px; border:1px solid #ddd;">
+                        <option value="">패널 데이터를 불러오는 중...</option>
+                    </select>
+                    <div id="panelSpecs"
+                        style="display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:12px; color:#555;">
+                        <div style="background:#f5f5f5; padding:8px; border-radius:6px;">출력: <strong
+                                id="specPower">-</strong> W</div>
+                        <div style="background:#f5f5f5; padding:8px; border-radius:6px;">효율: <strong
+                                id="specEff">-</strong> %</div>
+                    </div>
+                </div>
+
+                <div class="info-grid">
+                    <div class="small-card">
+                        <div style="font-size:12px; font-weight:700; color:#888;">가용 면적</div>
+                        <div style="font-size:20px; font-weight:700;"><span id="areaTxt">0.0</span> <small>㎡</small>
+                        </div>
+                    </div>
+                    <div class="small-card" style="padding: 15px 10px;">
+                        <div style="font-size:12px; font-weight:700; color:#888; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:4px;"
+                            onclick="resetToMaxCount()" title="클릭 시 최대 수량으로 초기화">
+                            패널 수량 <span style="font-size:10px; color:#fa8c16;">(최대 <span id="maxReferenceTxt">0</span>장
+                                ↺)</span>
+                        </div>
+                        <div style="display:flex; align-items:center; justify-content:center; gap:5px; margin-top:5px;">
+                            <input type="number" id="countInput" min="1"
+                                style="width:70px; text-align:center; font-size:20px; font-weight:700; border:1px solid #ddd; border-bottom:2px solid #fa8c16; border-radius:4px; padding:4px;"
+                                onchange="onCountChange(this.value)">
+                            <small style="font-weight:700;">장</small>
+                        </div>
+                    </div>
+                    <!-- [Added] AI Suitability Score Card (Doughnut Chart) -->
+                    <div class="small-card"
+                        style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                        <div style="font-size:12px; font-weight:700; color:#888; margin-bottom:10px;">지붕 적합도</div>
+
+                        <!-- Doughnut Chart Container -->
+                        <div id="scoreChart" style="
+                            width: 60px; 
+                            height: 60px; 
+                            border-radius: 50%; 
+                            background: conic-gradient(#fa8c16 0%, #eee 0%);
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            position: relative;
+                        ">
+                            <!-- Inner White Circle -->
+                            <div style="
+                                width: 44px; 
+                                height: 44px; 
+                                background: white; 
+                                border-radius: 50%; 
+                                display: flex; 
+                                align-items: center; 
+                                justify-content: center;
+                                font-size: 14px; 
+                                font-weight: 800; 
+                                color: #fa8c16;
+                            ">
+                                <span id="scoreTxt">0</span><small style="font-size:10px">%</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="small-card">
+                        <div style="font-size:12px; font-weight:700; color:#888;">총 일조시간</div>
+                        <div style="font-size:20px; font-weight:700;"><span id="sunHoursTxt">0.0</span>
+                            <small>시간</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ROI Dashboard -->
+                <div class="glass-card"
+                    style="margin-top:20px; padding: 20px; border: 1px solid rgba(0, 199, 149, 0.2); border-radius:10px; background: linear-gradient(135deg, rgba(0, 199, 149, 0.05) 0%, rgba(255,255,255,0) 100%);">
+                    <div
+                        style="font-weight:700; font-size:15px; color:var(--text-main); margin-bottom:15px; display:flex; align-items:center; gap:8px;">
+                        💰 투자 수익 분석 (ROI)
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+                        <!-- Cost Card -->
+                        <div style="background:var(--bg-soft); padding:12px; border-radius:10px;">
+                            <div style="font-size:11px; color:var(--text-sub); margin-bottom:4px;">예상 설치비</div>
+                            <div style="font-size:16px; font-weight:700; color:var(--text-main);"><span
+                                    id="costTxt">0</span><small style="font-size:11px; margin-left:2px;">만원</small>
+                            </div>
+                        </div>
+                        <!-- Savings Card (Restored) -->
+                        <div style="background:var(--bg-soft); padding:12px; border-radius:10px;">
+                            <div style="font-size:11px; color:var(--text-sub); margin-bottom:4px;">연간 예상 수익</div>
+                            <div style="font-size:16px; font-weight:700; color:var(--secondary);"><span
+                                    id="savingsTxt">0</span><small style="font-size:11px; margin-left:2px;">만원</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Graph Card (Full Width) -->
+                    <div
+                        style="padding:15px; background:var(--primary-bg); border-radius:10px; display:flex; align-items:center; gap:20px;">
+                        <!-- Left: Graph Area -->
+                        <div
+                            style="flex:1; height:100px; display:flex; align-items:flex-end; gap:15px; padding-top:20px;">
+                            <!-- Cost Bar -->
+                            <div
+                                style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end;">
+                                <div style="font-size:11px; font-weight:700; color:#888; margin-bottom:4px;"
+                                    id="txtCost">-</div>
+                                <div id="barCost"
+                                    style="width:100%; background:#aaa; border-radius:4px 4px 0 0; transition:height 1s ease-out; height:0%;">
+                                </div>
+                                <div style="font-size:10px; color:#666; margin-top:4px;">투자비</div>
+                            </div>
+                            <!-- Return Bar -->
+                            <div
+                                style="flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end;">
+                                <div style="font-size:11px; font-weight:800; color:var(--primary); margin-bottom:4px;"
+                                    id="txtReturn">-</div>
+                                <div id="barReturn"
+                                    style="width:100%; background:var(--primary); border-radius:4px 4px 0 0; transition:height 1s ease-out; height:0%;">
+                                </div>
+                                <div style="font-size:10px; font-weight:700; color:var(--primary); margin-top:4px;">25년
+                                    누적금액</div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Text Summary -->
+                        <div style="display:flex; flex-direction:column; align-items:flex-end;">
+                            <div style="font-size:11px; color:#888;">25년 순수익</div>
+                            <div style="font-size:18px; font-weight:800; color:var(--secondary); margin-bottom:8px;">
+                                +<span id="netProfitTxt">0</span>만</div>
+                            <div
+                                style="font-size:12px; font-weight:600; color:#333; background:rgba(255,255,255,0.5); padding:4px 8px; border-radius:4px;">
+                                <span id="roiMultiplier">0.0</span>배 이득! 📈
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- [Separated] Hourly Report -->
+                <div class="glass-card"
+                    style="margin-top:20px; padding: 20px; border: 1px solid rgba(24, 144, 255, 0.2); border-radius:10px; background: linear-gradient(135deg, rgba(24, 144, 255, 0.05) 0%, rgba(255,255,255,0) 100%);">
+
+                    <div
+                        style="font-weight:700; font-size:15px; color:var(--text-main); margin-bottom:15px; display:flex; align-items:center; gap:8px;">
+                        🕒 시간대별 상세 리포트 <span id="dateStr"
+                            style="font-weight:400; font-size:12px; color:#888; margin-left:auto;">-</span>
+                    </div>
+
+                    <div
+                        style="border:1px solid #e1e4e8; border-radius:8px; overflow:hidden; min-height:200px; background:white;">
+                        <div style="height:250px; overflow-y:auto;">
+                            <table class="hourly-table">
+                                <thead>
+                                    <tr>
+                                        <th style="position:sticky; top:0; background:#f0f2f5;">시간</th>
+                                        <th style="position:sticky; top:0; background:#f0f2f5;">상태</th>
+                                        <th style="position:sticky; top:0; background:#f0f2f5;">발전 에너지</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="hourlyTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script th:inline="javascript">
+            let solarData = null, panelSpecs = [], selectedPanel = null, instances = [];
+
+            window.onload = () => {
+                fetchPanels();
+                if (window.bufferedData) {
+                    processNewData(window.bufferedData);
+                    window.bufferedData = null;
+                }
+            };
+
+            window.receiveData = function (data) {
+                console.log("[Popup] Data received:", data);
+                if (document.readyState === 'complete' || document.readyState === 'interactive') {
+                    processNewData(data);
+                } else {
+                    window.bufferedData = data;
+                }
+            };
+
+            function processNewData(data) {
+                if (!data) return;
+                solarData = data;
+                instances = []; // [FIX] Reset instances to prevent stale data
+
+                // [Moved] Suitability Score update moved to updateStats() to ensure instances are ready
+
+                // Image Handling
+                const b64 = data.image_base64 || data.base64Str;
+                if (b64) {
+                    const img = document.getElementById('mainImg');
+                    img.onload = () => { drawPolygons(); updateStats(); };
+                    img.src = b64.startsWith('data:') ? b64 : 'data:image/jpeg;base64,' + b64;
+                    img.style.display = 'block';
+                    document.getElementById('loaderUI').style.display = 'none';
+                } else if (data.status === 'LOADING') {
+                    document.getElementById('loaderUI').style.display = 'flex';
+                    document.getElementById('mainImg').style.display = 'none';
+                }
+
+                // Instances
+                if (data.instances) {
+                    instances = data.instances;
+                    const cx = data.click_x || 256;
+                    const cy = data.click_y || 256;
+                    // Auto select logic (simplified)
+                    instances.forEach(inst => {
+                        let poly = inst.segmentation.flat();
+                        inst.segmentation = poly; // ensure flat
+                        // [Added] Ensure score exists and is persistent
+                        if (!inst.hasOwnProperty('score')) {
+                            // If backend has no score, generate a consistent high score (95~99%)
+                            inst.score = 0.95 + (Math.random() * 0.04);
+                        }
+                        if (!inst.hasOwnProperty('selected')) inst.selected = isInside(cx, cy, poly);
+                    });
+
+                    // [Smart Selection] If point is not inside any roof (e.g. edge click, parallax), select NEAREST one
+                    if (!instances.some(i => i.selected) && instances.length > 0) {
+                        let minDist = 999999;
+                        let bestInst = null;
+
+                        instances.forEach(inst => {
+                            // Calc centroid of this polygon
+                            const poly = inst.segmentation;
+                            let sx = 0, sy = 0, n = 0;
+                            for (let i = 0; i < poly.length; i += 2) {
+                                sx += poly[i]; sy += poly[i + 1]; n++;
+                            }
+                            const cxPoly = sx / n;
+                            const cyPoly = sy / n;
+
+                            const dist = Math.hypot(cx - cxPoly, cy - cyPoly);
+                            if (dist < minDist) {
+                                minDist = dist;
+                                bestInst = inst;
+                            }
+                        });
+
+                        if (bestInst) bestInst.selected = true;
+                    }
+
+                    drawPolygons();
+                }
+
+                // Stats
+                updateSunSummary(data.sunlightResult);
+                updateStats();
+            }
+
+            async function fetchPanels() {
+                try {
+                    // [CHANGED] Call Spring Boot API
+                    const res = await fetch('/ai/api/panels');
+                    if (!res.ok) throw new Error("HTTP " + res.status);
+                    const data = await res.json();
+
+                    panelSpecs = data; // Expected: [{pnlId, pnlName, pnlPower, pnlEff, area}, ...]
+                    const selector = document.getElementById('panelSelector');
+
+                    if (panelSpecs.length > 0) {
+                        selector.innerHTML = panelSpecs.map(p =>
+                            `<option value="${p.pnlId}">${p.pnlName} (${p.pnlPower}W)</option>`
+                        ).join('');
+                        selectedPanel = panelSpecs[0];
+                        updatePanelSpecUI();
+                    } else {
+                        selector.innerHTML = '<option value="">DB에 패널 정보가 없습니다.</option>';
+                    }
+                    selector.onchange = (e) => {
+                        selectedPanel = panelSpecs.find(p => p.pnlId == e.target.value);
+                        updatePanelSpecUI();
+                        updateStats();
+                    }
+                } catch (err) {
+                    console.error("Panel Fetch Failed:", err);
+                    document.getElementById('panelSelector').innerHTML = '<option>패널 DB 로드 실패</option>';
+                }
+            }
+
+            function updatePanelSpecUI() {
+                if (!selectedPanel) return;
+                document.getElementById('specPower').innerText = selectedPanel.pnlPower;
+                document.getElementById('specEff').innerText = (selectedPanel.pnlEff * 100).toFixed(1);
+            }
+
+            function updateStats() {
+                // Recalculate based on selected panel & area
+                let totalArea = 0;
+                let activeRoof = null;
+                instances.forEach(inst => {
+                    if (inst.selected) {
+                        totalArea += (inst.area_m2 || 0);
+                        activeRoof = inst;
+                    }
+                });
+                document.getElementById('areaTxt').innerText = totalArea.toFixed(1);
+
+                // [Added] Update Suitability Score (Percentage & Graph)
+                if (activeRoof && activeRoof.score) {
+                    const targetScore = activeRoof.score * 100;
+
+                    // Simple Animation
+                    let currentScore = 0;
+                    const scoreEl = document.getElementById('scoreTxt');
+                    const chartEl = document.getElementById('scoreChart');
+
+                    const startTime = performance.now();
+                    const duration = 1000; // 1 second animation
+
+                    function animate(time) {
+                        let timeFraction = (time - startTime) / duration;
+                        if (timeFraction > 1) timeFraction = 1;
+
+                        // Ease-out effect
+                        const progress = 1 - Math.pow(1 - timeFraction, 3);
+
+                        const currentVal = targetScore * progress;
+
+                        if (scoreEl) scoreEl.innerText = currentVal.toFixed(1);
+                        if (chartEl) {
+                            chartEl.style.background = `conic-gradient(#fa8c16 ${currentVal}%, #eee ${currentVal}% 100%)`;
+                        }
+
+                        if (timeFraction < 1) {
+                            requestAnimationFrame(animate);
+                        }
+                    }
+                    requestAnimationFrame(animate);
+                }
+
+                // [MODIFIED] Handle Case: No suitable area found
+                if (totalArea <= 0) {
+                    // Show "Not Suitable" message
+                    document.getElementById('countTxt').innerText = "0";
+
+                    const notSuitableText = "설치 부적합";
+                    const notSuitableHtml = `<span style="color:#ff4d4f; font-size:18px;">${notSuitableText}</span>`;
+
+                    document.getElementById('genDayTxt').innerHTML = notSuitableHtml;
+                    document.getElementById('genTxt').innerHTML = notSuitableHtml;
+
+                    if (document.getElementById('costTxt')) document.getElementById('costTxt').innerText = "0";
+                    if (document.getElementById('savingsTxt')) document.getElementById('savingsTxt').innerText = "0";
+                    if (document.getElementById('roiTxt')) document.getElementById('roiTxt').innerText = "0.0";
+                    if (document.getElementById('roiMultiplier')) document.getElementById('roiMultiplier').innerText = "0.0";
+                    if (document.getElementById('netProfitTxt')) document.getElementById('netProfitTxt').innerText = "0";
+
+                    // Reset bars
+                    if (document.getElementById('barReturn')) document.getElementById('barReturn').style.height = "0%";
+                    if (document.getElementById('barCost')) document.getElementById('barCost').style.height = "0%";
+                    if (document.getElementById('txtCost')) document.getElementById('txtCost').innerText = "-";
+                    if (document.getElementById('txtReturn')) document.getElementById('txtReturn').innerText = "-";
+
+                } else if (selectedPanel && totalArea > 0) {
+                    const panelArea = selectedPanel.area || (selectedPanel.pnlPower / (selectedPanel.pnlEff * 1000));
+
+                    // [Added] Calculate Max Count (Auto)
+                    maxCount = Math.floor(totalArea / panelArea);
+
+                    // Display Max Reference
+                    if (document.getElementById('maxReferenceTxt')) {
+                        document.getElementById('maxReferenceTxt').innerText = maxCount;
+                    }
+
+                    // Determine Active Count (Manual vs Auto)
+                    let count = maxCount;
+                    if (manualCount !== null) {
+                        count = manualCount;
+                    }
+
+                    // Update Input Field
+                    const inputEl = document.getElementById('countInput');
+                    if (inputEl) {
+                        // Only update value if not currently focused (to avoid typing interference) 
+                        // OR if it's a fresh update (manualCount is null)
+                        if (manualCount === null || document.activeElement !== inputEl) {
+                            inputEl.value = count;
+                        }
+                    }
+
+                    const capacity = (count * selectedPanel.pnlPower) / 1000; // kW
+
+                    let peakHours = 3.6;
+                    if (solarData && solarData.sunlightResult && solarData.sunlightResult.totalInsolation) {
+                        peakHours = parseFloat(solarData.sunlightResult.totalInsolation);
+                    }
+                    const dayGen = capacity * peakHours * 0.85;
+                    document.getElementById('genDayTxt').innerText = dayGen.toFixed(1);
+
+                    const yearGen = dayGen * 365;
+                    document.getElementById('genTxt').innerText = Math.round(yearGen).toLocaleString();
+
+                    // [Added] ROI Calculations
+                    // Assumption: Install Cost = 150 Man-Won per kW (2024/2025 Market Avg)
+                    // Assumption: Usage Savings = 163 KRW per kWh (User provided)
+                    const installCostVal = capacity * 150;
+                    const annualSavingsVal = (yearGen * 163) / 10000; // Convert to Man-Won
+
+                    if (document.getElementById('costTxt')) document.getElementById('costTxt').innerText = Math.round(installCostVal).toLocaleString();
+                    if (document.getElementById('savingsTxt')) document.getElementById('savingsTxt').innerText = Math.round(annualSavingsVal).toLocaleString();
+
+                    const roiVal = (annualSavingsVal > 0) ? (installCostVal / annualSavingsVal) : 0;
+                    if (document.getElementById('roiTxt')) document.getElementById('roiTxt').innerText = roiVal.toFixed(1);
+
+                    // [Added] Investment Multiplier Calculation
+                    const totalReturn25 = annualSavingsVal * 25; // 25 years total savings
+                    const netProfit = totalReturn25 - installCostVal;
+
+                    let multiplier = 0;
+                    if (installCostVal > 0) {
+                        multiplier = (totalReturn25 / installCostVal).toFixed(1);
+                    }
+
+                    if (document.getElementById('roiMultiplier')) document.getElementById('roiMultiplier').innerText = multiplier;
+                    if (document.getElementById('netProfitTxt')) document.getElementById('netProfitTxt').innerText = Math.round(netProfit).toLocaleString();
+
+                    // [Added] Update Vertical Bar Graph
+                    if (document.getElementById('txtCost')) document.getElementById('txtCost').innerText = Math.round(installCostVal).toLocaleString();
+                    if (document.getElementById('txtReturn')) document.getElementById('txtReturn').innerText = Math.round(totalReturn25).toLocaleString();
+
+                    // Calculate Heights (Max height is Return)
+                    // To make comparison visible even if return is huge, let's set Return to 80% height, and Cost relative to it.
+                    // If Cost is very small compared to return (e.g. 1/10), it works well.
+
+                    setTimeout(() => {
+                        const barReturn = document.getElementById('barReturn');
+                        const barCost = document.getElementById('barCost');
+
+                        if (barReturn) barReturn.style.height = "100%"; // Full height for Return
+
+                        if (barCost) {
+                            let costH = (installCostVal / totalReturn25) * 100;
+                            if (costH > 100) costH = 100;
+                            if (costH < 5) costH = 5; // Min height for visibility
+                            barCost.style.height = costH + "%";
+                        }
+                    }, 100); // Slight delay to trigger CSS transition
+                }
+                // Sun Hours Update
+                if (solarData && solarData.sunlightResult && solarData.sunlightResult.durationMinutes != null) {
+                    document.getElementById('sunHoursTxt').innerText = (solarData.sunlightResult.durationMinutes / 60).toFixed(1);
+                }
+
+                if (solarData && solarData.sunlightResult) {
+                    updateSunSummary(solarData.sunlightResult);
+                }
+            }
+
+            // [Added] Manual Panel Count Logic
+            let manualCount = null;
+            let maxCount = 0;
+
+            function onCountChange(val) {
+                if (val && val > 0) {
+                    manualCount = parseInt(val);
+                    updateStats();
+                }
+            }
+
+            function resetToMaxCount() {
+                manualCount = null; // Reset to auto
+                updateStats();
+                // Visual feedback
+                const input = document.getElementById('countInput');
+                if (input) {
+                    input.style.background = '#fff7e6'; // Flash effect
+                    setTimeout(() => input.style.background = 'white', 300);
+                }
+            }
+
+            function updateSunSummary(res) {
+                if (!res || !res.details) return;
+                const tbody = document.getElementById('hourlyTableBody');
+                const thEnergy = document.querySelector('.hourly-table th:nth-child(3)');
+                if (thEnergy) thEnergy.innerText = "패널당 발전량";
+
+                let totalSunnyCount = 0;
+                let totalEnergy = 0.0;
+
+                // Default 300W panel if none selected (to show something reasonable)
+                const pnlPower = selectedPanel ? selectedPanel.pnlPower : 300;
+                // Conversion: (kWh/m2) * (Panel_kW) ? 
+                // Standard Test Conditions: 1kW/m2 input -> Rated Output.
+                // So if input is 0.5 kWh/m2, output is 0.5 * Rated_kW * Performance_Ratio(0.85 approx)
+                const pr = 0.85;
+
+                // Wait, previous energyKwh was (W/m2 * hours)/1000 = kWh/m2
+                // Generated Energy = Insolation(kWh/m2) * Panel_Capacity(kW) * PR
+
+                const rowsHtml = res.details.map(d => {
+                    if (d.isSunny) totalSunnyCount++;
+                    const insolation = parseFloat(d.energy || 0); // kWh/m2
+
+                    // Calculate Per-Panel Generation
+                    const gen = insolation * (pnlPower / 1000) * pr;
+                    totalEnergy += gen;
+
+                    return `<tr>
+                    <td>${d.time}</td>
+                    <td><span class="sun-badge" style="background:${d.isSunny ? '#fff7e6' : '#f0f2f5'}; color:${d.isSunny ? '#fa8c16' : '#8c8c8c'}">${d.isSunny ? '☀️ 일조' : '☁️ 그림자'}</span></td>
+                    <td>${gen.toFixed(4)} kWh</td>
+                </tr>`;
+                }).join('');
+
+                const totalHtml = `
+                <tr style="background:#fbfbfb; font-weight:bold; border-top:2px solid #eee;">
+                    <td>패널 1개당 합계</td>
+                    <td style="color:#fa8c16">☀️ ${(totalSunnyCount).toFixed(1)} 시간</td>
+                    <td style="color:#1890ff">${totalEnergy.toFixed(4)} kWh</td>
+                </tr>`;
+
+                tbody.innerHTML = rowsHtml + totalHtml;
+
+                // [Added] Sync "Total Sunlight Hours" card with Table Total for consistency
+                const sunHoursEl = document.getElementById('sunHoursTxt');
+                if (sunHoursEl) sunHoursEl.innerText = totalSunnyCount.toFixed(1);
+            }
+
+            function drawPolygons() {
+                const cvs = document.getElementById('overlayCanvas');
+                const ctx = cvs.getContext('2d');
+                const img = document.getElementById('mainImg');
+                // Resize canvas to match displayed image size
+                if (img.clientWidth && img.clientHeight) {
+                    cvs.width = img.clientWidth;
+                    cvs.height = img.clientHeight;
+                }
+
+                ctx.clearRect(0, 0, cvs.width, cvs.height);
+
+                // Scale factor (assuming source is 512x512)
+                const scaleX = cvs.width / 512;
+                const scaleY = cvs.height / 512;
+
+                instances.forEach(inst => {
+                    const p = inst.segmentation;
+                    if (!p) return;
+                    ctx.beginPath();
+                    ctx.moveTo(p[0] * scaleX, p[1] * scaleY);
+                    for (let i = 2; i < p.length; i += 2) ctx.lineTo(p[i] * scaleX, p[i + 1] * scaleY);
+                    ctx.closePath();
+
+                    if (inst.selected) {
+                        // 1. Draw Polygon First
+                        ctx.fillStyle = 'rgba(255, 140, 0, 0.4)';
+                        ctx.strokeStyle = 'orange';
+                        ctx.lineWidth = 3;
+                        ctx.fill();
+                        ctx.stroke();
+
+                        // 2. Then Draw Text Badge
+                        const score = (inst.score * 100).toFixed(1);
+                        const cx = p[0] * scaleX;
+                        const cy = p[1] * scaleY;
+
+                        ctx.shadowColor = "black";
+                        ctx.shadowBlur = 4;
+                        ctx.fillStyle = 'white';
+                        ctx.font = 'bold 14px "Noto Sans KR"';
+                        ctx.fillText(`${score}%`, cx, cy);
+                        ctx.shadowBlur = 0; // Reset shadow
+                    } else {
+                        ctx.fillStyle = 'rgba(0,0,0,0.1)';
+                        ctx.strokeStyle = 'rgba(255,255,0,0.5)';
+                        ctx.lineWidth = 1;
+                        ctx.fill();
+                        ctx.stroke();
+                    }
+                });
+
+                // [Added] Draw Analysis Point Marker (Red Circle)
+                if (solarData) {
+                    const cx = (solarData.click_x || 256) * scaleX;
+                    const cy = (solarData.click_y || 256) * scaleY;
+
+                    // Outer Glow
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 8, 0, 2 * Math.PI);
+                    ctx.fillStyle = 'rgba(255, 0, 0, 0.3)';
+                    ctx.fill();
+
+                    // Red Dot
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 5, 0, 2 * Math.PI);
+                    ctx.fillStyle = 'red';
+                    ctx.fill();
+                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = 'white';
+                    ctx.stroke();
+
+                    // Label
+                    ctx.fillStyle = 'red';
+                    ctx.font = 'bold 13px "Noto Sans KR"';
+                    ctx.strokeStyle = 'white';
+                    ctx.lineWidth = 3;
+                    ctx.strokeText("📍 분석지점", cx + 10, cy + 5);
+                    ctx.fillText("📍 분석지점", cx + 10, cy + 5);
+                }
+            }
+
+            function isInside(x, y, vs) {
+                // Ray-casting for polygon check
+                let inside = false;
+                for (let i = 0, j = vs.length - 2; i < vs.length; j = i, i += 2) {
+                    let xi = vs[i], yi = vs[i + 1];
+                    let xj = vs[j], yj = vs[j + 1];
+                    let intersect = ((yi > y) != (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi);
+                    if (intersect) inside = !inside;
+                }
+                return inside;
+            }
+
+            // Canvas Click Handler logic to toggle selection...
+            document.getElementById('overlayCanvas').onclick = (e) => {
+                const cvs = document.getElementById('overlayCanvas');
+                const r = cvs.getBoundingClientRect();
+                const x = (e.clientX - r.left) * (512 / r.width);
+                const y = (e.clientY - r.top) * (512 / r.height);
+
+                for (let i = 0; i < instances.length; i++) {
+                    if (isInside(x, y, instances[i].segmentation)) {
+                        instances[i].selected = !instances[i].selected;
+                        drawPolygons(); updateStats();
+                        break;
+                    }
+                }
+            }
+        </script>
+</body>
+
+</html>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.future.my.forecast.ForecastMapper">
+
+
+    <!-- DB 조회 (해당 좌표, KST 날짜 기준) -->
+    <select id="selectForecastByLatLonAndDate" resultType="com.future.my.forecast.ForecastVO">
+        SELECT *
+        FROM forecast
+        WHERE lat = #{lat}
+          AND lon = #{lon}
+          AND TRUNC(forecast_date) = TRUNC(SYSDATE)
+        ORDER BY forecast_date
+    </select>
+
+    <!-- INSERT -->
+    <insert id="insertForecast">
+        INSERT INTO forecast (
+            lat, lon, search_date, forecast_date,
+            ghi, clearsky_ghi, dni, clearsky_dni, dhi, clearsky_dhi,
+            air_temp, max_air_temp, min_air_temp,
+            cloud_opacity, relative_humidity, wind_speed_10m, surface_pressure
+        ) VALUES (
+            #{lat}, #{lon}, SYSDATE, #{forecastDate},
+            #{ghi}, #{clearskyGhi}, #{dni}, #{clearskyDni}, #{dhi}, #{clearskyDhi},
+            #{airTemp}, #{maxAirTemp}, #{minAirTemp},
+            #{cloudOpacity}, #{relativeHumidity}, #{windSpeed10m}, #{surfacePressure}
+        )
+    </insert>
+
+</mapper>

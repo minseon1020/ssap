@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.future.my.mapper.MessageMapper">
+
+  <insert id="insert">
+    INSERT INTO MESSAGE (
+      MSG_ID, SENDER_ID, RECEIVER_ID, MSG_TYPE, MSG_CONTENT, STATUS, CREATED_AT
+    )
+    VALUES (
+      TO_CHAR(MESSAGE_SEQ.NEXTVAL), 
+      #{senderId},
+      #{receiverId},
+      #{msgType},
+      #{msgContent},
+      'NEW',
+      SYSDATE
+    )
+  </insert>
+
+  <select id="countUnread" resultType="int">
+    SELECT COUNT(*)
+    FROM MESSAGE
+    WHERE RECEIVER_ID = #{receiverId}
+      AND STATUS = 'NEW'
+  </select>
+
+  <select id="findLatest" resultType="map">
+    SELECT *
+    FROM MESSAGE
+    WHERE RECEIVER_ID = #{receiverId}
+    ORDER BY CREATED_AT DESC
+    FETCH NEXT #{limit} ROWS ONLY
+  </select>
+
+  <update id="markRead">
+    UPDATE MESSAGE
+    SET STATUS = 'READ',
+        READ_AT = SYSDATE
+    WHERE MSG_ID = #{msgId}
+      AND RECEIVER_ID = #{receiverId}
+  </update>
+  
+  <update id="markAllRead">
+    UPDATE MESSAGE
+    SET STATUS = 'READ',
+        READ_AT = SYSDATE
+    WHERE RECEIVER_ID = #{userId}
+      AND STATUS = 'NEW'
+  </update>
+  
+  <select id="findMyNotifications" resultType="map">
+    SELECT 
+        MSG_ID, 
+        MSG_CONTENT, 
+        MSG_TYPE, 
+        STATUS, 
+        TO_CHAR(CREATED_AT, 'YYYY-MM-DD HH24:MI:SS') AS CREATED_AT
+    FROM MESSAGE
+    WHERE RECEIVER_ID = #{userId}
+      AND STATUS = 'NEW'
+    ORDER BY CREATED_AT DESC
+  </select>
+
+</mapper>

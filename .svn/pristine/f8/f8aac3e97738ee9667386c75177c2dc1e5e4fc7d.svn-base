@@ -1,0 +1,19 @@
+package com.future.my.vo;
+
+import lombok.Data;
+import java.util.Date;
+
+@Data
+public class PanelManageVO {
+    private String id;          // 패널 ID 또는 요청 ID
+    private String ownerId;     // 소유자 ID (User ID)
+    private String ownerName;   // 소유자 이름
+    private String panelName;   // 패널 이름
+    private String status;      // 상태 (PENDING, APPROVED, REJECTED)
+    private Date regDate;       // 등록일/신청일
+    
+    // 화면 표시용 (어느 테이블에서 왔는지 구분하기 위함)
+    private String source;      // "REQUEST" (신청테이블) or "SYSTEM" (보유테이블)
+    private String location;	// 설치 주소
+    private int capacity;		// 발전 용량
+}

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.future.my.ai.dao.AiDao">
+
+    <!-- Result Map matches PanelVO fields -->
+    <resultMap type="com.future.my.ai.vo.PanelVO" id="panelMap">
+        <result column="pnl_id" property="pnlId"/>
+        <result column="pnl_name" property="pnlName"/>
+        <result column="pnl_power" property="pnlPower"/>
+        <result column="pnl_eff" property="pnlEff"/>
+    </resultMap>
+
+    <select id="getPanelList" resultMap="panelMap">
+        SELECT pnl_id, pnl_name, pnl_power, pnl_eff 
+        FROM panel_info
+        ORDER BY pnl_id
+    </select>
+    
+</mapper>

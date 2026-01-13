@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.future.my.rank.RankMapper">
+
+    <resultMap id="GenRankingMap" type="com.future.my.rank.GenRankingVO">
+        <result property="custSystemId" column="CUST_SYSTEM_ID"/>
+        <result property="totalGen" column="TOTAL_GEN"/>
+        <result property="totalPredGen" column="TOTAL_PRED_GEN"/>
+        <result property="perfRatio" column="PERF_RATIO"/>
+    </resultMap>
+
+    <select id="selectGenSummaryTop50ByDays" resultMap="GenRankingMap">
+    SELECT
+        CUST_SYSTEM_ID,
+        SUM(GEN)      AS TOTAL_GEN,
+        SUM(PRED_GEN) AS TOTAL_PRED_GEN,
+        ROUND(SUM(GEN) / NULLIF(SUM(PRED_GEN), 0), 4) AS PERF_RATIO
+    FROM DAILY_LOG
+    <where>
+        <!-- days가 있을 때만 최근 N일 조건 -->
+        <if test="days != null">
+            LOG_DATE <![CDATA[>=]]> TRUNC(SYSDATE) - #{days}
+            AND LOG_DATE <![CDATA[<]]> TRUNC(SYSDATE)
+        </if>
+    </where>
+    GROUP BY CUST_SYSTEM_ID
+    HAVING SUM(PRED_GEN) > 0
+    ORDER BY PERF_RATIO DESC
+    FETCH FIRST 50 ROWS ONLY
+</select>
+
+
+</mapper>

@@ -1,0 +1,214 @@
+package com.future.my.controller;
+
+import com.future.my.customer.Customer;
+import com.future.my.service.AdminService;
+import com.future.my.vo.AlertLogVO;
+import com.future.my.vo.DashboardKpiVO;
+import com.future.my.vo.MemberVO;
+import com.future.my.vo.PanelManageVO;
+
+import jakarta.servlet.http.HttpSession;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import java.util.*;
+
+@Controller
+@RequestMapping("/admin")
+public class AdminController {
+
+    @Autowired
+    private AdminService adminService; // DB 데이터를 가져오는 서비스
+
+    // 1. 로그인 페이지 리다이렉트
+    @GetMapping("/login")
+    public String login() {
+        return "redirect:/login";
+    }
+
+    // ==================================================================
+    // 2. 관리자 대시보드 (실제 DB 연동)
+    // ==================================================================
+    @GetMapping("/dashboard")
+    public String dashboard(HttpSession session, Model model) {
+        // 1. 권한 체크
+        if (!isAdmin(session)) return "redirect:/login";
+
+        // 2. 관리자 이름
+        model.addAttribute("adminName", getAdminName(session));
+
+        // 3. [DB연동] KPI 카드 데이터
+        DashboardKpiVO kpi = adminService.getDashboardKpi();
+        // DB에 데이터가 하나도 없으면 null일 수 있으므로 방어 코드
+        if (kpi == null) kpi = new DashboardKpiVO(); 
+        model.addAttribute("kpi", kpi);
+
+     // 4. [DB연동] 패널 상태 모니터링
+        Map<String, Object> panelStatus = adminService.getPanelStatus();
+        if (panelStatus == null) panelStatus = new HashMap<>();
+
+        // 1. 널값 방지 기본값 세팅 (기존 코드 유지)
+        panelStatus.putIfAbsent("normal", 0);
+        panelStatus.putIfAbsent("check", 0);
+        panelStatus.putIfAbsent("error", 0);
+
+        // --- [추가된 부분 시작] ---
+
+        // 2. Map에서 값 꺼내기 (Object -> 숫자 변환 안전장치)
+        // DB에서 Integer로 올지 Long으로 올지 모르므로 Number로 캐스팅 후 intValue()가 제일 안전합니다.
+        int normal = ((Number) panelStatus.get("normal")).intValue();
+        int check = ((Number) panelStatus.get("check")).intValue();
+        int error = ((Number) panelStatus.get("error")).intValue();
+
+        // 3. 전체 합계 구하기
+        int total = normal + check + error;
+
+        // 4. 퍼센트 계산해서 Map에 '새로운 키'로 넣어주기
+        if (total > 0) {
+            // (double) 캐스팅을 해야 소수점이 살아남습니다 (12 / 20 = 0.6)
+            panelStatus.put("normalPercent", (double) normal / total * 100.0);
+            panelStatus.put("checkPercent", (double) check / total * 100.0);
+            panelStatus.put("errorPercent", (double) error / total * 100.0);
+        } else {
+            // 전체 0개일 때는 0% 처리 (나눗셈 에러 방지)
+            panelStatus.put("normalPercent", 0.0);
+            panelStatus.put("checkPercent", 0.0);
+            panelStatus.put("errorPercent", 0.0);
+        }
+
+        // --- [추가된 부분 끝] ---
+
+        model.addAttribute("panelStatus", panelStatus);
+
+        // 5. [DB연동] 최근 고장 알림
+        List<AlertLogVO> recentAlerts = adminService.getRecentAlerts();
+        model.addAttribute("recentAlerts", recentAlerts);
+
+        // 6. [DB연동] 최근 가입 회원
+        List<MemberVO> recentMembers = adminService.getRecentMembers();
+        model.addAttribute("recentMembers", recentMembers);
+
+        return "admin/dashboard";
+    }
+
+    // ==================================================================
+    // 3. AI 성능 관리 (기존 랭킹 대체 / 현재는 더미 데이터 유지)
+    // ==================================================================
+    @GetMapping("/ai")
+    public String ai(HttpSession session, Model model) {
+        if (!isAdmin(session)) return "redirect:/login";
+        
+        model.addAttribute("adminName", getAdminName(session));
+
+        // AI 성능 KPI (더미 데이터 - 추후 DB 연동 필요 시 수정)
+        Map<String, Object> aiKpi = new HashMap<>();
+        aiKpi.put("mape", 3.4);
+        aiKpi.put("mapeDiff", -0.2);
+        aiKpi.put("datasetSize", "1.2M");
+        aiKpi.put("lastTrainDate", "2026-01-04 03:00");
+        aiKpi.put("failCount", 2);
+        model.addAttribute("aiKpi", aiKpi);
+
+        // 차트 데이터 (예측 vs 실제 - 더미 데이터)
+        List<Integer> actualData = Arrays.asList(0, 0, 12, 58, 48, 8, 0);
+        List<Integer> predData = Arrays.asList(0, 0, 15, 65, 50, 10, 0);
+        model.addAttribute("actualGen", actualData);
+        model.addAttribute("predGen", predData);
+
+        return "admin/ai"; 
+    }
+
+    // ==================================================================
+    // 4. 기타 관리자 페이지 (View 연결만)
+    // ==================================================================
+    
+    // 회원 관리
+    @GetMapping("/members")
+    public String members(HttpSession session, Model model,
+                          @RequestParam(value = "page", defaultValue = "1") int page,
+                          @RequestParam(value = "q", defaultValue = "") String keyword) {
+        
+        if (!isAdmin(session)) return "redirect:/login";
+        model.addAttribute("adminName", getAdminName(session));
+
+        // 회원 목록 가져오기
+        List<MemberVO> members = adminService.getMemberList(page, keyword);
+        int totalCount = adminService.getMemberCount(keyword);
+        
+        // 전체 페이지 수 계산
+        int pageSize = 10;
+        int totalPages = (int) Math.ceil((double) totalCount / pageSize);
+
+        // 모델에 담기
+        model.addAttribute("members", members);
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", totalPages);
+        model.addAttribute("keyword", keyword);
+        model.addAttribute("totalCount", totalCount);
+
+        return "admin/members";
+    }
+
+    // 패널 통합 관리(승인 대기 + 보유 현황)
+ // AdminController.java
+
+    @GetMapping("/panels")
+    public String panels(Model model, 
+                         // ▼ 1. URL 파라미터(keyword)를 받습니다.
+                         @RequestParam(required = false) String keyword,
+                         @RequestParam(required = false, defaultValue = "ALL") String status,
+                         @RequestParam(required = false, defaultValue = "1") Integer page) {
+        
+        // 검색 조건 맵핑
+        Map<String, Object> params = new HashMap<>();
+        params.put("status", status);
+        
+        // ▼ 2. 받은 키워드를 맵에 담습니다. (이게 있어야 Mapper의 #{keyword}가 작동함)
+        if (keyword != null && !keyword.isEmpty()) {
+            params.put("keyword", keyword);
+        }
+
+        // 서비스 호출 (DB 조회)
+        List<PanelManageVO> panels = adminService.getPanelList(params);
+        
+        // 모델에 담기
+        model.addAttribute("panels", panels);
+        model.addAttribute("status", status);
+        
+        // ▼ 3. 중요! 화면 검색창에도 검색어가 남아있도록 다시 모델에 담아줍니다.
+        model.addAttribute("keyword", keyword); 
+        
+        return "admin/panels";
+    }
+
+    // 알림 로그
+    @GetMapping("/alerts")
+    public String alerts(HttpSession session, Model model) {
+        if (!isAdmin(session)) return "redirect:/login";
+        model.addAttribute("adminName", getAdminName(session));
+        return "admin/alerts";
+    }
+
+    // ==================================================================
+    // 헬퍼 메소드 (권한 체크 및 이름 가져오기)
+    // ==================================================================
+    private boolean isAdmin(HttpSession session) {
+        Object obj = session.getAttribute("loginCustomer");
+        if (!(obj instanceof Customer)) return false;
+        Customer c = (Customer) obj;
+        // roleId가 0이면 관리자
+        return c.getRoleId() != null && c.getRoleId() == 0;
+    }
+
+    private String getAdminName(HttpSession session) {
+        Object obj = session.getAttribute("loginCustomer");
+        if (obj instanceof Customer) {
+            return ((Customer) obj).getName();
+        }
+        return "관리자";
+    }
+}

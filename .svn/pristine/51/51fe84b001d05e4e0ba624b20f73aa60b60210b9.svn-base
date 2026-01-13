@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ko" class="light" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/admin-header :: header-style}"></th:block>
+    <title>SSAP 관리자 - 패널 통합 관리</title>
+</head>
+<body class="font-sans bg-background-light dark:bg-slate-900 text-text-primary dark:text-text-primary-dark transition-colors duration-300">
+
+    <nav th:replace="~{fragments/admin-header :: top-header('panels')}"></nav>
+
+    <main class="w-full mx-auto p-6 animate-[fadeIn_0.3s_ease-out]">
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">solar_power</span> 패널 통합 관리
+            </h2>
+            <div class="text-sm text-slate-500">
+                승인 대기중인 패널과 현재 가동중인 패널을 모두 관리합니다.
+            </div>
+        </div>
+
+        <form th:action="@{/admin/panels}" method="get" class="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 mb-6 flex flex-wrap items-center gap-3">
+            <div class="relative">
+                <select name="status" onchange="this.form.submit()" 
+                        class="appearance-none py-2 pl-3 pr-8 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary outline-none cursor-pointer text-slate-700 dark:text-white font-bold transition">
+                    <option value="ALL" th:selected="${status == 'ALL'}">전체 상태</option>
+                    <option value="PENDING" th:selected="${status == 'PENDING'}">🟠 승인 대기</option>
+                    <option value="APPROVED" th:selected="${status == 'APPROVED'}">🟢 정상 가동</option>
+                    <option value="REJECTED" th:selected="${status == 'REJECTED'}">🔴 반려됨</option>
+                </select>
+                <span class="absolute right-2 top-2.5 pointer-events-none text-slate-500 material-symbols-outlined text-lg">expand_more</span>
+            </div>
+
+            <div class="relative flex-1 max-w-md">
+                <span class="absolute left-3 top-2.5 text-slate-400 material-symbols-outlined text-lg">search</span>
+                <input type="text" name="keyword" th:value="${keyword}" placeholder="패널명 또는 소유자ID 검색" 
+                       class="pl-10 pr-4 py-2 w-full rounded-lg border border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
+            </div>
+            
+            <button type="submit" class="px-5 py-2 bg-primary hover:bg-primary-hover text-white font-bold rounded-lg transition shadow-sm flex items-center gap-1">
+                <span class="material-symbols-outlined text-lg">search</span> 검색
+            </button>
+        </form>
+
+        <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-sm overflow-hidden">
+            <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 dark:bg-slate-700/50 text-slate-500 dark:text-slate-400 font-medium border-b border-slate-200 dark:border-slate-700">
+                    <tr>
+                        <th class="px-6 py-4">구분</th> 
+                        <th class="px-6 py-4">소유자 ID</th>
+                        <th class="px-6 py-4">패널 이름</th>
+                        <th class="px-6 py-4">상태</th>
+                        <th class="px-6 py-4">등록/신청일</th>
+                        <th class="px-6 py-4 text-center">관리 기능</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+                    
+                    <tr th:if="${#lists.isEmpty(panels)}">
+                        <td colspan="6" class="px-6 py-16 text-center text-slate-400 dark:text-slate-500">
+                            <span class="material-symbols-outlined text-4xl mb-2 block">solar_power</span>
+                            검색된 패널 데이터가 없습니다.
+                        </td>
+                    </tr>
+
+                    <tr th:each="p : ${panels}" class="hover:bg-orange-50 dark:hover:bg-slate-700/50 transition duration-150">
+                        <td class="px-6 py-4">
+                            <span th:if="${p.source == 'REQUEST'}" class="inline-flex items-center gap-1 px-2 py-1 bg-orange-100 text-orange-600 rounded text-xs font-bold">
+                                <span class="material-symbols-outlined text-sm">new_releases</span> 신규신청
+                            </span>
+                            <span th:if="${p.source == 'SYSTEM'}" class="inline-flex items-center gap-1 px-2 py-1 bg-slate-100 text-slate-600 rounded text-xs font-bold">
+                                <span class="material-symbols-outlined text-sm">grid_view</span> 보유중
+                            </span>
+                        </td>
+
+						<td class="px-6 py-4">
+						    <div class="flex flex-col">
+						        <span class="font-bold text-slate-800 dark:text-white" 
+						              th:text="${p.ownerName}">홍길동</span>
+						        <span class="text-xs text-slate-500" 
+						              th:text="'(' + ${p.ownerId} + ')'">(user1)</span>
+						    </div>
+						</td>
+                        <td class="px-6 py-4" th:text="${p.panelName}">거실 패널</td>
+
+                        <td class="px-6 py-4">
+                            <span th:if="${p.status == 'PENDING'}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-yellow-100 text-yellow-700 border border-yellow-200">
+                                <span class="w-1.5 h-1.5 rounded-full bg-yellow-500 animate-pulse"></span> 승인 대기
+                            </span>
+                            <span th:if="${p.status == 'APPROVED'}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700 border border-green-200">
+                                <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span> 정상 가동
+                            </span>
+                            <span th:if="${p.status == 'REJECTED'}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700 border border-red-200">
+                                <span class="material-symbols-outlined text-[10px]">close</span> 반려됨
+                            </span>
+                        </td>
+
+                        <td class="px-6 py-4 text-slate-500" th:text="${#dates.format(p.regDate, 'yyyy-MM-dd')}">2024-01-01</td>
+
+                        <td class="px-6 py-4 text-center">
+                            <div th:if="${p.source == 'REQUEST'}" class="flex justify-center gap-2">
+                                <button type="button" 
+                                        th:onclick="processPanel([[${p.id}]], 'APPROVE')" 
+                                        onclick="return false;"
+                                        th:remove="all-but-first">
+                                    </button>
+                                
+                                <button type="button" 
+                                        th:attr="onclick='processPanel(' + ${p.id} + ', \'APPROVE\')'"
+                                        class="flex items-center gap-1 px-3 py-1.5 rounded bg-blue-500 text-white text-xs font-bold hover:bg-blue-600 transition shadow-sm shadow-blue-200 dark:shadow-none">
+                                    <span class="material-symbols-outlined text-sm">check</span> 승인
+                                </button>
+                                
+                                <button type="button"
+                                        th:attr="onclick='processPanel(' + ${p.id} + ', \'REJECT\')'"
+                                        class="flex items-center gap-1 px-3 py-1.5 rounded bg-white border border-slate-300 text-slate-600 text-xs font-bold hover:bg-slate-50 transition shadow-sm">
+                                    <span class="material-symbols-outlined text-sm">close</span> 반려
+                                </button>
+                            </div>
+
+                            <div th:if="${p.source == 'SYSTEM'}" class="flex justify-center gap-2">
+								<button type="button" 
+								        onclick="openPanelModal(this)"
+								        th:data-id="${p.id}"
+								        th:data-owner="${p.ownerName}"
+								        th:data-ownerid="${p.ownerId}"
+								        th:data-name="${p.panelName}"
+								        th:data-status="${p.status}"
+								        th:data-date="${#dates.format(p.regDate, 'yyyy-MM-dd')}"
+								        th:data-addr="${p.location != null ? p.location : '등록된 주소 없음'}"
+								        th:data-capacity="${p.capacity != null ? p.capacity : 0}"
+								        
+								        class="px-3 py-1.5 rounded bg-slate-100 text-slate-600 text-xs font-bold hover:bg-slate-200 transition">
+								    상세정보
+								</button>
+								<button type="button" 
+								        th:onclick="deletePanel([[${p.id}]])" 
+								        class="ml-2 px-3 py-1.5 bg-red-500 text-white rounded text-xs hover:bg-red-600 transition">
+								    삭제
+								</button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+    </main>
+
+    <th:block th:replace="~{fragments/admin-header :: notification-script}"></th:block>
+
+    <script>
+        function processPanel(id, action) {
+            const msg = action === 'APPROVE' ? '승인' : '반려';
+            if(confirm(msg + " 처리하시겠습니까? (ID: " + id + ")")) {
+                alert(msg + " 요청을 보냅니다.");
+                // 실제 구현 시: fetch 호출
+            }
+        }
+		// 패널 모달 열기
+		    function openPanelModal(btn) {
+		        // 1. 버튼에서 데이터 가져오기
+		        const id = btn.getAttribute('data-id');
+		        const name = btn.getAttribute('data-name');
+		        const owner = btn.getAttribute('data-owner');
+		        const ownerId = btn.getAttribute('data-ownerid');
+		        const date = btn.getAttribute('data-date');
+		        const status = btn.getAttribute('data-status');
+		        
+		        // 추가 정보 (없으면 기본값)
+		        const addr = btn.getAttribute('data-addr') || '-';
+		        const capacity = btn.getAttribute('data-capacity') || '0';
+
+		        // 2. 모달에 텍스트 채우기
+		        document.getElementById('pModalId').innerText = id;
+		        document.getElementById('pModalName').innerText = name;
+		        document.getElementById('pModalOwner').innerText = owner;
+		        document.getElementById('pModalOwnerId').innerText = '(' + ownerId + ')';
+		        document.getElementById('pModalDate').innerText = date;
+		        document.getElementById('pModalAddr').innerText = addr;
+		        document.getElementById('pModalCapacity').innerText = capacity;
+
+		        // 상태에 따른 색상/텍스트 처리
+		        const statusEl = document.getElementById('pModalStatus');
+		        if (status === 'APPROVED') {
+		            statusEl.innerText = '🟢 정상 가동';
+		            statusEl.className = 'font-bold text-green-600';
+		        } else if (status === 'PENDING') {
+		            statusEl.innerText = '🟠 승인 대기';
+		            statusEl.className = 'font-bold text-yellow-600';
+		        } else {
+		            statusEl.innerText = '🔴 반려됨';
+		            statusEl.className = 'font-bold text-red-600';
+		        }
+
+		        // 3. 모달 보여주기
+		        document.getElementById('panelModal').classList.remove('hidden');
+		    }
+
+		    // 패널 모달 닫기
+		    function closePanelModal() {
+		        document.getElementById('panelModal').classList.add('hidden');
+		    }
+			function deletePanel(id) {
+			    if(!confirm("정말 삭제하시겠습니까?")) return;
+
+			    // fetch를 이용해 Controller에 요청
+			    fetch(`/admin/panels/delete?id=${id}`, {
+			        method: 'POST'
+			    })
+			    .then(res => res.text())
+			    .then(text => {
+			        if(text === 'ok') {
+			            alert("삭제 성공!");
+			            location.reload(); // 새로고침해서 목록 갱신
+			        } else {
+			            alert("삭제 실패 ㅠㅠ");
+			        }
+			    })
+			    .catch(err => {
+			        console.error(err);
+			        alert("에러 발생");
+			    });
+			}
+    </script>
+	<div id="panelModal" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+	    <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"></div>
+
+	    <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+	        <div class="relative transform overflow-hidden rounded-lg bg-white text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg">
+	            
+	            <div class="bg-white px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
+	                <div class="sm:flex sm:items-start">
+	                    <div class="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-blue-100 sm:mx-0 sm:h-10 sm:w-10">
+	                        <span class="material-symbols-outlined text-blue-600">solar_power</span>
+	                    </div>
+	                    <div class="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left w-full">
+	                        <h3 class="text-lg font-semibold leading-6 text-gray-900" id="modal-title">패널 상세 정보</h3>
+	                        
+	                        <div class="mt-4 grid grid-cols-2 gap-4 text-sm text-gray-500">
+	                            <div class="col-span-2 sm:col-span-1">
+	                                <p class="text-xs font-bold text-gray-400">패널 ID</p>
+	                                <p id="pModalId" class="font-medium text-gray-800 text-base">#123</p>
+	                            </div>
+	                            <div class="col-span-2 sm:col-span-1">
+	                                <p class="text-xs font-bold text-gray-400">패널 이름</p>
+	                                <p id="pModalName" class="font-medium text-gray-800 text-base">거실 패널</p>
+	                            </div>
+
+	                            <div class="col-span-2 border-t border-gray-100 my-1"></div>
+
+	                            <div class="col-span-2 sm:col-span-1">
+	                                <p class="text-xs font-bold text-gray-400">소유자</p>
+	                                <p><span id="pModalOwner" class="font-bold text-gray-800">홍길동</span> <span id="pModalOwnerId" class="text-xs">(user1)</span></p>
+	                            </div>
+	                            <div class="col-span-2 sm:col-span-1">
+	                                <p class="text-xs font-bold text-gray-400">등록일</p>
+	                                <p id="pModalDate" class="font-medium text-gray-800">2024-01-01</p>
+	                            </div>
+
+	                            <div class="col-span-2">
+	                                <p class="text-xs font-bold text-gray-400">설치 주소</p>
+	                                <p id="pModalAddr" class="font-medium text-gray-800 break-words">서울시 강남구 ...</p>
+	                            </div>
+
+	                            <div class="col-span-2 sm:col-span-1">
+	                                <p class="text-xs font-bold text-gray-400">발전 용량</p>
+	                                <p><span id="pModalCapacity" class="font-bold text-blue-600 text-lg">3.5</span> kW</p>
+	                            </div>
+	                            <div class="col-span-2 sm:col-span-1">
+	                                <p class="text-xs font-bold text-gray-400">현재 상태</p>
+	                                <p id="pModalStatus" class="font-medium">정상 가동</p>
+	                            </div>
+	                        </div>
+	                    </div>
+	                </div>
+	            </div>
+
+	            <div class="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
+	                <button type="button" onclick="closePanelModal()" class="mt-3 inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto">닫기</button>
+	            </div>
+	        </div>
+	    </div>
+	</div>
+</body>
+</html>

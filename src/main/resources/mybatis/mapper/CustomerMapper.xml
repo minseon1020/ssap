@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- application.properties 의 type-aliases-package 와 맞추기 위해 -->
+<mapper namespace="com.future.my.mapper.CustomerMapper">
+
+    <!-- 공통 매핑 -->
+    <resultMap id="CustomerResultMap" type="com.future.my.customer.Customer">
+        <id     property="customerId" column="CUSTOMER_ID"/>
+        <result property="logId"      column="LOG_ID"/>
+        <result property="logPass"    column="LOG_PASS"/>
+        <result property="name"       column="NAME"/>
+        <result property="phone"      column="PHONE"/>
+        <result property="address"    column="ADDRESS"/>
+        <result property="email"      column="EMAIL"/>
+        <result property="delYn"      column="DEL_YN"/>
+        <result property="roleId"     column="ROLE_ID"/>
+        <result property="alpha2"     column="ALPHA2"/>
+        <result property="profileImg" column="PROFILE_IMG"/>
+    </resultMap>
+
+    <!-- 로그인: LOG_ID + LOG_PASS + DEL_YN='N' -->
+    <select id="selectActiveCustomerByLogin"
+            resultMap="CustomerResultMap">
+        SELECT
+            CUSTOMER_ID,
+            LOG_ID,
+            LOG_PASS,
+            NAME,
+            PHONE,
+            ADDRESS,
+            EMAIL,
+            DEL_YN,
+            ROLE_ID,
+            PROFILE_IMG
+        FROM CUSTOMER
+        WHERE LOG_ID   = #{logId}
+          AND LOG_PASS = #{logPass}
+          AND DEL_YN   = 'N'
+    </select>
+    
+    <select id="selectCustomerByLogId" 
+    		resultMap="CustomerResultMap">
+    	SELECT
+            CUSTOMER_ID,
+            LOG_ID,
+            LOG_PASS,
+            NAME,
+            PHONE,
+            ADDRESS,
+            EMAIL,
+            DEL_YN,
+            ROLE_ID,
+            ALPHA2,
+            PROFILE_IMG
+        FROM CUSTOMER
+        WHERE LOG_ID   = #{logId}
+          AND DEL_YN   = 'N'
+    </select>
+
+    <!-- 이메일(LOG_ID) 중복 체크 -->
+    <select id="countByLogId" resultType="int">
+        SELECT COUNT(*)
+        FROM CUSTOMER
+        WHERE LOG_ID = #{logId}
+    </select>
+
+    <!-- 회원가입 INSERT (오라클 방식, CUSTOMER_ID MAX+1 0패딩) -->
+    <insert id="insertCustomer"
+        parameterType="com.future.my.customer.Customer">
+    INSERT INTO CUSTOMER
+    ( CUSTOMER_ID,
+      LOG_ID,
+      LOG_PASS,
+      NAME,
+      PHONE,
+      ADDRESS,
+      EMAIL,
+      DEL_YN,
+      ROLE_ID,
+      ALPHA2 )
+    VALUES (
+      (
+        SELECT LPAD(NVL(MAX(TO_NUMBER(CUSTOMER_ID)), 0) + 1, 5, '0')
+        FROM CUSTOMER
+      ),
+      #{logId},
+      #{logPass},
+      #{name},
+      #{phone,   jdbcType=VARCHAR},   
+      #{address, jdbcType=VARCHAR},
+      #{email},
+      'N',
+      #{roleId,  jdbcType=INTEGER},
+      #{alpha2,  jdbcType=VARCHAR}
+    )
+</insert>
+
+	<!-- 개인정보: 이름 수정 -->
+	<update id="updateCustomerName">
+		UPDATE CUSTOMER
+		SET NAME = #{name}
+		WHERE CUSTOMER_ID = #{customerId}
+	</update>
+
+	<update id="updateCustomerPassword">
+		UPDATE CUSTOMER
+		SET LOG_PASS = #{logPass}
+		WHERE CUSTOMER_ID = #{customerId}
+	</update>
+
+	<!-- 개인정보: 국가 수정 -->
+	<update id="updateCustomerCountry">
+		UPDATE CUSTOMER
+		SET ALPHA2 = #{alpha2}
+		WHERE CUSTOMER_ID = #{customerId}
+	</update>
+
+	<!-- 개인정보: 프로필 이미지 수정 -->
+	<update id="updateProfileImg">
+		UPDATE CUSTOMER
+		SET PROFILE_IMG = #{profileImg}
+		WHERE CUSTOMER_ID = #{customerId}
+	</update>
+
+    <!-- 이메일로 사용자 찾기 -->
+    <select id="selectCustomerByEmail" resultMap="CustomerResultMap">
+        SELECT
+            CUSTOMER_ID,
+            LOG_ID,
+            LOG_PASS,
+            NAME,
+            PHONE,
+            ADDRESS,
+            EMAIL,
+            DEL_YN,
+            ROLE_ID
+        FROM CUSTOMER
+        WHERE EMAIL = #{email}
+          AND DEL_YN = 'N'
+    </select>
+    
+    <!-- 회원 탈퇴 (soft delete) -->
+    <update id="deleteCustomer">
+        UPDATE CUSTOMER
+        SET DEL_YN = 'Y'
+        WHERE CUSTOMER_ID = #{customerId}
+    </update>
+
+</mapper>

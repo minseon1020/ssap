@@ -1,0 +1,23 @@
+package com.future.my.rank;
+
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+@Service
+public class RankService {
+	
+	RankMapper rankMapper;
+	
+	public List<GenRankingVO> getGenSummaryTop50(Integer days) {
+        
+		if (days != null && days <= 0) {
+	        throw new IllegalArgumentException("days는 0 이상이어야 합니다.");
+	    }
+       
+        return rankMapper.selectGenSummaryTop50(days);
+    }
+	
+}

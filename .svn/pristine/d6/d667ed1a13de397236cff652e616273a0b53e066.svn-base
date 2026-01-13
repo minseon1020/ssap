@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>SSAP - Power Prediction</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Noto+Sans+KR:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        /* Map Specific Styles */
+        body,
+        html {
+            height: 100vh;
+            /* Use 100vh to fill viewport EXACTLY */
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            /* Prevent scrolling on body */
+            display: flex;
+            flex-direction: column;
+            /* Stack Navbar and Content */
+        }
+
+        /* Flex Layout: Map + Right Sidebar */
+        .main-content.map-view {
+            padding: 0;
+            flex: 1;
+            /* Take remaining height automatically */
+            height: 100%;
+            width: 100%;
+            max-width: none;
+            margin: 0;
+            display: flex;
+            /* Horizontal flex for Map + Sidebar */
+            position: relative;
+            overflow: hidden;
+            /* Ensure no internal spill */
+        }
+
+        #map-container {
+            flex-grow: 1;
+            /* Map takes remaining space */
+            position: relative;
+            height: 100%;
+        }
+
+        #map {
+            height: 100%;
+            width: 100%;
+        }
+
+        /* Unified Right Sidebar */
+        .right-sidebar {
+            width: 400px;
+            background: #f9fafb;
+            /* Light Grey Background */
+            height: 100%;
+            box-shadow: -2px 0 15px rgba(0, 0, 0, 0.08);
+            /* High quality shadow */
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: width 0.3s ease;
+            /* Add transition */
+        }
+
+        .sidebar-content {
+            flex: 1;
+            overflow-y: auto;
+            min-height: 0;
+            /* Important for flex child scrolling */
+            padding: 20px;
+            padding-bottom: 20px;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid #eee;
+            background: #fff;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+            z-index: 30;
+        }
+
+        /* Card Style Sections */
+        .sidebar-section {
+            background: white;
+            border: 1px solid #eaeaea;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+            /* Soft Floating Card Shadow */
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .sidebar-section:hover {
+            /* Subtle lift on hover (optional) */
+            /* transform: translateY(-2px); */
+            /* box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05); */
+        }
+
+        .section-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: -0.3px;
+        }
+
+        .section-title i {
+            color: #FF8C42;
+            /* Brand Color Accent */
+            font-size: 14px;
+        }
+
+        /* Coordinates Box */
+        .coord-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .info-box {
+            background: #f8f9fa;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid #edf2f7;
+        }
+
+        .info-label {
+            font-size: 11px;
+            color: #7f8c8d;
+            margin-bottom: 6px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2c3e50;
+            word-break: break-all;
+            white-space: normal;
+        }
+
+        /* Search Box */
+        .search-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 5px;
+        }
+
+        .search-inputs-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #dde1e5;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            color: #333;
+            transition: all 0.2s;
+            background: #fff;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #FF8C42;
+            box-shadow: 0 0 0 3px rgba(255, 140, 66, 0.15);
+            /* Orange Glow */
+        }
+
+        .btn-search {
+            padding: 12px;
+            background: #FF8C42;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            white-space: nowrap;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn-search:hover {
+            background: #e07b3a;
+        }
+
+        /* System Info */
+        .system-info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .system-label {
+            color: #888;
+        }
+
+        .system-val {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .btn-register {
+            width: 100%;
+            padding: 12px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-register:hover {
+            background: #218838;
+        }
+
+        .helper-text {
+            font-size: 11px;
+            color: #999;
+            line-height: 1.4;
+        }
+
+        /* Member Features Styles */
+        .my-systems-container {
+            margin-top: 20px;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+        }
+
+        .my-system-item {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .my-system-item:hover {
+            border-color: var(--primary);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .my-system-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+        }
+
+        .my-system-title i {
+            color: var(--secondary);
+            /* Blueish for registered systems */
+            margin-right: 6px;
+        }
+
+        .my-system-detail {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 2px;
+        }
+
+        .my-system-address {
+            font-size: 11px;
+            color: #888;
+            margin-top: 4px;
+            padding-top: 4px;
+            border-top: 1px dashed #eee;
+        }
+
+        .btn-register-loc {
+            width: 100%;
+            padding: 10px;
+            /* Slightly taller */
+            background: #2c3e50;
+            /* Dark Charcoal - Premium Match with Orange */
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            margin-top: 8px;
+            /* More spacing */
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            letter-spacing: -0.5px;
+        }
+
+        .btn-register-loc:hover {
+            background: #34495e;
+            /* Lighter Charcoal */
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Registered List */
+        .registered-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .registered-item {
+            background: white;
+            border: 1px solid #eee;
+            border-left: 4px solid #FF8C42;
+            padding: 12px;
+            border-radius: 6px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+        }
+
+        .reg-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .reg-detail {
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header Fragment -->
+    <div th:replace="~{fragments/header :: navbar(currentMenu='map')}"></div>
+
+    <div class="main-content map-view">
+        <!-- Map Container -->
+        <div id="map-container">
+            <div id="map"></div>
+        </div>
+
+        <!-- Sidebar Toggle Button -->
+        <button id="sidebar-toggle" onclick="toggleSidebar()"
+            style="position: absolute; right: 400px; top: 50%; transform: translateY(-50%); z-index: 25; width: 24px; height: 60px; background: white; border: 1px solid #ddd; border-right: none; border-radius: 8px 0 0 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: -2px 0 5px rgba(0,0,0,0.05); transition: right 0.3s ease;">
+            <i class="fas fa-chevron-right" style="color: #666; font-size: 12px;"></i>
+        </button>
+
+        <!-- Right Sidebar -->
+        <div id="right-sidebar" class="right-sidebar">
+
+            <!-- Sidebar Content -->
+            <div class="sidebar-content" style="position:relative;">
+
+                <!-- View 1: Search & Prediction (Default) -->
+                <div id="search-view-container" class="view-container">
+
+                    <!-- Header with My Systems Link (Member Only) -->
+                    <div th:if="${mySystems != null}" style="margin-bottom:15px;">
+                        <button onclick="switchView('list')" class="btn-goto-list">
+                            <span><i class="fas fa-list-ul"></i> 내 발전소 관리</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                        <style>
+                            .btn-goto-list {
+                                width: 100%;
+                                padding: 12px 15px;
+                                background: white;
+                                border: 1px solid #eee;
+                                border-radius: 8px;
+                                display: flex;
+                                justify-content: space-between;
+                                align-items: center;
+                                font-weight: 700;
+                                color: #333;
+                                cursor: pointer;
+                                transition: all 0.2s;
+                                box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+                            }
+
+                            .btn-goto-list:hover {
+                                border-color: var(--primary);
+                                color: var(--primary);
+                                transform: translateY(-1px);
+                                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+                            }
+                        </style>
+                    </div>
+
+
+
+                    <!-- Section 1: Coordinates -->
+                    <div class="sidebar-section">
+                        <div class="section-title">
+                            <i class="fas fa-map-marker-alt"></i> <span>선택된 위치</span>
+                        </div>
+                        <div class="coord-grid" style="display:flex; flex-direction:column; gap:10px;">
+                            <div class="info-box">
+                                <div class="info-label">주소</div>
+                                <div class="info-value" id="display-address"
+                                    style="font-size:13px; font-weight:500; word-break: keep-all;">-</div>
+                            </div>
+                            <div class="info-box">
+                                <div class="info-label">위도 / 경도 <span style="font-size:11px; color:var(--text-sub);">(직접
+                                        입력
+                                        가능)</span></div>
+                                <div style="display: flex; gap: 5px;">
+                                    <input type="number" id="display-lat" placeholder="위도" step="0.0000001"
+                                        style="flex: 1; max-width: 50%; font-size: 12px; padding: 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-soft); font-weight: 500;"
+                                        onchange="updateFromDisplayInputs()">
+                                    <input type="number" id="display-lon" placeholder="경도" step="0.0000001"
+                                        style="flex: 1; max-width: 50%; font-size: 12px; padding: 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-soft); font-weight: 500;"
+                                        onchange="updateFromDisplayInputs()">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Search -->
+                    <div class="sidebar-section">
+                        <div class="section-title">
+                            <i class="fas fa-search"></i> <span>위치 검색</span>
+                        </div>
+                        <div class="search-group">
+                            <div class="search-inputs-row" style="flex-direction: column;">
+                                <select id="country-code" class="search-input" style="width: 100%;">
+                                    <option th:each="country : ${countries}" th:value="${country.code}"
+                                        th:text="|${country.code} : ${country.name}|"
+                                        th:selected="${country.code == 'KR'}">
+                                    </option>
+                                </select>
+                                <input type="text" id="postal-code" class="search-input" placeholder="우편번호 / 주소 입력"
+                                    style="width: 100%; box-sizing: border-box;">
+                            </div>
+                            <button class="btn-search" onclick="geocodeAddress()">
+                                <i class="fas fa-search" style="margin-right: 5px;"></i>
+                                <span>이동</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Prediction Input -->
+                    <div class="sidebar-section">
+                        <div class="section-title">
+                            <i class="fas fa-solar-panel"></i> <span>설비 설정</span>
+                        </div>
+                        <div style="margin-bottom:15px;">
+                            <label class="info-label">설비 용량 (kW)</label>
+                            <select id="system-size-select" class="search-input" style="width:100%;"
+                                onchange="toggleCustomInput(this)">
+                                <option value="3">3 kW (가정용 평균)</option>
+                                <option value="6">6 kW</option>
+                                <option value="10">10 kW</option>
+                                <option value="custom">직접 입력</option>
+                            </select>
+                            <div id="custom-size-wrapper" style="display:none; margin-top:5px;">
+                                <input type="number" id="custom-size-input" class="search-input"
+                                    placeholder="용량 입력 (kW)" style="width:100%;">
+                            </div>
+                            <div style="margin-top: 5px; display: block; width: 100%;">
+                                <button id="btn-predict" class="btn-search"
+                                    style="background:#FF8C42; color:white; display:flex; align-items:center; justify-content:center; width:100%; height:45px; cursor:pointer; opacity:1; visibility:visible;"
+                                    onclick="runPrediction()">
+                                    <i class="fas fa-bolt" style="margin-right:5px;"></i>
+                                    발전량 예측하기 (2주)
+                                </button>
+                                <!-- Register Button (Hidden by default, shown via JS if logged in) -->
+                                <div id="register-btn-area" style="display:none; margin-top:10px;">
+                                    <button class="btn-register-loc" onclick="registerCurrentLocation()">
+                                        <i class="fas fa-plus-circle"></i> 이 위치에 시스템 등록
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Call to Action (Non-Member Only) -->
+                    <div th:if="${mySystems == null}" style="margin-bottom:20px;">
+                        <div
+                            style="background: linear-gradient(135deg, #FF8C42 0%, #FF6B6B 100%); padding: 15px; border-radius: 12px; color: white; box-shadow: 0 4px 10px rgba(255, 107, 107, 0.3);">
+                            <div style="font-weight: 800; font-size: 15px; margin-bottom: 5px;">
+                                <i class="fas fa-lock" style="margin-right:5px;"></i> 내 발전소 관리
+                            </div>
+                            <div style="font-size: 12px; margin-bottom: 12px; opacity: 0.9; line-height: 1.4;">
+                                로그인하여 예측 결과를 저장하고 운영중인 발전소를 통합 관리하세요.
+                            </div>
+                            <a th:href="@{/login}"
+                                style="display: block; text-align: center; background: white; color: #FF6B6B; font-weight: 700; font-size: 13px; padding: 10px; border-radius: 6px; text-decoration: none; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                                로그인 / 회원가입 하러가기
+                            </a>
+                        </div>
+                    </div>
+                </div> <!-- End Search View -->
+
+                <!-- View 2: My Systems (Hidden by default) -->
+                <div id="my-systems-view-container" class="view-container"
+                    style="display:none; height:100%; position:relative;">
+
+                    <div class="sidebar-section" style="border:none; height:100%; padding-bottom:0;">
+                        <!-- Back Header -->
+                        <div
+                            style="display:flex; align-items:center; margin-bottom:20px; padding-bottom:15px; border-bottom:1px solid #eee;">
+                            <button onclick="switchView('search')"
+                                style="border:none; background:none; font-size:16px; color:#333; cursor:pointer; padding:5px; margin-right:10px; display:flex; align-items:center;">
+                                <i class="fas fa-arrow-left" style="margin-right:8px;"></i>
+                                <span style="font-weight:800; font-size:16px;">내 발전소 관리</span>
+                            </button>
+                        </div>
+
+                        <!-- System List -->
+                        <div id="my-systems-list-block">
+                            <div th:each="sys : ${mySystems}" class="my-system-item" th:data-lat="${sys.lat}"
+                                th:data-lon="${sys.lon}" th:data-name="${sys.systemName}"
+                                th:data-count="${sys.panelCount}" th:data-output="${sys.totalOutput}"
+                                onclick="focusSystem(this.getAttribute('data-lat'), this.getAttribute('data-lon'), this.getAttribute('data-name'), this.getAttribute('data-count'), this.getAttribute('data-output'))"
+                                style="position:relative; overflow:hidden;">
+
+                                <div
+                                    style="position:absolute; top:0; left:0; width:4px; height:100%; background:var(--primary);">
+                                </div>
+
+                                <div class="my-system-title"
+                                    style="font-size:15px; margin-bottom:8px; display:flex; justify-content:space-between;">
+                                    <span>
+                                        <i class="fas fa-home" style="color:var(--primary); margin-right:5px;"></i>
+                                        <span th:text="${sys.systemName}">System Name</span>
+                                    </span>
+                                    <i class="fas fa-chevron-right" style="color:#ddd; font-size:12px;"></i>
+                                </div>
+                                <div class="my-system-detail" style="padding-left:10px;">
+                                    <div style="font-size:13px; color:#555; margin-bottom:5px; font-weight:500;">
+                                        <i class="fas fa-microchip" style="font-size:11px; margin-right:3px;"></i>
+                                        <span th:text="${sys.panelName}">Panel Name</span>
+                                    </div>
+                                    <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
+                                        <span>패널 용량</span>
+                                        <span style="font-weight:600; color:#333;"
+                                            th:text="${sys.totalOutput} + ' kW'"></span>
+                                    </div>
+                                    <div style="display:flex; justify-content:space-between;">
+                                        <span>패널 수</span>
+                                        <span style="font-weight:600; color:#333;"
+                                            th:text="${sys.panelCount} + ' 장'"></span>
+                                    </div>
+                                </div>
+                                <div class="my-system-address" th:id="'addr-' + ${sys.custSysId}"
+                                    style="margin-top:10px; padding-top:8px; border-top:1px dashed #eee; display:flex; align-items:center; gap:5px;">
+                                    <i class="fas fa-map-pin" style="color:#aaa;"></i>
+                                    <span>주소 로딩중...</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Empty State -->
+                        <div th:if="${#lists.isEmpty(mySystems)}"
+                            style="text-align:center; padding:40px 20px; color:#999;">
+                            <i class="far fa-folder-open" style="font-size:40px; margin-bottom:15px; color:#ddd;"></i>
+                            <p style="font-size:14px;">등록된 발전소가 없습니다.</p>
+                            <button onclick="switchView('search')"
+                                style="margin-top:15px; padding:8px 15px; background:var(--primary); color:white; border:none; border-radius:20px; font-size:13px; font-weight:bold; cursor:pointer;">
+                                지금 등록하러 가기
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Section 4: Result (Hidden by default, used for logic) -->
+                <div id="result-section" class="sidebar-section" style="display:none; border-bottom:none;">
+                    <!-- Content populated by JS for logic, but visual result is now in InfoWindow -->
+                    <div class="registered-item">
+                        <div class="reg-header">
+                            <span>총 예상 발전량</span>
+                            <span id="res-total-gen" style="color:var(--primary); font-size:18px;">0 kWh</span>
+                        </div>
+                        <div class="reg-header">
+                            <span>총 예상 절감액</span>
+                            <span id="res-total-save" style="color:#28a745; font-size:18px;">0 원</span>
+                        </div>
+                    </div>
+                    <div style="width:100%; height:200px;">
+                        <canvas id="forecastChart"></canvas>
+                    </div>
+                </div>
+
+            </div> <!-- End sidebar-content -->
+
+
+
+        </div>
+    </div>
+
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+
+    <!-- Pass My Systems Data to JS -->
+    <!-- Pass My Systems Data via Data Attribute (Safe) -->
+    <div id="map-data-container" th:data-my-systems="${mySystemsJson}" th:data-is-member="${mySystems != null}"
+        style="display:none;"></div>
+
+    <script>
+        const dataContainer = document.getElementById('map-data-container');
+        const rawJson = dataContainer.getAttribute('data-my-systems');
+        const isMember = dataContainer.getAttribute('data-is-member') === 'true';
+
+        let mySystemsData = [];
+        try {
+            if (rawJson && rawJson !== 'null' && rawJson.trim() !== '') {
+                mySystemsData = JSON.parse(rawJson);
+            }
+        } catch (e) {
+            console.error("Failed to parse mySystemsData:", e);
+            mySystemsData = []; // Fallback
+        }
+    </script>
+
+    <script>
+        let map;
+        let marker;
+        let systemMarkers = []; // Array to hold member system markers
+        let selectedLat = null;
+        let selectedLon = null;
+        let selectedCountry = null;
+        let selectedZipcode = null;
+        let geocoder;
+        let chartInstance = null;
+
+        // Make initMap globally accessible for Google Maps callback
+        window.initMap = function () {
+            console.log("initMap called by Google Maps API");
+
+            // Default center: Seoul
+            const seoul = { lat: 37.5665, lng: 126.9780 };
+
+            map = new google.maps.Map(document.getElementById("map"), {
+                zoom: 15,
+                center: seoul,
+                mapTypeId: 'satellite', // Satellite view as default
+                fullscreenControl: false,
+                streetViewControl: false
+            });
+
+            geocoder = new google.maps.Geocoder();
+            console.log("Geocoder initialized:", geocoder);
+
+            // Click event
+            map.addListener("click", (e) => {
+                placeMarker(e.latLng);
+            });
+
+            // If Member, load system markers and list addresses
+            if (isMember && mySystemsData && mySystemsData.length > 0) {
+                loadMemberFeatures();
+            }
+
+            // Show Register Button if Member
+            if (isMember) {
+                const regBtn = document.getElementById('register-btn-area');
+                if (regBtn) regBtn.style.display = 'block';
+            }
+
+            console.log("Google Map initialized successfully");
+        };
+
+        // Verify API loading
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                if (typeof google === 'undefined') {
+                    console.error("Google Maps API failed to load!");
+                    alert("Google Maps API 로딩 실패. API 키를 확인해주세요.");
+                } else if (!geocoder) {
+                    console.warn("Geocoder not initialized yet, waiting for initMap callback...");
+                }
+            }, 3000);
+        });
+
+        function placeMarker(latLng) {
+            console.log("=== placeMarker called ===");
+            console.log("latLng:", latLng);
+            console.log("geocoder exists:", !!geocoder);
+
+            if (marker) {
+                marker.setMap(null);
+            }
+            marker = new google.maps.Marker({
+                position: latLng,
+                map: map,
+                animation: google.maps.Animation.DROP
+            });
+
+            // Round to 7 decimal places
+            selectedLat = Math.round(latLng.lat() * 10000000) / 10000000;
+            selectedLon = Math.round(latLng.lng() * 10000000) / 10000000;
+
+            console.log("Rounded coordinates:", selectedLat, selectedLon);
+
+            // Update display input fields
+            document.getElementById("display-lat").value = selectedLat.toFixed(7);
+            document.getElementById("display-lon").value = selectedLon.toFixed(7);
+
+            console.log("Input fields updated");
+
+            console.log("Input fields updated");
+
+            // Reverse Geocoding
+            if (!geocoder) {
+                console.error("Geocoder not initialized");
+                document.getElementById("display-address").innerText = "주소 조회 불가 (API 로딩 중)";
+                return;
+            }
+
+            console.log("Starting reverse geocoding...");
+            geocoder.geocode({ location: latLng }, (results, status) => {
+                console.log("Geocoding response - Status:", status);
+                console.log("Geocoding response - Results:", results);
+
+                if (status === "OK" && results[0]) {
+                    document.getElementById("display-address").innerText = results[0].formatted_address;
+
+                    // Update Input Fields (Reverse Geocoding)
+                    let countryCode = '';
+                    let postalCode = '';
+
+                    for (let component of results[0].address_components) {
+                        if (component.types.includes('country')) {
+                            countryCode = component.short_name;
+                        }
+                        if (component.types.includes('postal_code')) {
+                            postalCode = component.long_name;
+                        }
+                    }
+                    // Global Update
+                    selectedCountry = countryCode || 'KR'; // Default KR
+                    selectedZipcode = postalCode || '';
+
+                    if (countryCode) {
+                        const countrySelect = document.getElementById("country-code");
+                        countrySelect.value = countryCode;
+                        // If option doesn't exist (unlikely if list is full), it won't select anything, which is fine.
+                    }
+
+                    // Always update postal code/address input. 
+                    // If postal code exists, use it. If not, use part of the formatted address or leave empty.
+                    // User asked for "Postal Code", but often coords don't have one.
+                    // Strategy: formatted_address is usually better than nothing if postal is missing.
+                    if (postalCode) {
+                        document.getElementById("postal-code").value = postalCode;
+                    } else {
+                        // Fallback: Use formatted address but maybe strip country? 
+                        // For now just formatted address is helpful enough.
+                        document.getElementById("postal-code").value = results[0].formatted_address;
+                    }
+
+                } else {
+                    console.error("Geocoding failed:", status);
+                    document.getElementById("display-address").innerText = "주소 정보 없음";
+                    document.getElementById("postal-code").value = "";
+                }
+            });
+
+            // Clear previous results when location changes
+        }
+
+        // --- MEMBER FEATURES FUNCTIONS ---
+
+        function loadMemberFeatures() {
+            console.log("loadMemberFeatures called. Total systems:", mySystemsData.length);
+
+            // 1. Create Markers & Bounds
+            const infoWindowSys = new google.maps.InfoWindow();
+            const bounds = new google.maps.LatLngBounds(); // Bounds object
+            let validMarkerCount = 0;
+
+            mySystemsData.forEach(sys => {
+                if (sys.lat && sys.lon) {
+                    const pos = { lat: sys.lat, lng: sys.lon };
+                    const sysMarker = new google.maps.Marker({
+                        position: pos,
+                        map: map,
+                        title: sys.systemName,
+                        icon: {
+                            url: "/img/solar.png", // User provided custom image
+                            scaledSize: new google.maps.Size(48, 48), // Reasonable size for visibility
+                            anchor: new google.maps.Point(24, 24) // Center anchor
+                        }
+                    });
+
+                    // Marker Click Event
+                    sysMarker.addListener("click", () => {
+                        const content = `
+                            <div style="padding:5px; width:220px; font-family:'Noto Sans KR', sans-serif;">
+                                <div style="border-bottom:1px solid #ddd; padding-bottom:5px; margin-bottom:5px; font-weight:bold;">
+                                    ${sys.systemName}
+                                </div>
+                                <div style="font-size:12px; color:#666; margin-bottom:8px;">
+                                    패널: ${sys.panelCount}장 <br>
+                                    총 용량: ${sys.totalOutput} kW <br>
+                                    설치일: ${formatDate(sys.installDate)}
+                                </div>
+                                <button onclick="focusSystem(${sys.lat}, ${sys.lon}, '${sys.systemName}', ${sys.panelCount}, ${sys.totalOutput})" 
+                                    style="width:100%; border:1px solid #FF8C42; background: #FF8C42; color: white; padding:5px; cursor:pointer; border-radius:4px;">
+                                    <i class="fas fa-chart-line"></i> 발전량 분석하기
+                                </button>
+                            </div>
+                       `;
+                        infoWindowSys.setContent(content);
+                        infoWindowSys.open(map, sysMarker);
+                    });
+
+                    systemMarkers.push(sysMarker);
+                    bounds.extend(pos); // Extend bounds to include this marker
+                    validMarkerCount++;
+                }
+            });
+
+            console.log("Valid markers created:", validMarkerCount);
+
+            // Auto-zoom to show all markers
+            if (validMarkerCount > 0) {
+                map.fitBounds(bounds);
+                // If only one marker, zoom might be too close, so set max zoom
+                if (validMarkerCount === 1) {
+                    const listener = google.maps.event.addListener(map, "idle", function () {
+                        if (map.getZoom() > 16) map.setZoom(16);
+                        google.maps.event.removeListener(listener);
+                    });
+                }
+            }
+
+            // 2. Load Addresses for List (Delayed to avoid rate limit)
+            if (geocoder) {
+                let delay = 0;
+                mySystemsData.forEach((sys, index) => {
+                    setTimeout(() => {
+                        geocodeSystemAddress(sys.custSysId, sys.lat, sys.lon);
+                    }, delay);
+                    delay += 400; // 400ms interval
+                });
+            }
+        }
+
+        function geocodeSystemAddress(id, lat, lon) {
+            if (!geocoder) return;
+            const latLng = { lat: lat, lng: lon };
+            geocoder.geocode({ location: latLng }, (results, status) => {
+                const el = document.getElementById('addr-' + id);
+                if (el) {
+                    if (status === "OK" && results[0]) {
+                        el.innerText = results[0].formatted_address;
+                    } else {
+                        el.innerText = "주소 정보 없음";
+                    }
+                }
+            });
+        }
+
+        function focusSystem(lat, lon, name, pCount, tOutput) {
+            const pos = new google.maps.LatLng(lat, lon);
+            map.setCenter(pos);
+            map.setZoom(19);
+            placeMarker(pos); // This sets the Red marker and updates "Selected Location"
+
+            // Auto-fill system size if possible
+            // tOutput is kW
+            if (tOutput) {
+                // Check if standard size (3, 6, 10
+                const select = document.getElementById("system-size-select");
+                const customWrapper = document.getElementById("custom-size-wrapper");
+                const customInput = document.getElementById("custom-size-input");
+
+                if ([3, 6, 10].includes(Math.floor(tOutput))) {
+                    select.value = Math.floor(tOutput);
+                    toggleCustomInput(select);
+                } else {
+                    select.value = 'custom';
+                    toggleCustomInput(select);
+                    customInput.value = tOutput;
+                }
+            }
+
+            // Auto Trigger Prediction
+            setTimeout(getPrediction, 500); // Small delay to let UI settle
+        }
+
+        // View Switcher Logic
+        function switchView(viewName) {
+            const searchContainer = document.getElementById('search-view-container');
+            const listContainer = document.getElementById('my-systems-view-container');
+            const btnSearch = document.getElementById('btn-view-search');
+            const btnList = document.getElementById('btn-view-list');
+
+            if (viewName === 'search') {
+                searchContainer.style.display = 'block';
+                listContainer.style.display = 'none';
+
+                if (btnSearch) btnSearch.classList.add('active');
+                if (btnList) btnList.classList.remove('active');
+            } else if (viewName === 'list') {
+                searchContainer.style.display = 'none';
+                listContainer.style.display = 'block';
+
+                if (btnSearch) btnSearch.classList.remove('active');
+                if (btnList) btnList.classList.add('active');
+            }
+        }
+
+        function toggleMySystems() {
+            // Deprecated by switchView('list') but kept for compatibility if needed
+            switchView('list');
+        }
+
+        function registerCurrentLocation() {
+            const lat = document.getElementById("display-lat").value;
+            const lon = document.getElementById("display-lon").value;
+
+            if (lat === '-' || !lat) {
+                alert("지도에서 등록할 위치를 먼저 선택해주세요.");
+                return;
+            }
+
+            if (confirm("현재 선택된 위치에 발전소를 등록하시겠습니까?")) {
+                const country = selectedCountry || 'KR';
+                const zip = selectedZipcode || '';
+                window.location.href = `/system/register?lat=${lat}&lon=${lon}&country=${country}&zipcode=${zip}`;
+            }
+        }
+
+        // Renamed runPrediction to getPrediction to match onclick in HTML
+        function getPrediction() {
+            runPrediction();
+        }
+
+        function updateFromDisplayInputs() {
+            const lat = parseFloat(document.getElementById("display-lat").value);
+            const lon = parseFloat(document.getElementById("display-lon").value);
+
+            if (isNaN(lat) || isNaN(lon)) {
+                return; // Ignore invalid input
+            }
+
+            // Validate ranges
+            if (lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+                alert("유효한 범위를 입력해주세요. (위도: -90~90, 경도: -180~180)");
+                return;
+            }
+
+            // Round to 7 decimal places
+            const roundedLat = Math.round(lat * 10000000) / 10000000;
+            const roundedLon = Math.round(lon * 10000000) / 10000000;
+
+            // Update fields with rounded values
+            document.getElementById("display-lat").value = roundedLat.toFixed(7);
+            document.getElementById("display-lon").value = roundedLon.toFixed(7);
+
+            // Move map and place marker
+            const location = new google.maps.LatLng(roundedLat, roundedLon);
+            map.setCenter(location);
+            map.setZoom(17);
+            placeMarker(location);
+        }
+
+
+
+        function geocodeAddress() {
+            const country = document.getElementById("country-code").value;
+            const postal = document.getElementById("postal-code").value;
+
+            if (!postal) {
+                alert("우편번호 또는 주소를 입력해주세요.");
+                return;
+            }
+
+            // Construct address
+            let address = postal;
+            if (country) address += ", " + country;
+
+            geocoder.geocode({ 'address': address }, function (results, status) {
+                if (status === 'OK') {
+                    map.setCenter(results[0].geometry.location);
+                    map.setZoom(17);
+                    placeMarker(results[0].geometry.location);
+                } else {
+                    alert('검색 실패: ' + status);
+                }
+            });
+        }
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return (date.getMonth() + 1) + '/' + date.getDate();
+        }
+
+        function toggleCustomInput(select) {
+            const customInput = document.getElementById("custom-size-wrapper");
+            if (select.value === 'custom') {
+                customInput.style.display = 'block';
+            } else {
+                customInput.style.display = 'none';
+            }
+        }
+
+        function getSystemSize() {
+            const val = document.getElementById("system-size-select").value;
+            if (val === 'custom') {
+                const inputVal = document.getElementById("custom-size-input").value;
+                return inputVal ? parseFloat(inputVal) : 0;
+            }
+            return parseFloat(val);
+        }
+
+        function runPrediction() {
+            if (!selectedLat || !selectedLon) {
+                alert("지도에서 위치를 먼저 선택해주세요.");
+                return;
+            }
+
+            const sysSize = getSystemSize();
+            if (!sysSize || sysSize <= 0) {
+                alert("설비 용량을 올바르게 입력해주세요.");
+                return;
+            }
+
+            const btn = document.getElementById("btn-predict");
+            const originalText = btn.innerText;
+            btn.innerText = "분석 중...";
+            btn.disabled = true;
+
+            const formData = new FormData();
+            formData.append('lat', selectedLat);
+            formData.append('lon', selectedLon);
+            formData.append('systemSize', sysSize);
+
+            fetch('/map/predict', {
+                method: 'POST',
+                body: formData
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        displayResults(data);
+                    } else {
+                        alert("분석 실패: " + (data.message || "알 수 없는 오류"));
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert("서버 연결 오류");
+                })
+                .finally(() => {
+                    btn.innerText = originalText;
+                    btn.disabled = false;
+                });
+        }
+
+        let infoWindow;
+
+        function displayResults(data) {
+            // Update Summary
+            const totalGen = parseFloat(data.totalGeneration).toFixed(1);
+            const totalSave = Math.round(data.totalSavings).toLocaleString();
+
+            // InfoWindow Content HTML
+            const contentString = `
+                <div style="width:320px; font-family:'Noto Sans KR', sans-serif; padding:5px;">
+                    <div style="border-bottom:2px solid #FF8C42; padding-bottom:5px; margin-bottom:10px;">
+                        <span style="font-weight:bold; font-size:16px; color:#333;">☀️ 2주 발전량 예측 리포트</span>
+                    </div>
+                    
+                    <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                        <span style="color:#555;">예상 발전량</span>
+                        <span style="font-weight:bold; color:#FF8C42; font-size:15px;">${totalGen} kWh</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:10px; align-items: center;">
+                        <div>
+                            <span style="color:#555;">예상 절감액</span>
+                            <div style="font-size:10px; color:#999; margin-top:2px;">(한국 가정용 평균 163원/kWh 기준)</div>
+                        </div>
+                        <span style="font-weight:bold; color:#28a745; font-size:15px;">${totalSave} 원</span>
+                    </div>
+                    
+                    <div style="width:100%; height:150px; position:relative;">
+                        <canvas id="mapForecastChart"></canvas>
+                    </div>
+                </div>
+            `;
+
+            if (infoWindow) {
+                infoWindow.close();
+            }
+
+            infoWindow = new google.maps.InfoWindow({
+                content: contentString,
+                maxWidth: 350
+            });
+
+            infoWindow.open({
+                anchor: marker,
+                map,
+                shouldFocus: false,
+            });
+
+            // Wait for InfoWindow to Load (chart canvas needs to exist)
+            google.maps.event.addListener(infoWindow, 'domready', () => {
+                renderChart(data.dailyList, 'mapForecastChart');
+            });
+
+            // Close event (cleanup if needed)
+            infoWindow.addListener('closeclick', () => {
+                if (chartInstance) {
+                    chartInstance.destroy();
+                    chartInstance = null;
+                }
+            });
+        }
+
+        function renderChart(dailyList, canvasId) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+
+            const ctx = canvas.getContext('2d');
+
+            const labels = dailyList.map(d => formatDate(d.forecastDay));
+            const genData = dailyList.map(d => d.generatedPrediction.toFixed(2));
+
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            // Create Gradient
+            const gradient = ctx.createLinearGradient(0, 0, 0, 150);
+            gradient.addColorStop(0, 'rgba(255, 140, 66, 0.6)');
+            gradient.addColorStop(1, 'rgba(255, 140, 66, 0.05)');
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: '발전량 (kWh)',
+                            data: genData,
+                            backgroundColor: gradient,
+                            borderColor: '#FF8C42',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.4, // Smooth curve
+                            pointRadius: 3,
+                            pointBackgroundColor: '#fff',
+                            pointBorderColor: '#FF8C42',
+                            pointHoverRadius: 5
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                display: true,
+                                borderDash: [2, 2],
+                                color: '#eee'
+                            },
+                            ticks: {
+                                font: { size: 10 }
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                font: { size: 10 },
+                                maxTicksLimit: 7
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(0,0,0,0.8)',
+                            padding: 10,
+                            titleFont: { size: 12 },
+                            bodyFont: { size: 12 },
+                            displayColors: false,
+                            callbacks: {
+                                label: function (context) {
+                                    const kwh = context.parsed.y;
+                                    const savings = Math.round(kwh * 162.92).toLocaleString();
+                                    return [
+                                        `발전량: ${kwh} kWh`,
+                                        `절감액: 약 ${savings} 원`
+                                    ];
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+
+    </script>
+
+    <!-- Google Maps API (Loaded last to ensure initMap is defined) -->
+    <script defer
+        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCSHqf0lQ5rghnJZOfoegLTQVOnIYaGm0g&libraries=places,geocoding&callback=initMap">
+        </script>
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('right-sidebar');
+            const toggleBtn = document.getElementById('sidebar-toggle');
+            const icon = toggleBtn.querySelector('i');
+
+            sidebar.classList.toggle('collapsed');
+
+            if (sidebar.classList.contains('collapsed')) {
+                // Collapsed State
+                toggleBtn.style.right = '0';
+                icon.className = 'fas fa-chevron-left';
+            } else {
+                // Expanded State
+                toggleBtn.style.right = '400px';
+                icon.className = 'fas fa-chevron-right';
+            }
+
+            // Trigger Google Maps resize event after transition
+            setTimeout(() => {
+                if (typeof map !== 'undefined') {
+                    google.maps.event.trigger(map, "resize");
+                }
+            }, 300);
+        }
+    </script>
+    <style>
+        .right-sidebar {
+            transition: width 0.3s ease, min-width 0.3s ease;
+            /* Ensure min-width doesn't force it open */
+            min-width: 0;
+        }
+
+        .right-sidebar.collapsed {
+            width: 0 !important;
+            padding: 0 !important;
+            border: none;
+        }
+    </style>
+</body>
+
+</html>

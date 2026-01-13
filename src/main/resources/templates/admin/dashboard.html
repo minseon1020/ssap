@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ko" class="light" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8" />
+	<title>SSAP 관리자 - 대시보드</title>
+
+	<th:block th:replace="~{fragments/admin-header :: header-style}"></th:block>
+
+	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body
+	class="font-sans bg-background-light dark:bg-background-dark text-text-primary dark:text-text-primary-dark flex flex-col min-h-screen">
+
+	<nav th:replace="~{fragments/admin-header :: top-header('dashboard')}"></nav>
+
+	<main class="w-full mx-auto p-6 animate-[fadeIn_0.3s_ease-out]">
+
+		<div class="mb-8 flex justify-between items-end">
+			<div>
+				<h2 class="text-3xl font-bold text-slate-800 dark:text-white mb-2">
+					안녕하세요, <span th:text="${adminName}" class="text-primary">관리자</span>님! 👋
+				</h2>
+				<p class="text-slate-500 dark:text-slate-400">오늘의 시스템 현황을 한눈에 확인하세요.</p>
+			</div>
+			<div class="text-sm text-slate-400 font-medium">
+				최종 업데이트: <span th:text="${#dates.format(#dates.createNow(), 'yyyy-MM-dd HH:mm')}">2024-01-01
+					12:00</span>
+			</div>
+		</div>
+
+		<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+			<div
+				class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 hover:shadow-md transition">
+				<div class="flex justify-between items-start mb-4">
+					<div class="p-3 bg-blue-50 dark:bg-blue-900/30 rounded-xl text-blue-500">
+						<span class="material-symbols-outlined">group</span>
+					</div>
+					<span th:if="${kpi.memberGrowth > 0}"
+						class="text-xs font-bold text-green-500 bg-green-50 dark:bg-green-900/20 px-2 py-1 rounded"
+						th:text="'+' + ${kpi.memberGrowth} + '%'">+2.5%</span>
+				</div>
+				<p class="text-sm text-slate-500 dark:text-slate-400 font-bold uppercase">전체 회원수</p>
+				<h3 class="text-3xl font-bold text-slate-800 dark:text-white mt-1"
+					th:text="${#numbers.formatInteger(kpi.totalMembers, 0, 'COMMA')}">1,234</h3>
+			</div>
+
+			<div
+				class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 hover:shadow-md transition">
+				<div class="flex justify-between items-start mb-4">
+					<div class="p-3 bg-orange-50 dark:bg-orange-900/30 rounded-xl text-secondary">
+						<span class="material-symbols-outlined">solar_power</span>
+					</div>
+					<span th:if="${kpi.panelGrowth > 0}"
+						class="text-xs font-bold text-green-500 bg-green-50 dark:bg-green-900/20 px-2 py-1 rounded"
+						th:text="'+' + ${kpi.panelGrowth}">+12</span>
+				</div>
+				<p class="text-sm text-slate-500 dark:text-slate-400 font-bold uppercase">등록 패널 수</p>
+				<h3 class="text-3xl font-bold text-slate-800 dark:text-white mt-1"
+					th:text="${#numbers.formatInteger(kpi.totalPanels, 0, 'COMMA')}">567</h3>
+			</div>
+
+			<div
+				class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 hover:shadow-md transition">
+				<div class="flex justify-between items-start mb-4">
+					<div class="p-3 bg-red-50 dark:bg-red-900/30 rounded-xl text-red-500">
+						<span class="material-symbols-outlined">warning</span>
+					</div>
+					<span class="text-xs font-bold text-red-500 bg-red-50 dark:bg-red-900/20 px-2 py-1 rounded">Action
+						Required</span>
+				</div>
+				<p class="text-sm text-slate-500 dark:text-slate-400 font-bold uppercase">이번 달 고장 알림</p>
+				<h3 class="text-3xl font-bold text-slate-800 dark:text-white mt-1" th:text="${kpi.monthlyAlerts}">12
+				</h3>
+			</div>
+
+			<div
+				class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 hover:shadow-md transition">
+				<div class="flex justify-between items-start mb-4">
+					<div class="p-3 bg-green-50 dark:bg-green-900/30 rounded-xl text-green-500">
+						<span class="material-symbols-outlined">check_circle</span>
+					</div>
+					<span
+						class="text-xs font-bold text-slate-400 bg-slate-100 dark:bg-slate-700 px-2 py-1 rounded">실시간</span>
+				</div>
+				<p class="text-sm text-slate-500 dark:text-slate-400 font-bold uppercase">데이터 수집 성공률</p>
+				<h3 class="text-3xl font-bold text-slate-800 dark:text-white mt-1" th:text="${kpi.successRate} + '%'">
+					98.7%</h3>
+			</div>
+		</div>
+
+		<div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+
+		    <div class="lg:col-span-2 bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700">
+		        <h3 class="text-lg font-bold mb-6 flex items-center gap-2 text-slate-800 dark:text-white">
+		            <span class="w-1 h-6 bg-primary rounded-full"></span>
+		            패널 상태 모니터링
+		        </h3>
+
+		        <div class="space-y-8">
+		            <div>
+		                <div class="flex justify-between mb-2">
+		                    <span class="text-sm font-medium text-slate-600 dark:text-slate-300 flex items-center gap-2">
+		                        <span class="w-2 h-2 rounded-full bg-green-500"></span> 정상 가동
+		                    </span>
+		                    <span class="text-sm font-bold text-green-500"
+		                          th:text="${#numbers.formatDecimal(panelStatus.normalPercent, 1, 1)} + '%'">82.0%</span>
+		                </div>
+		                <div class="h-3 w-full bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+		                    <div class="h-full bg-green-500 rounded-full transition-all duration-1000"
+		                         th:style="'width:' + ${panelStatus.normalPercent} + '%'"></div>
+		                </div>
+		            </div>
+
+		            <div>
+		                <div class="flex justify-between mb-2">
+		                    <span class="text-sm font-medium text-slate-600 dark:text-slate-300 flex items-center gap-2">
+		                        <span class="w-2 h-2 rounded-full bg-orange-400"></span> 점검 필요
+		                    </span>
+		                    <span class="text-sm font-bold text-secondary"
+		                          th:text="${#numbers.formatDecimal(panelStatus.checkPercent, 1, 1)} + '%'">12.0%</span>
+		                </div>
+		                <div class="h-3 w-full bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+		                    <div class="h-full bg-orange-400 rounded-full transition-all duration-1000"
+		                         th:style="'width:' + ${panelStatus.checkPercent} + '%'"></div>
+		                </div>
+		            </div>
+
+		            <div>
+		                <div class="flex justify-between mb-2">
+		                    <span class="text-sm font-medium text-slate-600 dark:text-slate-300 flex items-center gap-2">
+		                        <span class="w-2 h-2 rounded-full bg-red-500"></span> 오류 발생
+		                    </span>
+		                    <span class="text-sm font-bold text-red-500" 
+		                          th:text="${#numbers.formatDecimal(panelStatus.errorPercent, 1, 1)} + '%'">6.0%</span>
+		                </div>
+		                <div class="h-3 w-full bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+		                    <div class="h-full bg-red-500 rounded-full transition-all duration-1000"
+		                         th:style="'width:' + ${panelStatus.errorPercent} + '%'"></div>
+		                </div>
+		            </div>
+		        </div>
+		    </div>
+			<div
+				class="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700">
+				<div class="flex justify-between items-center mb-6">
+					<h3 class="text-lg font-bold flex items-center gap-2 text-slate-800 dark:text-white">
+						<span class="w-1 h-6 bg-red-500 rounded-full"></span>
+						최근 이슈
+					</h3>
+					<a th:href="@{/admin/alerts}" class="text-xs text-slate-400 hover:text-primary transition">더보기</a>
+				</div>
+
+				<div class="space-y-4 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
+					<div th:each="alert : ${recentAlerts}"
+						class="flex items-start gap-4 p-3 rounded-xl border transition hover:bg-slate-50 dark:hover:bg-slate-700/30"
+						th:classappend="${alert.alertType == 'CRITICAL'} ? 'bg-red-50 dark:bg-slate-700/50 border-red-100 dark:border-red-900/30' : 
+                                          (${alert.alertType == 'WARNING'} ? 'bg-orange-50 dark:bg-slate-700/50 border-orange-100 dark:border-orange-900/30' : 
+                                          'bg-slate-50 dark:bg-slate-700/50 border-slate-100 dark:border-slate-700')">
+
+						<div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1"
+							th:classappend="${alert.alertType == 'CRITICAL'} ? 'bg-red-100 text-red-500' : 
+                                              (${alert.alertType == 'WARNING'} ? 'bg-orange-100 text-orange-500' : 'bg-slate-200 text-slate-500')">
+							<span class="material-symbols-outlined text-base"
+								th:text="${alert.alertType == 'CRITICAL' ? 'bolt' : (alert.alertType == 'WARNING' ? 'build' : 'info')}">bolt</span>
+						</div>
+
+						<div class="flex-1 min-w-0">
+							<p class="font-bold text-sm text-slate-800 dark:text-white truncate"
+								th:text="${alert.systemName}">주차장 패널</p>
+							<p class="text-xs mt-0.5 truncate"
+								th:classappend="${alert.alertType == 'CRITICAL'} ? 'text-red-600 dark:text-red-400' : (${alert.alertType == 'WARNING'} ? 'text-orange-600 dark:text-orange-400' : 'text-slate-500')"
+								th:text="${alert.message}">출력 급락 감지</p>
+							<p class="text-[10px] text-slate-400 mt-2" th:text="${alert.timeAgo}">2시간 전</p>
+						</div>
+					</div>
+
+					<div th:if="${#lists.isEmpty(recentAlerts)}"
+						class="text-center text-slate-400 py-10 text-sm bg-slate-50 dark:bg-slate-700/30 rounded-xl border border-dashed border-slate-200 dark:border-slate-600">
+						최근 발생한 알림이 없습니다.
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700">
+			<h3 class="text-lg font-bold mb-6 flex items-center gap-2 text-slate-800 dark:text-white">
+				<span class="w-1 h-6 bg-accent rounded-full"></span>
+				최근 가입 회원
+			</h3>
+
+			<div class="overflow-x-auto">
+				<table class="w-full text-left border-collapse">
+					<thead>
+						<tr
+							class="text-sm font-semibold text-slate-500 border-b border-slate-200 dark:border-slate-700">
+							<th class="py-3 px-4">이름</th>
+							<th class="py-3 px-4">상태</th>
+							<th class="py-3 px-4">보유 패널</th>
+							<th class="py-3 px-4 text-right">가입일</th>
+						</tr>
+					</thead>
+					<tbody class="text-sm">
+						<tr th:each="m : ${recentMembers}"
+							class="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition border-b border-slate-100 dark:border-slate-700 last:border-0 group">
+							<td class="py-4 px-4 font-bold text-slate-800 dark:text-white flex items-center gap-3">
+								<div
+									class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-500">
+									<span class="material-symbols-outlined text-lg">person</span>
+								</div>
+								<span th:text="${m.name}">홍길동</span>
+							</td>
+
+							<td class="py-4 px-4">
+								<span
+									class="px-2.5 py-1 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-full text-xs font-bold border border-green-200 dark:border-green-800">승인
+									완료</span>
+							</td>
+
+							<td class="py-4 px-4 text-slate-600 dark:text-slate-400" th:text="${m.panelCount} + '개'">3개
+							</td>
+							<td class="py-4 px-4 text-right text-slate-500"
+								th:text="${#dates.format(m.joinDate, 'yyyy-MM-dd')}">2024-02-12</td>
+						</tr>
+
+						<tr th:if="${#lists.isEmpty(recentMembers)}">
+							<td colspan="4" class="py-12 text-center text-slate-400">
+								<span
+									class="material-symbols-outlined text-4xl mb-2 block text-slate-300">person_off</span>
+								최근 가입한 회원이 없습니다.
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+	</main>
+
+	<th:block th:replace="~{fragments/admin-header :: notification-script}"></th:block>
+
+	<script>
+		document.addEventListener('DOMContentLoaded', function () {
+			const urlParams = new URLSearchParams(window.location.search);
+			if (urlParams.get('loginSuccess') === 'true') {
+				const Toast = Swal.mixin({
+					toast: true,
+					position: 'top-end',
+					showConfirmButton: false,
+					timer: 3000,
+					timerProgressBar: true,
+					customClass: {popup: 'rounded-xl shadow-xl'},
+					didOpen: (toast) => {
+						toast.addEventListener('mouseenter', Swal.stopTimer)
+						toast.addEventListener('mouseleave', Swal.resumeTimer)
+					}
+				});
+				Toast.fire({
+					icon: 'success',
+					title: '관리자 로그인 성공!',
+					text: '오늘도 좋은 하루 되세요!'
+				});
+				window.history.replaceState({}, document.title, window.location.pathname);
+			}
+		});
+	</script>
+
+</body>
+
+</html>

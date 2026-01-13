@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+  <nav th:fragment="navbar(currentMenu)" class="navbar">
+    
+    <style>
+      /* 1. 전체 레이아웃 (일렬 정렬) */
+      .navbar-container {
+          display: flex;
+          align-items: center;
+          width: 100%;
+          max-width: 1400px;
+          height: 70px;
+          padding: 0 30px;
+          margin: 0 auto;
+          background: white;
+          gap: 20px;
+          flex-wrap: nowrap;
+          white-space: nowrap;
+      }
+
+      /* 2. 로고 */
+      .logo { 
+          display: flex; align-items: center; gap: 8px; 
+          text-decoration: none; color: #333; flex-shrink: 0; 
+      }
+      .logo-img { height: 40px; width: auto; }
+      .logo span { font-family: 'Gugi', cursive; font-size: 1.5rem; }
+
+      /* 3. 메뉴 리스트 (관리자 메뉴 제거됨) */
+      .nav-menu {
+          display: flex; list-style: none; padding: 0; margin: 0 auto; 
+          gap: 5px; align-items: center;
+      }
+
+      /* 일반 메뉴들만 이 스타일(직사각형 박스)을 가짐 */
+      .nav-item .nav-link {
+          display: flex; align-items: center; gap: 6px;
+          padding: 8px 12px;
+          text-decoration: none; color: #555;
+          font-weight: 500; border-radius: 8px; font-size: 0.95rem;
+          transition: all 0.2s;
+      }
+      .nav-item .nav-link:hover { background-color: #fff7ed; color: #e67e22; }
+      .nav-item.active .nav-link { color: #e67e22; font-weight: bold; }
+
+
+      /* 4. 오른쪽 아이콘 그룹 (관리자 + 알림 + 언어 + 로그아웃) */
+      .right-actions-group {
+          margin-left: auto; /* 왼쪽 여백을 다 차지해서 오른쪽 끝으로 밀기 */
+          display: flex;
+          align-items: center;
+          gap: 15px; /* 아이콘들 사이 간격 */
+      }
+
+      /* 🔴 [완벽 수정] 관리자 아이콘 스타일 */
+      /* 메뉴 리스트 스타일과 완전 분리됨 */
+      .admin-icon-btn {
+          /* 크기 및 정렬 (종 아이콘과 동일) */
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 48px !important;
+          height: 48px !important;
+          
+          /* 배경/테두리 완벽 제거 */
+          background: transparent !important;
+          border: none !important;
+          box-shadow: none !important;
+          outline: none !important;
+          padding: 0 !important;
+          
+          /* 아이콘 색상 */
+          color: #ff6b6b !important;
+          text-decoration: none !important;
+          cursor: pointer;
+          transition: transform 0.2s ease;
+      }
+
+      /* 호버 시: 배경 절대 안 생김, 크기만 확대 */
+      .admin-icon-btn:hover,
+      .admin-icon-btn:focus,
+      .admin-icon-btn:active {
+          background-color: transparent !important;
+          transform: scale(1.15);
+          color: #e02424 !important;
+          box-shadow: none !important;
+      }
+
+      .admin-icon-btn i {
+          font-size: 28px !important; /* 아이콘 크기 */
+          line-height: 1 !important;
+      }
+
+
+      /* 5. 알림 센터 (기존 유지) */
+      .notification-wrapper { position: relative; display: inline-flex; align-items: center; }
+      .notification-btn {
+          background: transparent !important; border: none !important; padding: 0;
+          width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center;
+          cursor: pointer; position: relative; transition: transform 0.2s;
+      }
+      .notification-btn:hover { transform: scale(1.1); }
+      .notification-btn i { font-size: 28px; color: #FFA500; }
+      
+      .notification-badge {
+          position: absolute; top: 2px; right: 2px; background-color: #ef4444; color: white;
+          font-size: 10px; font-weight: 700; min-width: 16px; height: 16px; border-radius: 50%;
+          border: 2px solid white; display: flex; align-items: center; justify-content: center; z-index: 50;
+      }
+
+      /* 팝업 스타일 */
+      .noti-dropdown { position: absolute; top: 55px; right: -10px; width: 340px; background-color: white !important; border: 1px solid #eee; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 9999; overflow: hidden; text-align: left; animation: fadeIn 0.2s ease-out; }
+      @keyframes fadeIn { from { opacity: 0; scale: 0.95; } to { opacity: 1; scale: 1; } }
+      .noti-dropdown-header { padding: 15px 20px; background: #f8fafc; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; font-weight: bold; color: #333; font-size: 14px; }
+      .btn-mark-read { font-size: 11px; color: #64748b; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px 8px; cursor: pointer; }
+      .noti-dropdown-list { list-style: none !important; margin: 0 !important; padding: 0 !important; max-height: 350px; overflow-y: auto; background: white; }
+      .noti-dropdown-list::-webkit-scrollbar { width: 5px; }
+      .noti-dropdown-list::-webkit-scrollbar-thumb { background: #ddd; border-radius: 10px; }
+      .noti-dropdown-item { display: flex; gap: 15px; padding: 15px 20px; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
+      .noti-dropdown-item:hover { background-color: #fff7ed !important; }
+      .noti-dropdown-item.unread { background-color: #fefce8 !important; }
+      .noti-icon-box { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+      .icon-blue { background: #e0f2fe; color: #0284c7; }
+      .icon-green { background: #dcfce7; color: #16a34a; }
+      .icon-red { background: #fee2e2; color: #dc2626; }
+      .noti-content { flex: 1; }
+      .noti-msg { font-size: 13px; color: #333; margin: 0; line-height: 1.4; }
+      .noti-date { font-size: 11px; color: #999; }
+      .unread-dot { width: 6px; height: 6px; background: #ef4444; border-radius: 50%; margin-top: 5px; }
+      .noti-empty { padding: 40px; text-align: center; color: #999; font-size: 13px; }
+      .hidden { display: none !important; }
+
+      /* 언어/로그아웃 */
+      .language-toggle { display: flex; gap: 4px; background: #f3f4f6; padding: 4px; border-radius: 6px; }
+      .lang-btn { border: none; background: transparent; padding: 5px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; color: #666; cursor: pointer; }
+      .lang-btn.active { background: #FFA500; color: white; }
+      .logout-btn { padding: 8px 16px; border: 1px solid #ddd; border-radius: 6px; background: white; color: #555; font-size: 13px; text-decoration: none; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+      .logout-btn:hover { border-color: #FFA500; color: #d97706; }
+    </style>
+
+    <div class="navbar-container">
+
+      <a th:href="@{/}" class="logo">
+        <img th:src="@{/img/logo.png}" alt="SSAP" class="logo-img">
+        <span>SSAP</span>
+      </a>
+
+      <ul class="nav-menu">
+        <li class="nav-item" th:classappend="${currentMenu == 'home'} ? 'active'">
+          <a th:href="@{/home}" class="nav-link"><i class="fas fa-home"></i><span th:text="#{nav.home}">홈</span></a>
+        </li>
+        <li class="nav-item" th:classappend="${currentMenu == 'map'} ? 'active'">
+          <a th:href="@{/map}" class="nav-link"><i class="fas fa-map-marker-alt"></i><span th:text="#{nav.map}">좌표기반예측</span></a>
+        </li>
+        <li class="nav-item" th:classappend="${currentMenu == 'ai'} ? 'active'">
+          <a th:href="@{/ai}" class="nav-link"><i class="fas fa-robot"></i><span th:text="#{nav.ai}">AI 분석</span></a>
+        </li>
+        <li class="nav-item" th:classappend="${currentMenu == 'system'} ? 'active'">
+          <a th:href="@{/system}" class="nav-link"><i class="fas fa-server"></i><span th:text="#{nav.system}">시스템관리</span></a>
+        </li>
+        <li class="nav-item" th:classappend="${currentMenu == 'ranking'} ? 'active'">
+          <a th:href="@{/ranking}" class="nav-link"><i class="fas fa-chart-bar"></i><span th:text="#{nav.ranking}">랭킹</span></a>
+        </li>
+        <li class="nav-item" th:classappend="${currentMenu == 'settings'} ? 'active'">
+          <a th:href="@{/settings}" class="nav-link"><i class="fas fa-user-cog"></i><span th:text="#{nav.settings}">개인정보 설정</span></a>
+        </li>
+      </ul>
+
+      <div class="right-actions-group">
+          
+          <a th:if="${session.loginCustomer != null and session.loginCustomer.roleId == 0}"
+             th:href="@{/admin/dashboard}" 
+             class="admin-icon-btn" 
+             title="관리자 페이지">
+            <i class="fas fa-tools"></i>
+          </a>
+
+          <div class="notification-wrapper"> 
+            <button type="button" class="notification-btn" id="notiBtn" onclick="toggleNotificationPopup()">
+                <i class="far fa-bell"></i>
+                <span id="alarmBadge" class="notification-badge hidden">0</span>
+            </button>
+            <div id="notiPopup" class="noti-dropdown hidden">
+                <div class="noti-dropdown-header">
+                    <span>받은 알림</span>
+                    <button onclick="markAllRead()" class="btn-mark-read">모두 읽음</button>
+                </div>
+                <ul id="notiPopupList" class="noti-dropdown-list"></ul>
+            </div>
+          </div>
+
+          <div class="language-toggle">
+            <button type="button" class="lang-btn"
+              th:classappend="${#locale.toString() == 'ko' || #locale.toString() == 'ko_KR'} ? 'active'"
+              onclick="changeLanguage('ko')">KO</button>
+            <button type="button" class="lang-btn"
+              th:classappend="${#locale.toString() == 'en' || #locale.toString() == 'en_US'} ? 'active'"
+              onclick="changeLanguage('en')">EN</button>
+          </div>
+
+          <a th:if="${session.loginCustomer != null}" th:href="@{/logout}" class="logout-btn">
+            <i class="fas fa-sign-out-alt"></i><span th:text="#{nav.logout}">로그아웃</span>
+          </a>
+
+          <a th:unless="${session.loginCustomer != null}" th:href="@{/login}" class="logout-btn">
+            <i class="fas fa-sign-in-alt"></i><span th:text="#{nav.login}">로그인</span>
+          </a>
+      </div>
+
+    </div>
+
+    <script>
+      function changeLanguage(lang) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('lang', lang);
+        window.location.href = url.toString();
+      }
+
+      document.addEventListener("DOMContentLoaded", function() {
+          updateBadgeCount(); 
+          document.addEventListener('click', function(e) {
+              const popup = document.getElementById('notiPopup');
+              const btn = document.getElementById('notiBtn');
+              if (popup && !popup.classList.contains('hidden') && !popup.contains(e.target) && !btn.contains(e.target)) {
+                  popup.classList.add('hidden');
+              }
+          });
+      });
+
+      function updateBadgeCount() {
+          fetch('/api/notifications/unread-count')
+              .then(res => res.json())
+              .then(count => {
+                  const badge = document.getElementById("alarmBadge");
+                  if (count > 0) {
+                      badge.classList.remove("hidden");
+                      badge.innerText = count > 99 ? '99+' : count;
+                  } else { badge.classList.add("hidden"); }
+              }).catch(e => {});
+      }
+
+      function toggleNotificationPopup() {
+          const popup = document.getElementById('notiPopup');
+          if (popup.classList.contains('hidden')) {
+              loadNotifications(); popup.classList.remove('hidden');
+          } else { popup.classList.add('hidden'); }
+      }
+
+      function loadNotifications() {
+          const list = document.getElementById('notiPopupList');
+          list.innerHTML = '<li class="noti-empty"><i class="fas fa-spinner fa-spin"></i> 로딩 중...</li>';
+          fetch('/api/notifications/list').then(res => res.json()).then(data => {
+              list.innerHTML = ''; 
+              if (data.length === 0) { list.innerHTML = '<li class="noti-empty">새로운 알림이 없습니다.</li>'; return; }
+              data.forEach(noti => {
+                  let iconClass = 'icon-blue', iconChar = 'fa-info';
+                  if(noti.MSG_TYPE === 'PANEL_APPROVED') { iconClass = 'icon-green'; iconChar = 'fa-check'; }
+                  if(noti.MSG_TYPE === 'PANEL_REJECTED') { iconClass = 'icon-red'; iconChar = 'fa-times'; }
+                  const date = new Date(noti.CREATED_AT).toLocaleString(); 
+                  const li = document.createElement('li');
+                  li.className = `noti-dropdown-item ${noti.STATUS === 'NEW' ? 'unread' : ''}`;
+                  li.onclick = () => handleNotiClick(li, noti.MSG_ID, noti.MSG_TYPE);
+                  li.innerHTML = `<div class="noti-icon-box ${iconClass}"><i class="fas ${iconChar}"></i></div>
+                                  <div class="noti-content"><p class="noti-msg">${noti.MSG_CONTENT}</p><span class="noti-date">${date}</span></div>
+                                  ${noti.STATUS === 'NEW' ? '<div class="unread-dot"></div>' : ''}`;
+                  list.appendChild(li);
+              });
+          }).catch(e => list.innerHTML = '<li class="noti-empty">알림 로드 실패</li>');
+      }
+
+      function handleNotiClick(element, msgId, msgType) {
+          fetch('/api/notifications/' + msgId + '/read', { method: 'POST' }).then(res => res.text()).then(result => {
+              if (result === 'SUCCESS') {
+                  updateBadgeCount();
+                  if (msgType === 'PANEL_REQUEST') { location.href = '/admin/panels-list'; }
+                  else {
+                      element.remove();
+                      if(document.getElementById('notiPopupList').children.length === 0) 
+                          document.getElementById('notiPopupList').innerHTML = '<li class="noti-empty">새로운 알림이 없습니다.</li>';
+                  }
+              }
+          });
+      }
+
+      function markAllRead() {
+          if(!confirm("모든 알림을 읽음 처리 하시겠습니까?")) return;
+          fetch('/api/notifications/read-all', { method: 'POST' }).then(res => res.text()).then(result => {
+              if (result === 'SUCCESS') {
+                  document.getElementById("alarmBadge")?.classList.add("hidden");
+                  document.getElementById('notiPopupList').innerHTML = '<li class="noti-empty">새로운 알림이 없습니다.</li>';
+              }
+          });
+      }
+    </script>
+  </nav>
+</body>
+</html>

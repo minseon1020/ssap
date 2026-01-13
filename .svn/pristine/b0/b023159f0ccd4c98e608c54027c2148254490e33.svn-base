@@ -1,0 +1,28 @@
+package com.future.my.settings;
+
+import com.future.my.customer.Customer;
+import com.future.my.customer.CustomerDao;
+import org.springframework.stereotype.Service;
+
+@Service
+public class SettingsService {
+
+    private final CustomerDao customerDao;
+
+    public SettingsService(CustomerDao customerDao) {
+        this.customerDao = customerDao;
+    }
+
+    // 현재 비밀번호 검증(로그인ID + 비밀번호로 조회)
+    public Customer verifyPassword(String logId, String currentPassword) {
+        return customerDao.findActiveCustomerByLogin(logId, currentPassword);
+    }
+
+    public void updateName(String customerId, String name) {
+        customerDao.updateCustomerName(customerId, name);
+    }
+
+    public void changePassword(String customerId, String newPassword) {
+        customerDao.updateCustomerPassword(customerId, newPassword);
+    }
+}

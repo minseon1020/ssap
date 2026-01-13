@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VWorld - SSAP Solar Analytics</title>
+  <link rel="stylesheet" href="css/modern_ui.css">
+  <style>
+    body {
+      margin: 0;
+      font-family: "Noto Sans KR", sans-serif;
+      overflow: hidden;
+    }
+
+    /* Map Overlay Styles */
+    .map-overlay-container {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      pointer-events: none;
+    }
+
+    .map-overlay-container>* {
+      pointer-events: auto;
+    }
+
+    .premium-toolbar {
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    #map-wrapper {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    #vmap {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Range Slider Styling */
+    input[type=range] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 150px;
+      height: 6px;
+      background: #e5e5e5;
+      border-radius: 5px;
+      outline: none;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      background: var(--primary);
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Loading Spinner & Animation */
+    .loader {
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid var(--primary);
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+
+  <!-- v-world WebGL 3D 지도 API -->
+  <script type="text/javascript"
+    src="https://map.vworld.kr/js/webglMapInit.js.do?version=3.0&apiKey=CB8AD860-54AC-3021-ACA6-78942D903EB2"></script>
+  <!-- [Change] Use Custom Local/Injected Sunlight Analysis API -->
+  <script type="text/javascript" src="js/sunlight_analysis_custom.js"></script>
+  <!-- 그림자 모듈 -->
+  <script type="text/javascript" src="js/shadow_system.js"></script>
+  <!-- 일사량 계산기 -->
+  <script type="text/javascript" src="js/solar_calculator.js"></script>
+  <!-- 일조 시간 분석기 -->
+  <script type="text/javascript" src="js/sunlight_analyzer.js?v=3.30"></script>
+
+</head>
+
+<body>
+  <div id="map-wrapper">
+    <div id="vmap"></div>
+
+    <!-- UI Overlay Items -->
+    <div class="map-overlay-container">
+      <!-- Toolbar Panel -->
+      <div class="glass-card premium-toolbar">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="stat-badge">v3.30</span>
+          <button id="btnAiAnalyze" class="ssap-btn ssap-btn-primary">
+            🤖 AI 적합도 분석
+          </button>
+        </div>
+
+        <div style="width:1px; height:24px; background:var(--border);"></div>
+
+        <div style="display:flex; align-items:center; gap:15px;">
+          <span style="font-weight:600; font-size:14px; color:var(--text-main);">🕒 시뮬레이션</span>
+          <div
+            style="display:flex; align-items:center; gap:10px; background:var(--bg-soft); padding:4px 12px; border-radius:20px;">
+            <input type="range" id="sunTimeSlider" min="6" max="19" step="0.1" value="12">
+            <span id="sunTimeText"
+              style="font-family:monospace; font-weight:700; color:var(--primary); min-width:45px;">12:00</span>
+          </div>
+          <button id="btnPlayAnim" class="ssap-btn ssap-btn-white" style="padding:6px 14px;">▶ 재생</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading Toast (Non-blocking) -->
+    <div id="loadingOverlay"
+      style="display:none; position:fixed; top:85px; left:50%; transform:translateX(-50%); z-index:9999; transition: all 0.3s;">
+      <div class="glass-card"
+        style="display:flex; align-items:center; padding:12px 24px; border-radius:40px; border: 1px solid var(--primary);">
+        <div class="loader" style="margin-right:12px;"></div>
+        <div>
+          <div style="font-weight:700; font-size:14px; color:var(--text-main);">☀️ 일조 시간 분석 중...</div>
+          <div style="font-size:11px; color:var(--text-sub);">(잠시 멈출 수 있습니다)</div>
+        </div>
+        <button onclick="document.getElementById('loadingOverlay').style.display='none'"
+          style="margin-left:20px; background:none; border:none; font-size:18px; cursor:pointer; color:var(--text-sub);">✖</button>
+      </div>
+    </div>
+
+
+
+  </div>
+
+  <!-- V-World Analysis Overlay (Hidden for One-Click Automation) -->
+  <div id="calcOverlay"
+    style="display:none; position:absolute; top:80px; left:20px; width:200px; background:white; padding:15px; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,0.2); z-index:2000;">
+    <!-- Inputs exist for compatibility but are hidden -->
+    <input type="date" id="analysisDate" style="display:none;">
+    <input type="number" id="startHour" value="9" style="display:none;">
+    <input type="number" id="endHour" value="17" style="display:none;">
+
+    <!-- [Compatibility] V-World API specific IDs -->
+    <input type="text" id="anaDate" style="display:none;">
+    <input type="text" id="anaStTime" style="display:none;">
+    <input type="text" id="anaEdTime" style="display:none;">
+    <input type="text" id="anlysTimeInterval" style="display:none;">
+  </div>
+
+  <!-- 일사량 테이블 결과 (우측 하단) -->
+  <div id="solarTableResult" class="glass-card"
+    style="display:none; position: absolute; bottom: 30px; right: 30px; width: 360px; padding: 0; overflow: hidden; z-index: 2000; border: 1px solid rgba(250, 140, 22, 0.2);">
+    <div
+      style="background: var(--primary); color: white; padding: 14px 20px; font-weight: 700; display: flex; justify-content: space-between; align-items: center;">
+      <span style="font-size:15px;">☀️ 일조 분석 결과 (오늘)</span>
+      <button onclick="document.getElementById('solarTableResult').style.display='none'"
+        style="background:rgba(255,255,255,0.2); border:none; color:white; width:24px; height:24px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:14px;">✕</button>
+    </div>
+    <div style="padding: 20px;">
+      <div style="max-height: 300px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+          <thead style="background: var(--bg-soft); position: sticky; top: 0;">
+            <tr>
+              <th style="padding: 10px; text-align: left; color: var(--text-sub);">시간</th>
+              <th style="padding: 10px; text-align: center; color: var(--text-sub);">상태</th>
+            </tr>
+          </thead>
+          <tbody id="solarTableBody" style="text-align: center;">
+            <!-- JS로 채워짐 -->
+          </tbody>
+        </table>
+      </div>
+
+      <div style="margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div style="background: var(--primary-bg); padding: 12px; border-radius: 10px; text-align: center;">
+          <div style="font-size: 11px; color: var(--primary-hover); font-weight: 700; margin-bottom: 4px;">총 일조 시간</div>
+          <div id="solarTotal" style="font-size: 18px; font-weight: 800; color: var(--primary-hover);">0분</div>
+        </div>
+        <div style="background: #E6F7FF; padding: 12px; border-radius: 10px; text-align: center;">
+          <div style="font-size: 11px; color: var(--secondary); font-weight: 700; margin-bottom: 4px;">연속 일조</div>
+          <div id="solarContinuous" style="font-size: 18px; font-weight: 800; color: var(--secondary);">0분</div>
+        </div>
+      </div>
+
+      <div style="margin-top: 12px; font-size: 11px; color: var(--text-sub); text-align: center;">
+        * 3D 모델(건물/지형) 기반 그림자 시뮬레이션
+      </div>
+    </div>
+  </div>
+
+  <!-- AI 분석 결과 모달/오버레이 (Legacy - Hidden but preserved) -->
+  <div id="aiResult" style="display:none;"></div>
+
+  <!-- ★ V-World API Compatibility DOM (Hidden) -->
+  <!-- V-World API compatibility container (Invisible) -->
+  <div id="sunlightResultTable" style="display:none;"></div>
+
+  <script>
+    let map = null;          // v-world Map 객체
+    let viewer = null;
+
+    // [New] Global Data for Popup Communication
+    window.latestSolarData = null;
+
+    // [Restored] Global Variables
+    let cityPlanLayer = null;
+    let isAiMode = false;
+    // let isSolarCalcMode = false; // Removed
+    let analysisMarker = null;
+
+    // ====== 1. 지도 생성 ======
+    function vwmap() {
+      const options = {
+        mapId: "vmap",
+        initPosition: new vw.CameraPosition(
+          new vw.CoordZ(127.3845475, 36.3504119, 300), // 대전 근처, 고도 300m (줌인)
+          new vw.Direction(0, -45, 0)         // 45도 내려다보기
+        ),
+        logo: true,
+        navigation: true,
+      };
+
+      map = new vw.Map();
+      map.setOption(options);
+      map.start();
+
+      // ★ viewer & 캔버스 초기화
+      // setTimeout 대신 map.ws3d가 생성될 때까지 대기
+      waitForMapReady();
+    }
+
+    function waitForMapReady() {
+      // 1. map.ws3d.viewer (Legacy)
+      if (map && map.ws3d && map.ws3d.viewer) {
+        viewer = map.ws3d.viewer;
+      }
+      // 2. map._wsViewer (Detected in logs)
+      else if (map && map._wsViewer) {
+        if (map._wsViewer instanceof Cesium.Viewer) {
+          viewer = map._wsViewer;
+        } else if (map._wsViewer.scene) {
+          viewer = map._wsViewer;
+        } else {
+          viewer = map._wsViewer;
+        }
+      }
+
+      if (viewer) {
+        // EXPLICIT GLOBAL BINDING (Safe Mode)
+        window.viewer = viewer;
+        window.map = map;
+
+        // [Fix] Only set ws3d if mapped, do not overwrite if already exists and map.ws3d is missing
+        if (map && map.ws3d) {
+          window.ws3d = map.ws3d;
+        }
+
+        console.log("V-World WebGL initialized! Globals check:", {
+          viewer: !!window.viewer,
+          ws3d: !!window.ws3d,
+          "ws3d.common": (window.ws3d && window.ws3d.common) ? "Exists" : "Missing"
+        });
+
+        // [New] Force Initialization of Sunlight API if script loaded but object missing
+        if (typeof SunlightAnalysis !== 'undefined' && !window.sunlightAnalysis) {
+          console.log("[Init] SunlightAnalysis class found but instance missing. Creating new instance...");
+          try {
+            // V-World 3.0 API standard: constructor takes ws3d object
+            // Ensure we have a valid ws3d object to pass
+            const targetWs3d = window.ws3d || (map ? map.ws3d : null);
+            if (targetWs3d) {
+              window.sunlightAnalysis = new SunlightAnalysis(targetWs3d);
+              console.log("[Init] SunlightAnalysis instance created manually.");
+            } else {
+              console.warn("[Init] Cannot create SunlightAnalysis: ws3d object not found.");
+            }
+          } catch (e) {
+            console.error("[Init] Failed to create SunlightAnalysis instance:", e);
+          }
+        } else {
+          console.log("[Init] SunlightAnalysis status:", !!window.sunlightAnalysis ? "Ready" : "Not Found (Script missing?)");
+        }
+
+        initInteraction();
+        ShadowSystem.init(viewer);
+      } else {
+        console.log("Waiting for viewer... (map keys:", map ? Object.keys(map) : "null", ")");
+        setTimeout(waitForMapReady, 500);
+      }
+    }
+
+    // 페이지 로드 시
+    window.onload = function () {
+      vwmap();
+      initUI();
+    };
+
+    function initUI() {
+      const today = new Date();
+      const isoDate = today.toISOString().split('T')[0];
+      const dateInput = document.getElementById('analysisDate');
+      if (dateInput) dateInput.value = isoDate;
+
+      document.getElementById("btnAiAnalyze")
+        .addEventListener("click", toggleAiMode);
+
+      // ★ 일사량 계산 모드 토글
+      // ★ AI 모드 토글 (기본 ON?)
+      // document.getElementById("btnAiAnalyze").addEventListener("click", toggleAiMode);
+    }
+
+    function updateModeGUI() {
+      const aiBtn = document.getElementById("btnAiAnalyze");
+
+      // AI 버튼 스타일
+      if (isAiMode) {
+        aiBtn.style.background = "var(--primary-hover)";
+        aiBtn.innerHTML = "🤖 분석 모드 활성 (ON)";
+      } else {
+        aiBtn.style.background = "var(--primary)";
+        aiBtn.innerHTML = "🤖 AI 적합도 분석";
+      }
+    }
+
+    // ====== AI 모드 토글 (그대로) ======
+    function toggleAiMode() {
+      isAiMode = !isAiMode;
+      // if (isAiMode) isSolarCalcMode = false; // Removed
+      updateModeGUI();
+
+      if (isAiMode) {
+        alert("지도의 건물을 클릭하면 AI 분석을 시작합니다.");
+
+        // [Init Check] Ensure SunlightAnalysis is ready
+        if (!window.sunlightAnalysis && typeof SunlightAnalysis !== 'undefined') {
+          try {
+            window.sunlightAnalysis = new SunlightAnalysis(window.ws3d || map.ws3d);
+            console.log("[Toggle] SunlightAnalysis re-initialized.");
+          } catch (e) { console.error("[Toggle] Init failed:", e); }
+        }
+
+        // [Bug Fix] V-World API requires 'drawPointOnMap' to be active to capture coordinates for analysis.
+        if (typeof SunlightAnalyzer !== 'undefined') {
+          SunlightAnalyzer.startSelectionMode();
+        } else {
+          console.warn("SunlightAnalyzer not loaded yet.");
+        }
+      } else {
+        // Optional: Clear selection mode if possible, but V-World API doesn't expose a 'stop' easily.
+        // We just assume clicking elsewhere or toggling off is enough.
+      }
+    }
+
+
+
+    // ====== 3. 도시계획 WMS 레이어 ======
+    function toggleCityPlanLayer() {
+      if (cityPlanLayer) {
+        // 레이어가 이미 있으면 제거
+        map.vmapModule.removeLayer(cityPlanLayer.id);
+        cityPlanLayer = null;
+        console.log("도시계획 레이어 OFF");
+      } else {
+        // 레이어 생성 및 추가
+        const options = {
+          name: "도시계획",
+          type: "wms",
+          layerId: "lt_c_uq111", // 도시계획(용도지역지구)
+          crs: "EPSG:3857",
+          format: "image/png",
+          visible: true
+        };
+        // VWorld WebGL API 2.0/3.0 방식
+        // map.vmapModule.createLayer(options) or similar if wrapped
+        // But standard vw.Layer usage:
+        cityPlanLayer = new vw.Layer();
+        cityPlanLayer.id = "lt_c_uq111";
+        cityPlanLayer.layerName = "lt_c_uq111"; // 용도지역지구
+        map.vmapModule.addLayer(cityPlanLayer);
+        console.log("도시계획 레이어 ON");
+      }
+    }
+
+    // ====== 4. 지도 클릭 이벤트 ======
+    function initInteraction() {
+      if (!map) return;
+
+      map.onClick.addEventListener(function (windowPosition, ecefPosition, cartographic, modelObject) {
+        // console.log("[Click Event]", { isAiMode, isSolarCalcMode, windowPosition, ecefPosition, cartographic });
+
+        // 1. 일조 시간 분석 모드일 때 (One-Click Automation)
+        // 2. AI 모드일 때 (Integrated Flow)
+        if (isAiMode) {
+          if (cartographic) {
+            handleAiAnalysis(ecefPosition, cartographic);
+          } else {
+            console.warn("No cartographic data found.");
+            alert("위치 정보를 가져올 수 없습니다. (지표면/건물을 정확히 클릭해주세요)");
+          }
+          return;
+        }
+
+        if (modelObject) {
+          const mapElement = modelObject.element;
+          const attributes = modelObject.attributes;
+          if (attributes && mapElement) {
+            mapElement.highlightFeatureByKey(attributes);
+          }
+        }
+      });
+
+      console.log("V-World 클릭 이벤트 리스너 등록 완료");
+    }
+
+    // ====== 9. V-World Analysis Logic ======
+    function runVWorldAnalysis() {
+      console.log("Run V-World Analysis (One-Click Auto)");
+
+      // [Default Params]
+      // Date: Today
+      // Time: 09:00 ~ 17:00
+      // Interval: 10 min
+
+      if (typeof viewer !== 'undefined' && viewer.clock) {
+        let targetDate = new Date(); // Today
+
+        // Reset to noon to avoid day boundary issues
+        targetDate.setHours(12, 0, 0, 0);
+
+        viewer.clock.currentTime = Cesium.JulianDate.fromDate(targetDate);
+        console.log("Analysis Date Set To Today:", targetDate);
+
+        // [User Request Fix] Ensure ws3d.viewer.clock is also synced if it's a different reference
+        if (window.ws3d && window.ws3d.viewer && window.ws3d.viewer.clock) {
+          window.ws3d.viewer.clock.currentTime = Cesium.JulianDate.fromDate(targetDate);
+          window.ws3d.viewer.clock.multiplier = 1;
+          window.ws3d.viewer.clock.shouldAnimate = false;
+        }
+
+        // Force V-World update
+        viewer.clock.multiplier = 1;
+        viewer.clock.shouldAnimate = false;
+      }
+
+      // Hardcoded Hours for automation
+      const startHour = 5;
+      const endHour = 19;
+      const interval = 10;
+
+      const loadingOverlay = document.getElementById('loadingOverlay');
+      if (loadingOverlay) loadingOverlay.style.display = 'block';
+
+      // [UX Fix] Yield control to browser
+      setTimeout(() => {
+        if (typeof SunlightAnalyzer !== 'undefined') {
+          SunlightAnalyzer.executeAnalysis(startHour, endHour, interval)
+            .then(resultInfo => {
+              console.log("Analysis Promise Resolved. Hiding overlay...");
+              if (loadingOverlay) loadingOverlay.style.display = 'none';
+
+              renderSolarTableVWorld(resultInfo);
+            })
+            .catch(err => {
+              console.error("Analysis Failed:", err);
+              if (loadingOverlay) loadingOverlay.style.display = 'none';
+              alert("분석 실패: " + err);
+            });
+        } else {
+          if (loadingOverlay) loadingOverlay.style.display = 'none';
+          alert("SunlightAnalyzer가 로드되지 않았습니다.");
+        }
+      }, 100);
+    }
+
+    function renderSolarTableVWorld(resultInfo) {
+      // ... (Keep existing rendering logic)
+      const resultDiv = document.getElementById('solarTableResult');
+      const tbody = document.getElementById("solarTableBody");
+      const totalEl = document.getElementById("solarTotal");
+      const continuousEl = document.getElementById("solarContinuous");
+
+      if (tbody) tbody.innerHTML = "";
+      if (resultDiv) resultDiv.style.display = 'block';
+
+      if (!resultInfo || resultInfo.length === 0) {
+        if (tbody) tbody.innerHTML = "<tr><td colspan='2'>데이터 없음</td></tr>";
+        return;
+      }
+
+      let totalSunny = 0;
+      let maxCont = 0;
+      let curCont = 0;
+
+      if (Array.isArray(resultInfo)) {
+        // Sort by time
+        resultInfo.sort((a, b) => {
+          const tA = parseInt(a.time.split('~')[0].replace(':', ''));
+          const tB = parseInt(b.time.split('~')[0].replace(':', ''));
+          return tA - tB;
+        });
+
+        resultInfo.forEach(item => {
+          const timeStr = item.time || "??:??";
+          const isSunny = (item.shadow === 0);
+
+          if (isSunny) {
+            totalSunny += 10; // 10 min interval
+            curCont += 10;
+          } else {
+            if (curCont > maxCont) maxCont = curCont;
+            curCont = 0;
+          }
+
+          const tr = document.createElement("tr");
+          const color = isSunny ? '#fa8c16' : '#999';
+          const text = isSunny ? '☀️ 일조' : '☁️ 그림자';
+          const bg = isSunny ? '#fff7e6' : '#f0f0f0';
+
+          tr.innerHTML = `
+                 <td style="padding: 10px; text-align: left; border-bottom: 1px solid var(--border); font-weight:500;">${timeStr}</td>
+                 <td style="padding: 10px; text-align: center; border-bottom: 1px solid var(--border);">
+                     <span style="padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; background: ${bg}; color: ${color};">
+                        ${text}
+                     </span>
+                 </td>
+             `;
+          if (tbody) tbody.appendChild(tr);
+        });
+        if (curCont > maxCont) maxCont = curCont;
+      }
+
+      if (totalEl) totalEl.innerText = `${totalSunny}분`;
+      if (continuousEl) continuousEl.innerText = `${maxCont}분`;
+    }
+
+    // ====== [New] Integrated AI Analysis Handler ======
+    async function handleAiAnalysis(ecefPosition, cartographic) {
+      console.log("[AI Flow] Started.");
+      const lon = Cesium.Math.toDegrees(cartographic.longitude);
+      const lat = Cesium.Math.toDegrees(cartographic.latitude);
+
+      // 1. Marker
+      if (analysisMarker) viewer.entities.remove(analysisMarker);
+      analysisMarker = create3DMarker(ecefPosition, "🤖 분석 중...", Cesium.Color.CYAN);
+
+      // 2. Setup Global Data & Open Popup
+      window.latestSolarData = { status: 'LOADING', timestamp: Date.now() };
+
+      // 팝업 열기 (이미 열려있으면 포커스)
+      const popupName = 'AiPopup';
+      // [Spring Boot] Open the connected controller view instead of static HTML
+      const popup = window.open('/solar/analysis', popupName, 'width=1250,height=900,scrollbars=yes');
+      if (popup) {
+        popup.focus();
+        // [Direct Push] Signal loading state immediately
+        // Note: Cross-origin might prevent accessing receiveData if domains differ.
+        try {
+          if (popup.receiveData) popup.receiveData(window.latestSolarData);
+        } catch (e) {
+          console.log("[AI Flow] Popup cross-origin check:", e);
+        }
+      }
+
+      // 3. Solar Analysis (Parallel Execution)
+      // [Fix] Add delay to ensure V-World internal selection processes the click first
+      if (typeof SunlightAnalyzer !== 'undefined') {
+        setTimeout(() => {
+          console.log("[AI Flow] Setting up Visitor Clock for Analysis...");
+          // [Sync] Ensure Viewer Time is set to Today's Noon (like runVWorldAnalysis)
+          if (viewer && viewer.clock) {
+            const targetDate = new Date();
+            targetDate.setHours(12, 0, 0, 0);
+            const dateStr = targetDate.toISOString().split('T')[0]; // YYYY-MM-DD
+
+            viewer.clock.currentTime = Cesium.JulianDate.fromDate(targetDate);
+            viewer.clock.multiplier = 1;
+            viewer.clock.shouldAnimate = false;
+
+            // [Compatibility] Sync Hidden Inputs for V-World API
+            const elAnaDate = document.getElementById('anaDate');
+            if (elAnaDate) elAnaDate.value = dateStr;
+
+            const elSt = document.getElementById('anaStTime');
+            if (elSt) elSt.value = "5";
+            const elEd = document.getElementById('anaEdTime');
+            if (elEd) elEd.value = "19";
+            const elInt = document.getElementById('anlysTimeInterval');
+            if (elInt) elInt.value = "10";
+
+            // [Compatibility] Call createSunObject if implied by user reference
+            if (window.sunlightAnalysis && typeof window.sunlightAnalysis.createSunObject === 'function') {
+              try {
+                console.log("[AI Flow] Calling createSunObject() for initialization...");
+                window.sunlightAnalysis.createSunObject();
+              } catch (e) { console.warn("createSunObject failed:", e); }
+            }
+
+            // Force global ws3d sync too just in case
+            if (window.ws3d && window.ws3d.viewer && window.ws3d.viewer.clock) {
+              window.ws3d.viewer.clock.currentTime = Cesium.JulianDate.fromDate(targetDate);
+              window.ws3d.viewer.clock.multiplier = 1;
+              window.ws3d.viewer.clock.shouldAnimate = false;
+            }
+          }
+
+          console.log("[AI Flow] Requesting Solar Analysis (4h~19h, 60min)...");
+          // Match the user's observed V-World output (Hourly)
+          SunlightAnalyzer.executeAnalysis(4, 19, 60)
+            .then(resultInfo => {
+              console.log("[AI Flow] Solar Analysis Complete:", resultInfo);
+
+              // Calculate Insolation
+              const { totalInsolation, durationMinutes, maxContinuousMinutes, hourlyDetails } = calculateInsolation(resultInfo, lat, lon);
+
+              // [Restore] Parse Raw Data for Popup List (Use Enriched Details)
+              const details = hourlyDetails; // Now includes energy
+
+              console.log("[AI Flow Debug] resultInfo len:", resultInfo ? resultInfo.length : 0);
+              console.log("[AI Flow Debug] details len:", details.length);
+              if (details.length > 0) console.log("[AI Flow Debug] first detail:", details[0]);
+
+              // Update Global Data for Popup
+              if (window.latestSolarData) {
+                window.latestSolarData.sunlightRaw = resultInfo; // PASS THE RAW DATA
+                window.latestSolarData.totalInsolation = totalInsolation;
+                window.latestSolarData.durationMinutes = durationMinutes;
+                window.latestSolarData.maxContinuousMinutes = maxContinuousMinutes;
+                // Trigger Popup Update if open
+                // (Popup polls this variable, so it should pick it up automatically)
+              }
+
+              const formattedSolar = {
+                details: details, // Now correctly defined
+                totalMinutes: durationMinutes,
+                maxContinuousMinutes: maxContinuousMinutes,
+                totalInsolation: totalInsolation.toFixed(2),
+                sunrise: "09:00",
+                sunset: "17:00"
+              };
+
+              window.latestSolarData = {
+                ...window.latestSolarData,
+                sunlightRaw: resultInfo, // Explicitly include raw data
+                sunlightResult: formattedSolar
+              };
+
+              // [Direct Push] Force update popup
+              if (popup && !popup.closed && popup.receiveData) {
+                popup.receiveData(window.latestSolarData);
+              }
+            })
+            .catch(err => {
+              console.error("[AI Flow] Solar Analysis Failed:", err);
+              // Fail gracefully
+              window.latestSolarData = {
+                ...window.latestSolarData,
+                sunlightResult: { error: true, errorMsg: err.toString() }
+              };
+
+              if (popup && !popup.closed && popup.receiveData) {
+                popup.receiveData(window.latestSolarData);
+              }
+            });
+        }, 1000); // 1000ms delay to force V-World click processing
+      }
+
+      // 4. AI Model Request (Parallel Execution)
+      console.log("[AI Flow] Requesting AI Model...");
+      try {
+        const res = await fetch('http://localhost:5001/api/analyze_coord', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ lat: lat, lon: lon })
+        });
+
+        if (res.status !== 200) throw new Error("Server Response " + res.status);
+
+        const aiJson = await res.json();
+        console.log("[AI Flow] AI Data Received (Raw):", aiJson);
+        if (aiJson.instances) console.log("[AI Flow] Instances count:", aiJson.instances.length);
+        else console.warn("[AI Flow] No instances found in AI response!");
+
+        if (aiJson.error) {
+          console.error("AI Logic Error:", aiJson.error);
+          alert("AI 분석 오류: " + aiJson.error);
+          return;
+        }
+
+        // Update Global Data (Popup will poll this)
+        window.latestSolarData = {
+          ...window.latestSolarData,
+          ...aiJson, // instances, image_base64, view_bbox ...
+          status: 'READY',
+          analysisDate: new Date().toLocaleDateString(),
+          click_x: 256, // Default Center
+          click_y: 256
+        };
+
+        // 마커 업데이트 (완료)
+        if (analysisMarker) viewer.entities.remove(analysisMarker);
+        analysisMarker = create3DMarker(ecefPosition, "✅ 분석 완료", Cesium.Color.LIME);
+
+        // [Direct Push] Final Ready Signal
+        if (popup && !popup.closed && popup.receiveData) {
+          popup.receiveData(window.latestSolarData);
+        }
+
+      } catch (err) {
+        console.error("[AI Flow] AI Request Failed:", err);
+        alert("AI 서버 연결 실패: " + err.message);
+
+        if (analysisMarker) viewer.entities.remove(analysisMarker);
+        analysisMarker = create3DMarker(ecefPosition, "❌ 분석 실패", Cesium.Color.RED);
+      }
+    }
+
+    // ====== 5. Helper: Calculate Insolation ======
+    function calculateInsolation(resultInfo, lat, lon) {
+      let totalInsolation = 0;
+      let theoreticalMaxInsolation = 0; // [New] Max energy if NO shadows
+      let totalMinutes = 0;
+      let maxContinuous = 0;
+      let currentContinuous = 0;
+      let hourlyDetails = [];
+
+      let solarReports = [];
+      if (typeof SolarCalculator !== 'undefined') {
+        const today = new Date();
+        const calcRes = SolarCalculator.calculateDailyReports(lat, lon, today);
+        solarReports = calcRes.reports;
+      }
+
+      if (Array.isArray(resultInfo)) {
+        resultInfo.forEach(item => {
+          const isSunny = (item.shadow === 0 || item.shadow === '일조');
+          let energyKwh = 0;
+          const duration = (typeof item.duration === 'number') ? item.duration : 60; // Default to 60 for hourly
+
+          const timeStr = item.time.split('~')[0].trim();
+          const hour = parseInt(timeStr.split(':')[0]);
+          const report = solarReports.find(r => r.hour === hour);
+
+          if (report) {
+            const chunkEnergy = (report.power * (duration / 60)) / 1000;
+            theoreticalMaxInsolation += chunkEnergy; // Sunshine always adds to theoretical max
+
+            if (isSunny) {
+              energyKwh = chunkEnergy;
+              totalInsolation += energyKwh;
+              totalMinutes += duration;
+              currentContinuous += duration;
+            } else {
+              if (currentContinuous > maxContinuous) maxContinuous = currentContinuous;
+              currentContinuous = 0;
+            }
+          }
+
+          hourlyDetails.push({
+            time: item.time,
+            isSunny: isSunny,
+            energy: energyKwh.toFixed(4)
+          });
+        });
+        if (currentContinuous > maxContinuous) maxContinuous = currentContinuous;
+      }
+
+      // [Key] Shading Ratio = Actual / Theoretical Max for THIS day
+      const shadingRatio = theoreticalMaxInsolation > 0 ? (totalInsolation / theoreticalMaxInsolation) : 1.0;
+
+      return {
+        totalInsolation: parseFloat(totalInsolation.toFixed(2)),
+        shadingRatio: parseFloat(shadingRatio.toFixed(3)), // Pass this to popup
+        durationMinutes: totalMinutes,
+        maxContinuousMinutes: maxContinuous,
+        hourlyDetails: hourlyDetails
+      };
+    }
+
+
+
+
+
+
+    // ====== 99. Helper Functions ======
+    function create3DMarker(position, labelText, color) {
+      if (!viewer) return null;
+      return viewer.entities.add({
+        position: position,
+        point: {
+          pixelSize: 10,
+          color: color,
+        },
+        label: {
+          text: labelText,
+          font: "14px sans-serif",
+          fillColor: Cesium.Color.WHITE,
+          style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+          outlineColor: Cesium.Color.BLACK,
+          outlineWidth: 2,
+          verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+          pixelOffset: new Cesium.Cartesian2(0, -10),
+        },
+      });
+    }
+
+
+    // UI 이벤트 바인딩 (그림자 모듈 사용)
+    const slider = document.getElementById("sunTimeSlider");
+    if (slider) {
+      slider.addEventListener("input", (e) => {
+        ShadowSystem.updateShadow(parseFloat(e.target.value));
+      });
+    }
+
+    const playBtn = document.getElementById("btnPlayAnim");
+    if (playBtn) {
+      playBtn.addEventListener("click", function () {
+        ShadowSystem.toggleAnimation("sunTimeSlider", "btnPlayAnim");
+      });
+    }
+
+  </script>
+</body>
+
+</html>

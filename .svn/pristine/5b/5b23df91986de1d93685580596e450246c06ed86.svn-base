@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>SSAP - Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Noto+Sans+KR:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <div th:replace="~{fragments/header :: navbar(currentMenu='home')}"></div>
+
+    <!-- Dashboard Content -->
+    <div class="main-content dashboard">
+        <!-- Welcome Header -->
+        <div class="dashboard-header">
+            <div class="welcome-section">
+
+                <!-- 여기만 바뀜: 세션 이름을 메시지 파라미터로 넣기 -->
+                <h2 th:with="username=${session.loginCustomer != null ? session.loginCustomer.name : 'Guest'}"
+                    th:text="#{dashboard.welcome(${username})}">
+                    안녕하세요!
+                </h2>
+
+                <p class="welcome-subtitle" th:text="#{dashboard.subtitle}">오늘의 발전 현황을 확인하세요.</p>
+            </div>
+            <div class="header-actions">
+                <button class="action-btn primary">
+                    <i class="fas fa-th"></i>
+                    <span th:text="#{dashboard.panel.manage}">패널 관리</span>
+                </button>
+                <button class="action-btn secondary">
+                    <i class="fas fa-chart-line"></i>
+                    <span th:text="#{dashboard.prediction.view}">발전량 예측</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card yellow">
+                <div class="stat-icon">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-label" th:text="#{dashboard.stats.today.actual}">오늘 실제 발전량(kWh)</div>
+                    <div class="stat-value">150.7</div>
+                </div>
+            </div>
+
+            <div class="stat-card blue">
+                <div class="stat-icon">
+                    <i class="fas fa-cloud-sun"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-label" th:text="#{dashboard.stats.today.predicted}">오늘 예측 발전량(kWh)</div>
+                    <div class="stat-value">145.2</div>
+                </div>
+            </div>
+
+            <div class="stat-card white">
+                <div class="stat-icon">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-label" th:text="#{dashboard.stats.month.total}">이번 달 누적 발전량(kWh)</div>
+                    <div class="stat-value">2,120.5</div>
+                </div>
+            </div>
+
+            <div class="stat-card green">
+                <div class="stat-icon">
+                    <i class="fas fa-won-sign"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-label" th:text="#{dashboard.stats.month.revenue}">이번 달 예상 수익(원)</div>
+                    <div class="stat-value">318,075</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart and Alerts Section -->
+        <div class="dashboard-bottom">
+            <!-- Chart Section -->
+            <div class="chart-section">
+                <div class="section-header">
+                    <h2 class="section-title" th:text="#{dashboard.chart.title}">최근 발전량 추이</h2>
+                    <a href="#" class="view-more" th:text="#{dashboard.chart.viewmore}">자세히 보기 →</a>
+                </div>
+                <div class="chart-container">
+                    <canvas id="powerChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Alerts Section -->
+            <div class="alerts-section">
+                <h2 class="section-title" th:text="#{dashboard.alerts.title}">알림</h2>
+                <div class="alerts-list">
+                    <div class="alert-item error">
+                        <div class="alert-icon">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                        <div class="alert-content">
+                            <div class="alert-title" th:text="#{dashboard.alert.panel3.title}">3번 인버터 점검 필요</div>
+                            <div class="alert-time" th:text="#{dashboard.alert.panel3.time}">방금 전에 감지</div>
+                        </div>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+
+                    <div class="alert-item warning">
+                        <div class="alert-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="alert-content">
+                            <div class="alert-title" th:text="#{dashboard.alert.low.title}">패널 보증기간 임박</div>
+                            <div class="alert-time" th:text="#{dashboard.alert.low.time}">패널 A-2, 14일 남음</div>
+                        </div>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+
+                    <div class="alert-item success">
+                        <div class="alert-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="alert-content">
+                            <div class="alert-title" th:text="#{dashboard.alert.success.title}">정기 점검 완료</div>
+                            <div class="alert-time" th:text="#{dashboard.alert.success.time}">
+                                2024-05-20, 오전 시스템 점검
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script>
+        function changeLanguage(lang) {
+            window.location.href = window.location.pathname + '?lang=' + lang;
+        }
+
+        // Chart.js Configuration
+        const ctx = document.getElementById('powerChart').getContext('2d');
+        const powerChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '24:00'],
+                datasets: [{
+                    label: '발전량 (kWh)',
+                    data: [0, 5, 45, 85, 65, 25, 0],
+                    borderColor: '#FF8C42',
+                    backgroundColor: 'rgba(255, 140, 66, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 0,
+                    pointHoverRadius: 6,
+                    pointHoverBackgroundColor: '#FF8C42',
+                    pointHoverBorderColor: '#fff',
+                    pointHoverBorderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        padding: 12,
+                        cornerRadius: 8,
+                        titleFont: { size: 14 },
+                        bodyFont: { size: 13 }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(0, 0, 0, 0.05)', drawBorder: false },
+                        ticks: { font: { size: 12 }, color: '#666' }
+                    },
+                    x: {
+                        grid: { display: false, drawBorder: false },
+                        ticks: { font: { size: 12 }, color: '#666' }
+                    }
+                }
+            }
+        });
+    </script>
+
+</body>
+
+</html>

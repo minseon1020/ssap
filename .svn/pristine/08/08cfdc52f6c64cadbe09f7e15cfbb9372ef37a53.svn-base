@@ -1,0 +1,34 @@
+package com.future.my.password;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+
+@Controller
+public class PasswordController {
+
+    @GetMapping("/password-reset")
+    public String showPasswordPage(Model model) {
+        model.addAttribute("passwordForm", new PasswordForm());
+        return "password";  // password.html
+    }
+
+    @PostMapping("/password-reset")
+    public String handlePasswordReset(
+            @ModelAttribute("passwordForm") PasswordForm form,
+            Model model
+    ) {
+        String email = form.getEmail();
+
+        if (email == null || email.trim().isEmpty()) {
+            model.addAttribute("errorMessage", "이메일 주소를 입력해주세요.");
+        } else {
+            model.addAttribute("successMessage",
+                    "입력하신 이메일(" + email + ")로 임시 비밀번호가 발송되었습니다.\n메일이 오지 않는 경우 스팸 메일함을 확인해주세요.");
+        }
+
+        return "password";
+    }
+}

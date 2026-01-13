@@ -1,0 +1,18 @@
+package com.future.my.vo;
+
+import lombok.Data;
+import java.util.Date;
+
+@Data
+public class AlertLogVO {
+    private String msgId;
+    private String msgType;
+    private String msgContent;
+    private Date createdAt;
+    
+    // DB 조인용 필드
+    private String panelName; 
+
+    // ✅ 이 필드가 꼭 있어야 합니다! (Service에서 setTimeAgo 호출함)
+    private String timeAgo; 
+}

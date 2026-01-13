@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>SSAP - Ranking</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <style>
+        /* (기존 스타일 유지) */
+        .ranking-section { background: white; border-radius: 20px; padding: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); margin-top: 20px; }
+        .ranking-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .ranking-title { font-size: 1.2rem; font-weight: 700; color: #333; display: flex; align-items: center; gap: 10px; }
+        .ranking-toggle-group { background: #f8f9fa; border-radius: 50px; padding: 4px; display: inline-flex; gap: 2px; border: 1px solid #e9ecef; }
+        .rank-btn { border: none; background: transparent; padding: 8px 20px; border-radius: 50px; cursor: pointer; color: #adb5bd; font-weight: 600; }
+        .rank-btn.active { background: #fff; color: #FFD700; box-shadow: 0 2px 6px rgba(255, 215, 0, 0.25); font-weight: 700; }
+        
+        table { width: 100%; border-collapse: separate; border-spacing: 0; text-align: center; }
+        thead th { padding: 15px; background-color: #f8f9fa; color: #666; font-weight: 700; border-bottom: 2px solid #eee; }
+        tbody td { padding: 15px; border-bottom: 1px solid #f1f1f1; color: #333; }
+        
+        .rank-badge { display: inline-block; width: 28px; height: 28px; line-height: 28px; border-radius: 50%; background: #eee; font-weight: bold; color: #555; }
+        .rank-1 { background: #FFD700; color: white; box-shadow: 0 2px 5px rgba(255, 215, 0, 0.4); }
+        .rank-2 { background: #C0C0C0; color: white; }
+        .rank-3 { background: #CD7F32; color: white; }
+        .high-perf { color: #28a745; font-weight: 700; }
+
+        /* [추가] 내 발전소 강조 스타일 (배경색 살짝 노란색) */
+        .my-row { background-color: #fff9db !important; border-left: 3px solid #FFD700; }
+    </style>
+</head>
+
+<body>
+
+    <div th:replace="~{fragments/header :: navbar(currentMenu='ranking')}"></div>
+
+    <div class="main-content dashboard">
+        
+        <div class="dashboard-header" style="margin-bottom: 10px;">
+            <div class="welcome-section">
+                <h2 th:text="|안녕하세요, ${session.loginCustomer != null ? session.loginCustomer.name : '게스트'}님!|">
+                    안녕하세요, 홍길동님! </h2>
+                <p class="welcome-subtitle">오늘의 발전 효율 순위를 확인해보세요.</p>
+            </div>
+        </div>
+
+        <div class="ranking-section">
+            <div class="ranking-header">
+                <div class="ranking-title">
+                    <i class="fas fa-trophy" style="color: #FFD700;"></i> TOP 50 발전 효율
+                </div>
+                <div class="ranking-toggle-group">
+                    <button type="button" class="rank-btn active" onclick="loadRanking(null, this)">전체 기간</button>
+                    <button type="button" class="rank-btn" onclick="loadRanking(30, this)">최근 1개월</button>
+                </div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th width="10%">순위</th>
+                        <th width="30%">발전소 이름</th>
+                        <th width="20%">누적 발전량 (kW)</th>
+                        <th width="20%">총 예측 발전량 (kW)</th>
+                        <th width="20%">예측 대비 효율</th>
+                    </tr>
+                </thead>
+                <tbody id="rankingBody">
+                    <tr th:each="item, stat : ${rankingList}"
+                        th:classappend="${session.selectedSystemId == item.custSystemId} ? 'my-row' : ''">
+                        <td>
+                            <span class="rank-badge" 
+                                  th:classappend="${stat.count == 1} ? 'rank-1' : (${stat.count == 2} ? 'rank-2' : (${stat.count == 3} ? 'rank-3' : ''))"
+                                  th:text="${stat.count}">1</span>
+                        </td>
+                        
+                        <td style="font-weight: 500;" th:text="${item.custSystemId}">System Name</td>
+                        <td th:text="${#numbers.formatInteger(item.totalGen, 0, 'COMMA')}">1,000</td>
+                        <td th:text="${#numbers.formatInteger(item.totalPredGen, 0, 'COMMA')}">1,200</td>
+                        <td th:text="|${item.perfRatio}%|" 
+                            th:class="${item.perfRatio >= 90} ? 'high-perf' : ''">95%</td>
+                    </tr>
+                    
+                    <tr th:if="${#lists.isEmpty(rankingList)}">
+                        <td colspan="5" style="padding: 30px; color: #999;">데이터가 없습니다.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div style="height: 40px;"></div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script th:inline="javascript">
+        // [중요] 내 발전소 ID를 자바스크립트 변수로 넘겨줌 (AJAX 테이블 갱신 시 사용)
+        /*<![CDATA[*/
+        const mySystemId = /*[[${session.selectedSystemId}]]*/ 'null';
+        /*]]>*/
+
+        function loadRanking(days, btn) {
+            $('.rank-btn').removeClass('active');
+            $(btn).addClass('active');
+
+            $.ajax({
+                url: '/pv/gen-summary',
+                type: 'GET',
+                data: { days: days },
+                success: function(list) {
+                    renderTable(list);
+                },
+                error: function(err) { alert("조회 실패"); }
+            });
+        }
+
+        function renderTable(list) {
+            let html = "";
+            if (!list || list.length === 0) {
+                html = "<tr><td colspan='5' style='padding:30px; color:#999;'>데이터가 없습니다.</td></tr>";
+            } else {
+                $.each(list, function(index, item) {
+                    let rank = index + 1;
+                    
+                    // 순위 뱃지 로직
+                    let rankClass = "";
+                    if(rank === 1) rankClass = "rank-1";
+                    else if(rank === 2) rankClass = "rank-2";
+                    else if(rank === 3) rankClass = "rank-3";
+
+                    // [추가] AJAX 갱신 후에도 내 발전소 강조
+                    let rowClass = (item.custSystemId === mySystemId) ? "my-row" : "";
+
+                    let perfClass = item.perfRatio >= 90 ? 'high-perf' : '';
+                    let totalGen = item.totalGen.toLocaleString();
+                    let totalPredGen = item.totalPredGen.toLocaleString();
+
+                    html += `
+                        <tr class="${rowClass}">
+                            <td><span class="rank-badge ${rankClass}">${rank}</span></td>
+                            <td style="font-weight: 500;">${item.custSystemId}</td>
+                            <td>${totalGen}</td>
+                            <td>${totalPredGen}</td>
+                            <td class="${perfClass}">${item.perfRatio}%</td>
+                        </tr>
+                    `;
+                });
+            }
+            $("#rankingBody").html(html);
+        }
+    </script>
+
+</body>
+</html>

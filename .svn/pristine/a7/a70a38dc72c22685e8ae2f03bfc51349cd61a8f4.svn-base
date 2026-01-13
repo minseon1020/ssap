@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko" class="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SSAP Admin - 로그인</title>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+  <!-- Tailwind Config (관리자용 공통 팔레트) -->
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: '#FFC700',
+            secondary: '#FF8A00',
+            accent: '#4FD1C5',
+            'background-light': '#F5F7FA',
+            'background-dark': '#0d1220',
+            'text-primary': '#1E293B',
+            'text-primary-dark': '#F8FAFC',
+            'text-secondary': '#64748B',
+            'text-secondary-dark': '#94A3B8',
+          },
+          fontFamily: {
+            sans: ["Noto Sans KR", "system-ui", "sans-serif"],
+          },
+          borderRadius: {
+            DEFAULT: "0.5rem",
+            lg: "0.75rem",
+            xl: "1.5rem",
+            full: "9999px",
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Fonts & Icons -->
+  <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" />
+  <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" />
+  <style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+
+  <!-- Dark Mode Script -->
+  <script>
+    if (localStorage.getItem("theme") === "dark") {
+      document.documentElement.classList.add("dark");
+    }
+    function toggleDarkMode() {
+      const html = document.documentElement;
+      html.classList.toggle("dark");
+      localStorage.setItem("theme", html.classList.contains("dark") ? "dark" : "light");
+    }
+  </script>
+</head>
+
+<body class="font-sans bg-background-light dark:bg-background-dark text-text-primary dark:text-text-primary-dark">
+  <div class="min-h-screen flex items-center justify-center px-4">
+    <div class="absolute top-4 right-4">
+      <!-- 다크모드 토글 -->
+      <button onclick="toggleDarkMode()"
+              class="px-3 py-2 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 transition flex items-center gap-2 text-sm">
+        <span class="material-symbols-outlined dark:hidden text-slate-700">dark_mode</span>
+        <span class="material-symbols-outlined hidden dark:block text-yellow-300">light_mode</span>
+        <span class="text-xs text-slate-700 dark:text-slate-200">모드 전환</span>
+      </button>
+    </div>
+
+    <div class="w-full max-w-md">
+      <!-- 로고 / 타이틀 -->
+      <div class="flex flex-col items-center mb-8">
+        <div class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-4xl text-primary">admin_panel_settings</span>
+          <div>
+            <p class="text-sm font-medium text-text-secondary dark:text-text-secondary-dark">
+              SSAP
+            </p>
+            <h1 class="text-2xl font-bold text-text-primary dark:text-text-primary-dark">
+              Admin Console
+            </h1>
+          </div>
+        </div>
+      </div>
+
+      <!-- 로그인 카드 -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg p-8">
+        <h2 class="text-xl font-bold mb-6 text-text-primary dark:text-text-primary-dark text-center">
+          관리자 로그인
+        </h2>
+
+        <form class="space-y-5">
+          <!-- 아이디 -->
+          <div class="space-y-2">
+            <label for="admin-id" class="text-sm font-medium text-text-secondary dark:text-text-secondary-dark">
+              아이디
+            </label>
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500">
+                person
+              </span>
+              <input
+                id="admin-id"
+                name="username"
+                type="text"
+                autocomplete="username"
+                placeholder="아이디를 입력하세요"
+                class="w-full h-11 pl-10 pr-3 rounded-lg border border-slate-300 dark:border-slate-600 
+                       bg-white dark:bg-slate-800 text-sm text-text-primary dark:text-text-primary-dark
+                       placeholder:text-slate-400 dark:placeholder:text-slate-500
+                       focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
+              />
+            </div>
+          </div>
+
+          <!-- 비밀번호 -->
+          <div class="space-y-2">
+            <label for="admin-password" class="text-sm font-medium text-text-secondary dark:text-text-secondary-dark">
+              비밀번호
+            </label>
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500">
+                lock
+              </span>
+              <input
+                id="admin-password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                placeholder="비밀번호를 입력하세요"
+                class="w-full h-11 pl-10 pr-3 rounded-lg border border-slate-300 dark:border-slate-600 
+                       bg-white dark:bg-slate-800 text-sm text-text-primary dark:text-text-primary-dark
+                       placeholder:text-slate-400 dark:placeholder:text-slate-500
+                       focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
+              />
+            </div>
+          </div>
+
+          <!-- 로그인 버튼 -->
+          <div class="pt-2">
+            <button
+              type="submit"
+              class="w-full h-11 rounded-lg bg-gradient-to-r from-secondary to-primary 
+                     text-slate-900 font-semibold text-sm tracking-wide
+                     hover:brightness-105 transition shadow-md">
+              로그인
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 푸터 -->
+      <p class="mt-6 text-center text-xs text-text-secondary dark:text-text-secondary-dark">
+        © 2024 SSAP Admin. All Rights Reserved.
+      </p>
+    </div>
+  </div>
+</body>
+</html>

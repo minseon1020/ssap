@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<footer th:fragment="footer" class="landing-footer">
+    <div class="footer-content">
+        <div class="footer-brand">
+            <div class="footer-logo">SSAP</div>
+            <p class="footer-tagline" th:text="#{landing.footer.tagline}">스마트한 태양광 관리의 시작</p>
+        </div>
+        <div class="footer-links">
+            <div class="footer-column">
+                <h4 th:text="#{landing.footer.product}">제품</h4>
+                <a href="/home" th:text="#{landing.footer.dashboard}">대시보드</a>
+                <a href="/map" th:text="#{nav.map}">좌표기반예측</a>
+                <a href="/ai" th:text="#{nav.ai}">AI 분석</a>
+            </div>
+            <div class="footer-column">
+                <h4 th:text="#{landing.footer.company}">회사</h4>
+                <a href="#" th:text="#{landing.footer.about}">회사 소개</a>
+                <a href="#" th:text="#{landing.footer.contact}">문의하기</a>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; 2024 SSAP. All rights reserved.</p>
+    </div>
+</footer>
+
+</html>

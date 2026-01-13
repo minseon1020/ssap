@@ -1,0 +1,18 @@
+package com.future.my.customer;
+
+import lombok.Data;
+
+@Data
+public class Customer {
+
+    private String customerId; // CUSTOMER_ID
+    private String logId; // LOG_ID
+    private String logPass; // LOG_PASS
+    private String name; // NAME
+    private String phone; // PHONE
+    private String address; // ADDRESS
+    private String email; // EMAIL
+    private String delYn; // DEL_YN
+    private Integer roleId; // ROLE_ID
+
+}

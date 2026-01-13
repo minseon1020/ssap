@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>시스템 상세 정보</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <style>
+        :root {
+            --warm-yellow: #FFD62C;
+            --warm-orange: #FFA500;
+        }
+    </style>
+</head>
+
+<body class="bg-[#fbf7ef] flex flex-col min-h-screen">
+
+    <!-- Header -->
+    <header th:replace="~{fragments/header :: navbar(currentMenu='system')}"></header>
+
+    <main class="mx-auto w-full max-w-4xl px-4 py-8 flex-1">
+
+        <!-- Breadcrumb -->
+        <div class="mb-4 text-xs text-gray-500 font-medium">
+            <a th:href="@{/system}" class="hover:text-gray-800">시스템 관리</a>
+            <span class="mx-1">/</span>
+            <span class="text-gray-800">시스템 상세 정보</span>
+        </div>
+
+        <!-- Title -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-black text-[#111418] mb-2 tracking-tight">발전소 시스템 상세 정보</h1>
+            <p class="text-[15px] text-gray-500 font-medium leading-relaxed">
+                선택한 발전소 시스템의 모든 세부 정보를 확인합니다.
+            </p>
+        </div>
+
+        <!-- Details Card -->
+        <div class="bg-white rounded-[20px] border border-gray-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-8 sm:p-10"
+            th:object="${system}">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-10 gap-x-12">
+                <!-- Row 1 -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 mb-1.5 uppercase tracking-wide">시스템 고유
+                        ID</label>
+                    <div class="text-[17px] font-bold text-[#111]" th:text="*{custSysId}">SYS-12345-ABCDE</div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 mb-1.5 uppercase tracking-wide">시스템 이름</label>
+                    <div class="text-[17px] font-bold text-[#111]" th:text="*{systemName}">서울 에너지 발전소 A</div>
+                </div>
+
+                <!-- Row 2 -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 mb-1.5 uppercase tracking-wide">제조사</label>
+                    <div class="text-[17px] font-bold text-[#111]" th:text="*{manufacturerName} ?: '-'">한화솔루션</div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 mb-1.5 uppercase tracking-wide">패널 모델명</label>
+                    <div class="text-[17px] font-bold text-[#111]" th:text="*{panelName} ?: '-'">Q.PEAK DUO G11</div>
+                </div>
+
+                <!-- Row 3 -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 mb-1.5 uppercase tracking-wide">패널 수량</label>
+                    <div class="text-[17px] font-bold text-[#111]" th:text="*{panelCount}">500</div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 mb-1.5 uppercase tracking-wide">국가</label>
+                    <div class="text-[17px] font-bold text-[#111]" th:text="*{countryName} ?: '-'">대한민국</div>
+                </div>
+
+                <!-- Row 4 -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 mb-1.5 uppercase tracking-wide">우편번호</label>
+                    <div class="text-[17px] font-bold text-[#111]" th:text="*{regionCode} ?: '-'">04524</div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 mb-1.5 uppercase tracking-wide">위도</label>
+                    <div class="text-[17px] font-bold text-[#111]" th:text="*{lat}">37.5665</div>
+                </div>
+
+                <!-- Row 5 -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 mb-1.5 uppercase tracking-wide">경도</label>
+                    <div class="text-[17px] font-bold text-[#111]" th:text="*{lon}">126.9780</div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 mb-1.5 uppercase tracking-wide">설치일</label>
+                    <div class="text-[17px] font-bold text-[#111]"
+                        th:text="*{installDate != null ? #temporals.format(installDate, 'yyyy-MM-dd') : '-'}">2023-05-15
+                    </div>
+                </div>
+            </div>
+
+            <!-- Divider -->
+            <div class="h-px bg-gray-100 my-8"></div>
+
+            <!-- Buttons -->
+            <!-- Buttons -->
+            <div class="flex justify-end gap-3">
+                <!-- 삭제 버튼 (Form Submit) -->
+                <form th:action="@{/system/delete}" method="post"
+                    onsubmit="return confirm('정말 삭제하시겠습니까? 삭제 후에는 복구할 수 없습니다.');">
+                    <input type="hidden" name="custSysId" th:value="*{custSysId}" />
+                    <button type="submit"
+                        class="px-6 py-2.5 rounded-lg bg-gray-100 text-red-500 font-bold text-sm hover:bg-red-50 hover:text-red-600 transition-colors border border-transparent hover:border-red-200">
+                        삭제
+                    </button>
+                </form>
+
+                <!-- 수정 버튼 (Link) -->
+                <a th:href="@{/system/edit/{id}(id=*{custSysId})}"
+                    class="px-6 py-2.5 rounded-lg bg-[var(--warm-orange)] text-white font-bold text-sm hover:opacity-90 transition-opacity shadow-[0_4px_10px_rgba(255,165,0,0.3)] inline-flex items-center justify-center">
+                    수정
+                </a>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer th:replace="~{fragments/footer :: footerFragment}"></footer>
+
+</body>
+
+</html>

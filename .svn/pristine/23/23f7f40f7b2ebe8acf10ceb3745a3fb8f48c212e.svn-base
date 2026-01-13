@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>SSAP - Power Prediction</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Noto+Sans+KR:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        /* Map Specific Styles */
+        body,
+        html {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            /* Hide scrollbars for full screen map experience */
+        }
+
+        .main-content.map-view {
+            padding: 0;
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+        }
+
+        #map {
+            height: 100%;
+            width: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        /* Floating Panels */
+        .floating-panel {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            z-index: 10;
+            backdrop-filter: blur(5px);
+        }
+
+        .panel-top-left {
+            top: 20px;
+            left: 280px;
+            /* Sidebar width + gap */
+            display: flex;
+            gap: 15px;
+        }
+
+        .info-box {
+            background: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+            min-width: 150px;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .info-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .panel-search {
+            top: 100px;
+            left: 280px;
+            width: 350px;
+        }
+
+        .search-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-family: inherit;
+        }
+
+        .btn-search {
+            padding: 10px 20px;
+            background: #FF8C42;
+            /* Primary Orange */
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .btn-search:hover {
+            background: #e07b3a;
+        }
+
+        .panel-right {
+            top: 20px;
+            right: 20px;
+            width: 320px;
+            background: white;
+        }
+
+        .panel-header {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #333;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .system-info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .system-label {
+            color: #888;
+        }
+
+        .system-val {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .btn-register {
+            width: 100%;
+            padding: 12px;
+            background: #FF8C42;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .btn-register:hover {
+            background: #e07b3a;
+        }
+
+        .helper-text {
+            font-size: 12px;
+            color: #888;
+            margin-top: 10px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar Fragment -->
+    <div th:replace="~{fragments/sidebar :: navbar(currentMenu='map')}"></div>
+
+    <div class="main-content map-view">
+        <div id="map"></div>
+
+        <!-- Top Left: Coordinates & Output -->
+        <div class="floating-panel panel-top-left">
+            <div class="info-box">
+                <div class="info-label">위도 / 경도</div>
+                <div class="info-value" id="display-coords">-</div>
+            </div>
+            <div class="info-box">
+                <div class="info-label">총 출력 (kW)</div>
+                <div class="info-value">100</div>
+            </div>
+        </div>
+
+        <!-- Middle Left: Search -->
+        <div class="floating-panel panel-search">
+            <div class="info-label">국가 코드 / 우편번호 (OpenCage/Google)</div>
+            <div class="search-group">
+                <input type="text" id="country-code" class="search-input" placeholder="AU" value="AU">
+                <input type="text" id="postal-code" class="search-input" placeholder="6025" value="6025">
+                <button class="btn-search" onclick="geocodeAddress()">좌표 찾기</button>
+            </div>
+            <div class="helper-text">
+                예시: AU 6025, KR 06236 처럼 ISO2 국가 코드 + 우편번호를 입력 후 "좌표 찾기"를 누르면 해당 위치로 이동합니다.
+            </div>
+        </div>
+
+        <!-- Right: System Info -->
+        <div class="floating-panel panel-right">
+            <div class="panel-header">시스템 정보</div>
+
+            <div class="system-info-row">
+                <span class="system-label">이름</span>
+                <span class="system-val">post</span>
+            </div>
+            <div class="system-info-row">
+                <span class="system-label">국가/우편번호</span>
+                <span class="system-val" id="display-postcode">-</span>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid #eee; margin: 15px 0;">
+
+            <div class="system-info-row">
+                <span class="system-label">용량</span>
+                <span class="system-val">100iw</span>
+            </div>
+            <div class="system-info-row">
+                <span class="system-label">연간 예상 발전량</span>
+                <span class="system-val">1421 kWh/m²</span>
+            </div>
+            <div class="system-info-row">
+                <span class="system-label">월간 예상 발전량</span>
+                <span class="system-val">744 kWh/m²</span>
+            </div>
+            <div class="system-info-row">
+                <span class="system-label">일간 예상 발전량</span>
+                <span class="system-val">1652 kWh/m²</span>
+            </div>
+
+            <button class="btn-register" onclick="registerSystem()">이 좌표로 새 시스템 등록</button>
+        </div>
+    </div>
+
+    <!-- Google Maps API - Placeholder Key -->
+    <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&callback=initMap" async defer></script>
+
+    <script>
+        let map;
+        let marker;
+        let geocoder;
+
+        function initMap() {
+            // Default center (Perth, AU as in example, or Seoul)
+            const defaultPos = { lat: -31.9505, lng: 115.8605 }; // Perth
+
+            map = new google.maps.Map(document.getElementById("map"), {
+                zoom: 12,
+                center: defaultPos,
+                mapTypeControl: false,
+                fullscreenControl: false,
+                streetViewControl: false
+            });
+
+            geocoder = new google.maps.Geocoder();
+
+            // Click listener
+            map.addListener("click", (e) => {
+                placeMarkerAndPanTo(e.latLng);
+                updateInfo(e.latLng);
+            });
+        }
+
+        function placeMarkerAndPanTo(latLng) {
+            if (marker) {
+                marker.setPosition(latLng);
+            } else {
+                marker = new google.maps.Marker({
+                    position: latLng,
+                    map: map,
+                });
+            }
+            map.panTo(latLng);
+        }
+
+        function updateInfo(latLng) {
+            const lat = latLng.lat().toFixed(6);
+            const lng = latLng.lng().toFixed(6);
+            document.getElementById("display-coords").innerText = `${lat}, ${lng}`;
+        }
+
+        function geocodeAddress() {
+            const country = document.getElementById("country-code").value;
+            const postal = document.getElementById("postal-code").value;
+            const address = `${postal}, ${country}`;
+
+            geocoder.geocode({ 'address': address }, function (results, status) {
+                if (status === 'OK') {
+                    const location = results[0].geometry.location;
+                    map.setCenter(location);
+                    placeMarkerAndPanTo(location);
+                    updateInfo(location);
+                    document.getElementById("display-postcode").innerText = `${country}/${postal}`;
+                } else {
+                    alert('Geocode was not successful for the following reason: ' + status);
+                }
+            });
+        }
+
+        function registerSystem() {
+            alert("새 시스템 정보가 등록되었습니다.");
+        }
+    </script>
+</body>
+
+</html>

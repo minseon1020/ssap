@@ -1,0 +1,21 @@
+package com.future.my.rank;
+
+import java.util.List;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+
+public class RankController {
+	
+	RankService rankService;
+	
+	@GetMapping("/pv/gen-summary")
+	@ResponseBody
+	public List<GenRankingVO> getGenSummary(
+	        @RequestParam(required = false) Integer days
+	) {
+	    return rankService.getGenSummaryTop50(days);
+	}
+
+}

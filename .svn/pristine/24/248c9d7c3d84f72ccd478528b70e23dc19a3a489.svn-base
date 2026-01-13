@@ -1,0 +1,40 @@
+package com.future.my.system;
+
+import com.future.my.mapper.SystemMapper;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class SystemService {
+
+    private final SystemMapper systemMapper;
+
+    public SystemService(SystemMapper systemMapper) {
+        this.systemMapper = systemMapper;
+    }
+
+    public List<ManufacturerDto> getPanelManufacturers() {
+        return systemMapper.selectPanelManufacturers();
+    }
+
+    public List<String> getPanelModels(String mfId) {
+        return systemMapper.selectPanelModelsByMfId(mfId);
+    }
+
+    public List<CountryDto> getCountryList() {
+        return systemMapper.selectCountryList();
+    }
+
+    public List<CustSysDto> getSystemList(String custId) {
+        return systemMapper.selectSystemList(custId);
+    }
+
+    public CustSysDetailDto getSystemDetail(String custSysId) {
+        return systemMapper.selectSystemDetail(custSysId);
+    }
+
+    public void registerSystem(SystemRegisterForm form) {
+        systemMapper.insertCustomerSystem(form);
+    }
+}

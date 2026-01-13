@@ -1,0 +1,146 @@
+package com.future.my.forecast;
+
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Date;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+
+import lombok.RequiredArgsConstructor;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+@Service
+@RequiredArgsConstructor
+public class ForecastService {
+
+    private final ForecastMapper forecastMapper;
+    private final RestTemplate restTemplate = new RestTemplate();
+    private final ObjectMapper objectMapper = new ObjectMapper();
+
+    private static final String API_KEY = "wITaQK6bpQmZPM1-TgTHkPIuB4P5PIXO";
+
+    private static final String SOLCAST_URL =
+            "https://api.solcast.com.au/data/forecast/radiation_and_weather"
+                    + "?latitude={lat}&longitude={lon}&hours=336"
+                    + "&output_parameters=ghi,dni,air_temp,clearsky_dhi,clearsky_dni,"
+                    + "clearsky_ghi,cloud_opacity,dhi,max_air_temp,min_air_temp,"
+                    + "wind_speed_10m,surface_pressure,relative_humidity"
+                    + "&period=PT15M&format=json&api_key=" + API_KEY;
+
+    /**
+     * 메인 기능: DB 조회 → 없으면 Solcast API 요청 → UTC→KST 변환 저장 → 다시 조회
+     */
+    public List<ForecastVO> getOrFetchForecast(double lat, double lon) throws Exception {
+
+        System.out.println("\n----------------------------------------");
+        System.out.println("🔎 요청 좌표: (" + lat + ", " + lon + ")");
+        System.out.println("🔎 오늘(KST) 데이터 DB 조회 시작...");
+        
+        // -------------------------------
+        // 1) DB 조회
+        // -------------------------------
+        List<ForecastVO> existing = forecastMapper.selectForecastByLatLonAndDate(lat, lon);
+
+        if (!existing.isEmpty()) {
+            System.out.println("✅ DB 데이터 발견! 개수: " + existing.size());
+            System.out.println("➡ API 호출 없이 DB 데이터 반환");
+            System.out.println("----------------------------------------\n");
+            return existing;
+        }
+
+        System.out.println("⚠ DB에 데이터 없음. Solcast API 호출 필요.");
+
+        // -------------------------------
+        // 2) Solcast API 호출
+        // -------------------------------
+        System.out.println("📡 Solcast API 호출 시작...");
+        String json = restTemplate.getForObject(SOLCAST_URL, String.class, lat, lon);
+
+        JsonNode root = objectMapper.readTree(json);
+        JsonNode forecasts = root.get("forecasts");
+
+        System.out.println("📥 Solcast 응답 크기: " + forecasts.size() + " 개");
+
+        Date searchDateKst = new Date();
+
+        int saveCount = 0;
+
+        // -------------------------------
+        // 3) 응답 → DB 저장
+        // -------------------------------
+        for (JsonNode f : forecasts) {
+            ForecastVO vo = convertJsonToVO(f, lat, lon, searchDateKst);
+            forecastMapper.insertForecast(vo);
+            saveCount++;
+        }
+
+        System.out.println("💾 DB 저장 완료! 저장된 레코드 수: " + saveCount);
+
+        // -------------------------------
+        // 4) 저장한 데이터 재조회
+        // -------------------------------
+        List<ForecastVO> result = forecastMapper.selectForecastByLatLonAndDate(lat, lon);
+
+        System.out.println("🔄 저장 확인 재조회 결과: " + result.size() + " 개");
+        System.out.println("➡ API 호출 후 DB 데이터 반환");
+        System.out.println("----------------------------------------\n");
+
+        return result;
+    }
+
+
+    /**
+     * JSON → VO 변환 (UTC → KST)
+     */
+    private ForecastVO convertJsonToVO(JsonNode f, double lat, double lon, Date searchDateKst) {
+
+        String utcString = f.get("period_end").asText();
+
+        // 시간 변환 로그
+        System.out.println("\n⏱ RAW UTC: " + utcString);
+
+        DateTimeFormatter formatter =
+                DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSSSSSX");
+
+        ZonedDateTime utc;
+
+        try {
+            utc = ZonedDateTime.parse(utcString, formatter);
+        } catch (Exception e) {
+            utc = ZonedDateTime.parse(utcString);
+        }
+
+        ZonedDateTime kst = utc.withZoneSameInstant(ZoneId.of("Asia/Seoul"));
+        Date forecastDateKst = Date.from(kst.toInstant());
+
+        System.out.println("➡ Converted KST: " + kst);
+
+        // VO 생성
+        ForecastVO vo = new ForecastVO();
+        vo.setLat(lat);
+        vo.setLon(lon);
+        vo.setSearchDate(searchDateKst);
+        vo.setForecastDate(forecastDateKst);
+
+        vo.setGhi(f.get("ghi").asDouble());
+        vo.setClearskyGhi(f.get("clearsky_ghi").asDouble());
+        vo.setDni(f.get("dni").asDouble());
+        vo.setClearskyDni(f.get("clearsky_dni").asDouble());
+        vo.setDhi(f.get("dhi").asDouble());
+        vo.setClearskyDhi(f.get("clearsky_dhi").asDouble());
+
+        vo.setAirTemp(f.get("air_temp").asDouble());
+        vo.setMaxAirTemp(f.get("max_air_temp").asDouble());
+        vo.setMinAirTemp(f.get("min_air_temp").asDouble());
+        vo.setCloudOpacity(f.get("cloud_opacity").asDouble());
+        vo.setRelativeHumidity(f.get("relative_humidity").asDouble());
+        vo.setWindSpeed10m(f.get("wind_speed_10m").asDouble());
+        vo.setSurfacePressure(f.get("surface_pressure").asDouble());
+
+        return vo;
+    }
+}

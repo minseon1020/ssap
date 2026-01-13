@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.future.my.forecast.ForecastMapper">
+	<resultMap id="DailyForecastMap"
+		type="com.future.my.forecast.DailyForecastVO">
+
+		<result column="FORECAST_DAY" property="forecastDay" />
+
+		<result column="GHI_SUM" property="ghiSum" />
+		<result column="DNI_SUM" property="dniSum" />
+		<result column="DHI_SUM" property="dhiSum" />
+
+		<result column="CLEARSKY_GHI_SUM" property="clearskyGhiSum" />
+		<result column="CLEARSKY_DNI_SUM" property="clearskyDniSum" />
+		<result column="CLEARSKY_DHI_SUM" property="clearskyDhiSum" />
+
+		<result column="AIR_TEMP_AVG" property="airTempAvg" />
+		<result column="MAX_AIR_TEMP" property="maxAirTemp" />
+		<result column="MIN_AIR_TEMP" property="minAirTemp" />
+
+		<result column="RELATIVE_HUMIDITY_AVG"
+			property="relativeHumidityAvg" />
+		<result column="WIND_SPEED_AVG" property="windSpeedAvg" />
+		<result column="SURFACE_PRESSURE_AVG"
+			property="surfacePressureAvg" />
+		<result column="CLOUD_OPACITY_AVG" property="cloudOpacityAvg" />
+
+		<result column="LAT" property="lat" />
+		<result column="LON" property="lon" />
+	</resultMap>
+
+	<resultMap id="ForecastResultMap"
+		type="com.future.my.forecast.ForecastVO">
+
+		<!-- PK -->
+		<id property="forecastId" column="forecast_id" />
+
+		<!-- 위치 -->
+		<result property="lat" column="lat" />
+		<result property="lon" column="lon" />
+
+		<!-- 날짜 -->
+		<result property="searchDate" column="search_date" />
+		<result property="forecastDate" column="forecast_date" />
+
+		<!-- Radiation -->
+		<result property="ghi" column="ghi" />
+		<result property="clearskyGhi" column="clearsky_ghi" />
+
+		<result property="dni" column="dni" />
+		<result property="clearskyDni" column="clearsky_dni" />
+
+		<result property="dhi" column="dhi" />
+		<result property="clearskyDhi" column="clearsky_dhi" />
+
+		<!-- Temperature -->
+		<result property="airTemp" column="air_temp" />
+		<result property="maxAirTemp" column="max_air_temp" />
+		<result property="minAirTemp" column="min_air_temp" />
+
+		<!-- Weather -->
+		<result property="cloudOpacity" column="cloud_opacity" />
+		<result property="relativeHumidity" column="relative_humidity" />
+		<result property="windSpeed10m" column="wind_speed_10m" />
+		<result property="surfacePressure" column="surface_pressure" />
+
+	</resultMap>
+
+
+
+	<!-- DB 조회 (해당 좌표, KST 날짜 기준) -->
+	<select id="selectForecastByLatLonAndDate"
+		resultMap="ForecastResultMap">
+		SELECT *
+		FROM forecast
+		WHERE lat = #{lat}
+		AND lon = #{lon}
+		AND
+		TRUNC(forecast_date) = TRUNC(SYSDATE)
+		AND TRUNC(search_date) =
+		TRUNC(SYSDATE)
+		ORDER BY forecast_date
+	</select>
+
+	<!-- INSERT -->
+	<insert id="insertForecast">
+		INSERT INTO forecast (
+		lat, lon, search_date,
+		forecast_date,
+		ghi, clearsky_ghi, dni, clearsky_dni, dhi, clearsky_dhi,
+		air_temp, max_air_temp, min_air_temp,
+		cloud_opacity, relative_humidity,
+		wind_speed_10m, surface_pressure
+		) VALUES (
+		#{lat}, #{lon},
+		TRUNC(SYSDATE), #{forecastDate},
+		#{ghi}, #{clearskyGhi}, #{dni},
+		#{clearskyDni}, #{dhi}, #{clearskyDhi},
+		#{airTemp}, #{maxAirTemp},
+		#{minAirTemp},
+		#{cloudOpacity}, #{relativeHumidity}, #{windSpeed10m},
+		#{surfacePressure}
+		)
+	</insert>
+
+
+	<!-- Daily 집계 조회: 위도, 경도, 오늘 검색분만 + forecast_date 기준 집계 -->
+	<select id="selectDailyForecastByLatLonToday"
+		resultMap="DailyForecastMap">
+		WITH daily AS (
+		    SELECT
+		        TRUNC(forecast_date) AS forecast_day,
+		        SUM(ghi) AS ghi_sum,
+		        SUM(dni) AS dni_sum,
+		        SUM(dhi) AS dhi_sum,
+		        SUM(clearsky_ghi) AS clearsky_ghi_sum,
+		        SUM(clearsky_dni) AS clearsky_dni_sum,
+		        SUM(clearsky_dhi) AS clearsky_dhi_sum,
+		
+		        AVG(air_temp) AS air_temp_avg,
+		        MAX(max_air_temp) AS max_air_temp,
+		        MIN(min_air_temp) AS min_air_temp,
+		        AVG(relative_humidity) AS relative_humidity_avg,
+		        AVG(wind_speed_10m) AS wind_speed_avg,
+		        AVG(surface_pressure) AS surface_pressure_avg,
+		        AVG(cloud_opacity) AS cloud_opacity_avg,
+		
+		        lat,
+		        lon
+		    FROM forecast
+		    WHERE lat = #{lat}
+		      AND lon = #{lon}
+		      AND TRUNC(search_date) = TRUNC(SYSDATE)
+		    GROUP BY
+		        TRUNC(forecast_date),
+		        lat,
+		        lon
+		)
+		SELECT *
+		FROM daily
+		WHERE forecast_day <![CDATA[<]]> (SELECT MAX(forecast_day) FROM daily)
+		ORDER BY forecast_day
+	</select>
+
+
+
+	<select id="existsByLatLonAndForecastDate" 
+        resultType="int">
+		SELECT COUNT(1)
+		FROM FORECAST
+		WHERE LAT = #{lat}
+		AND LON = #{lon}
+		AND FORECAST_DATE = #{forecastDate}
+		AND TRUNC(search_date) = TRUNC(SYSDATE)
+	</select>
+
+
+
+</mapper>

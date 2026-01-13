@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.future.my.mapper.AdminMapper">
+
+    <select id="selectDashboardKpi" resultType="com.future.my.vo.DashboardKpiVO">
+        SELECT
+            (SELECT COUNT(*) FROM CUSTOMER WHERE DEL_YN = 'N') AS totalMembers,
+            (SELECT COUNT(*) FROM CUST_SYS WHERE DEL_YN = 'N') AS totalPanels,
+            
+            -- [수정] 이제 ALERT_LOG 테이블에서 이번 달 개수만 세면 끝! 깔끔!
+            (SELECT COUNT(*) 
+             FROM ALERT_LOG 
+             WHERE CREATED_AT >= TRUNC(SYSDATE, 'MM')) AS monthlyAlerts,
+             
+            (SELECT ROUND(COUNT(CASE WHEN GEN > 0 THEN 1 END) / DECODE(COUNT(*), 0, 1, COUNT(*)) * 100, 1)
+             FROM DAILY_LOG 
+             WHERE LOG_DATE = TRUNC(SYSDATE - 1)) AS successRate
+        FROM DUAL
+    </select>
+    
+    <select id="selectPanelList" parameterType="map" resultType="com.future.my.vo.PanelManageVO">
+    SELECT * FROM (
+        -- 1. 신청 내역 (PANEL_REQUEST)
+        SELECT 
+            TO_CHAR(P.REQUEST_ID) AS custSysId, 
+            
+            -- [수정] 화면에 아이디(admin)를 보여주려면 P.USER_ID 사용
+            P.USER_ID             AS ownerId, 
+            
+            -- [해결] LOG_ID와 조인하여 이름 가져옴
+            NVL(C.NAME, '알수없음') AS ownerName,  
+            
+            NVL(P.PANEL_NAME, '이름없음') AS systemName, 
+            NVL(P.MODEL_NAME, '-')        AS panelName,
+            
+            0                     AS lat,
+            0                     AS lon,
+            0                     AS panelCount,
+            0                     AS panelMaxPower,
+            0                     AS capacity,
+            
+            P.REJECT_REASON		  AS rejectReason,
+            
+            P.CREATED_AT          AS regDate,
+            NULL                  AS installDate, 
+            'REQUEST'             AS source,
+            TRIM(NVL(P.STATUS, 'PENDING')) AS status      
+        FROM PANEL_REQUEST P
+        
+        -- ★ [핵심] USER_ID(admin)와 LOG_ID(admin)를 연결
+        LEFT JOIN CUSTOMER C ON P.USER_ID = C.LOG_ID 
+        
+        WHERE 1=1
+        AND (P.STATUS IS NULL OR P.STATUS != 'APPROVED')
+        
+        UNION ALL
+        
+        -- 2. 보유 패널 (CUST_SYS)
+        -- ★ [중요] 여기 아래 내용을 생략 없이 전부 적어야 에러가 안 납니다!
+        SELECT 
+            S.CUST_SYS_ID         AS custSysId, 
+            TO_CHAR(S.CUST_ID)    AS ownerId, -- 타입 일치를 위해 문자열 변환 권장
+            NVL(C.NAME, '알수없음') AS ownerName,  
+            S.SYSTEM_NAME         AS systemName, 
+            PI.PNL_NAME           AS panelName, 
+            
+            NVL(S.LAT, 0)         AS lat,
+            NVL(S.LON, 0)         AS lon,
+            S.PNL_CNT             AS panelCount,
+            PI.PNL_POWER          AS panelMaxPower,
+            ROUND((S.PNL_CNT * PI.PNL_POWER) / 1000.0, 2) AS capacity,
+            NULL				  AS rejectReason,
+            S.INSTALL_DATE        AS regDate,
+            S.INSTALL_DATE        AS installDate,
+            'SYSTEM'              AS source,
+            'APPROVED'            AS status
+        FROM CUST_SYS S
+        LEFT JOIN CUSTOMER C ON S.CUST_ID = C.CUSTOMER_ID 
+        LEFT JOIN PANEL_INFO PI ON S.PNL_ID = PI.PNL_ID
+        WHERE S.DEL_YN = 'N'
+    ) T
+    WHERE 1=1
+    
+    <if test="status != null and status != 'ALL'">
+        AND status = #{status}
+    </if>
+    
+    <if test="keyword != null and keyword != ''">
+        AND (
+            UPPER(ownerId) LIKE '%' || UPPER(#{keyword}) || '%'
+            OR UPPER(systemName) LIKE '%' || UPPER(#{keyword}) || '%'
+            OR UPPER(ownerName) LIKE '%' || UPPER(#{keyword}) || '%'
+            OR UPPER(panelName) LIKE '%' || UPPER(#{keyword}) || '%'
+        )
+    </if>
+    ORDER BY regDate DESC
+</select>
+
+    <select id="selectPanelDetail" parameterType="string" resultType="com.future.my.system.CustSysDetailDto">
+        SELECT 
+            S.CUST_SYS_ID       AS "custSysId",
+            S.CUST_ID           AS "custId",
+            -- 시스템 이름이 없으면 패널 이름이나 ID로 대체
+            NVL(S.SYSTEM_NAME, '이름 없는 발전소') AS "systemName",
+            
+            -- 날짜 (DTO가 LocalDate이면 바로 매핑됨)
+            S.INSTALL_DATE      AS "installDate",   
+            
+            -- 패널 수량이 없으면 0
+            NVL(S.PNL_CNT, 0)   AS "panelCount",
+            
+            '대한민국'           AS "countryName",
+            NVL(S.ALPHA2, 'KR') AS "alpha2",
+            S.REGION_CODE       AS "regionCode",
+            NVL(S.LAT, 0)       AS "lat",
+            NVL(S.LON, 0)       AS "lon",
+            
+            -- 패널 정보 (없으면 '정보없음' 출력)
+            NVL(PI.MF_ID, '-')    AS "manufacturerName", 
+            NVL(PI.PNL_NAME, '-') AS "panelName",
+            
+            -- 계산식: NULL이면 0으로 처리해서 계산 오류 방지
+            ROUND(NVL(PI.PNL_POWER, 0)) AS "panelMaxPower",
+            ROUND(NVL(INV.INV_POWER, 0)) AS "inverterMaxPower"
+            
+        FROM CUST_SYS S
+        LEFT JOIN PANEL_INFO PI ON S.PNL_ID = PI.PNL_ID
+        LEFT JOIN INVERTER_INFO INV ON S.INV_ID = INV.INV_ID
+        WHERE S.CUST_SYS_ID = #{custSysId}
+    </select>
+
+    <select id="selectPanelStatusCount" resultType="map"> SELECT 0 as "error", 0 as "check", 0 as "normal" FROM DUAL </select>
+    
+    <select id="selectRecentAlerts" resultType="com.future.my.vo.AlertLogVO">
+        SELECT * FROM (
+            SELECT 
+                A.LOG_ID      AS alertId,     -- VO의 alertId에 매핑
+                A.MESSAGE     AS message,     -- VO의 message에 매핑
+                A.ALERT_TYPE  AS alertType,   -- VO의 alertType에 매핑
+                A.CREATED_AT  AS createdAt,
+                A.CREATED_AT  AS alertDate,
+                A.IS_CHECKED  AS isChecked,
+                NVL(S.SYSTEM_NAME, '시스템 공통') AS systemName
+            FROM ALERT_LOG A
+            LEFT JOIN CUST_SYS S ON A.CUST_SYS_ID = S.CUST_SYS_ID
+            ORDER BY A.CREATED_AT DESC
+        )
+        WHERE ROWNUM &lt;= 20
+    </select>
+    
+    <select id="selectRecentMembers" resultType="com.future.my.vo.MemberVO"> SELECT * FROM (SELECT 1 FROM DUAL WHERE 1=0) </select>
+    
+    <select id="selectMemberList" parameterType="map" resultType="com.future.my.vo.MemberVO">
+        SELECT * FROM (
+            SELECT 
+                ROW_NUMBER() OVER (ORDER BY C.CUSTOMER_ID DESC) AS rnum,
+                C.CUSTOMER_ID     AS customerId,
+                C.NAME            AS name,
+                C.EMAIL           AS email,
+                C.ALPHA2          AS alpha2,
+                C.DEL_YN          AS delYn,
+                
+                -- [중요] CUSTOMER 테이블에 가입일 컬럼이 없어서 현재 날짜로 대체합니다.
+                -- 추후 컬럼이 생기면 C.JOIN_DATE 등으로 수정하세요.
+                SYSDATE           AS joinDate,
+                
+                -- 해당 회원이 보유한 패널 수 (CUST_SYS 테이블 카운트)
+                (SELECT COUNT(*) 
+                 FROM CUST_SYS 
+                 WHERE CUST_ID = C.CUSTOMER_ID AND DEL_YN = 'N') AS panelCount
+                 
+            FROM CUSTOMER C
+            WHERE C.ROLE_ID != 0 -- 관리자(0) 제외
+            
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    UPPER(C.NAME) LIKE '%' || UPPER(#{keyword}) || '%' 
+                    OR UPPER(C.CUSTOMER_ID) LIKE '%' || UPPER(#{keyword}) || '%'
+                )
+            </if>
+        )
+        WHERE rnum BETWEEN #{startRow} AND #{endRow}
+    </select>
+
+    <select id="selectMemberCount" parameterType="map" resultType="int">
+        SELECT COUNT(*) 
+        FROM CUSTOMER C
+        WHERE C.ROLE_ID != 0
+        <if test="keyword != null and keyword != ''">
+            AND (
+                UPPER(C.NAME) LIKE '%' || UPPER(#{keyword}) || '%' 
+                OR UPPER(C.CUSTOMER_ID) LIKE '%' || UPPER(#{keyword}) || '%'
+            )
+        </if>
+    </select>
+    
+    <update id="updateRequestStatus">
+        UPDATE PANEL_REQUEST
+        SET STATUS = #{status},
+            REVIEWED_AT = SYSDATE
+        WHERE REQUEST_ID = #{reqId}
+    </update>
+
+    <update id="deletePanel">
+        UPDATE CUST_SYS
+        SET DEL_YN = 'Y'
+        WHERE CUST_SYS_ID = #{custSysId}
+    </update>
+    
+    <update id="updateRejectReason">
+        UPDATE PANEL_REQUEST
+        SET REJECT_REASON = #{reason}
+        WHERE REQUEST_ID = #{reqId}
+    </update>
+
+    <delete id="deleteRequest">
+        DELETE FROM PANEL_REQUEST
+        WHERE REQUEST_ID = #{reqId}
+    </delete>
+
+</mapper>

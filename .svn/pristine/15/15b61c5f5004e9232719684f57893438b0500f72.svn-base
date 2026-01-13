@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.future.my.rank.RankMapper">
+
+    <resultMap id="GenRankingMap" type="com.future.my.rank.GenRankingVO">
+        <result property="custSystemId" column="CUST_SYSTEM_ID"/>
+        <result property="systemName"   column="SYSTEM_NAME"/>
+        <result property="totalGen" column="TOTAL_GEN"/>
+        <result property="totalPredGen" column="TOTAL_PRED_GEN"/>
+        <result property="perfRatio" column="PERF_RATIO"/>
+    </resultMap>
+
+    <select id="selectGenSummaryTop50" resultMap="GenRankingMap">
+    SELECT
+        DL.CUST_SYSTEM_ID,
+        CS.SYSTEM_NAME,
+        CS.SYSTEM_NAME,  SUM(DL.GEN)      AS TOTAL_GEN,
+        SUM(DL.PRED_GEN) AS TOTAL_PRED_GEN,
+        ROUND((SUM(DL.GEN) / NULLIF(SUM(DL.PRED_GEN), 0)) * 100, 2) AS PERF_RATIO
+    FROM DAILY_LOG DL
+    
+    JOIN CUST_SYS CS ON DL.CUST_SYSTEM_ID = CS.CUST_SYS_ID
+    
+    <where>
+        <if test="days != null">
+            DL.LOG_DATE <![CDATA[>=]]> TRUNC(SYSDATE) - #{days}
+            AND DL.LOG_DATE <![CDATA[<]]> TRUNC(SYSDATE)
+        </if>
+    </where>
+    
+    GROUP BY DL.CUST_SYSTEM_ID, CS.SYSTEM_NAME
+    
+    HAVING SUM(DL.PRED_GEN) > 0
+    ORDER BY PERF_RATIO DESC
+    FETCH FIRST 50 ROWS ONLY
+    </select>
+
+</mapper>

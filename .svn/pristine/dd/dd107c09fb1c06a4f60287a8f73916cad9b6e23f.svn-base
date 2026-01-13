@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.future.my.map.dao.MapDao">
+
+    <!-- 내 발전소 목록 조회 (지도용) -->
+    <select id="selectMySolarSystems" resultType="com.future.my.map.vo.CustSysVO">
+        SELECT
+            c.CUST_SYS_ID as "custSysId",
+            '발전소 ' || SUBSTR(c.CUST_SYS_ID, 3) || ' (' || TO_CHAR(c.INSTALL_DATE, 'YYYY-MM-DD') || ')' as "systemName",
+            c.INSTALL_DATE as "installDate",
+            c.LAT as "lat",
+            c.LON as "lon",
+            c.PNL_CNT as "panelCount",
+            p.PNL_NAME as "panelName",
+            p.PNL_ID as "panelId",
+            -- PNL_CNT * PNL_POWER(W) / 1000 = kW
+            ROUND((c.PNL_CNT * p.PNL_POWER) / 1000, 2) as "totalOutput"
+        FROM CUST_SYS c
+        LEFT JOIN PANEL_INFO p ON c.PNL_ID = p.PNL_ID
+        WHERE c.CUST_ID = #{custId}
+          AND (c.DEL_YN IS NULL OR c.DEL_YN = 'N')
+        ORDER BY c.CUST_SYS_ID DESC
+    </select>
+    
+    <!-- 국가 목록 조회 -->
+    <select id="selectCountrysList" resultType="com.future.my.map.vo.CountryVO">
+        SELECT 
+            ALPHA2 as "code",
+            ENG_NAME as "name",
+            KOR_NAME as "korName"
+        FROM ISO_ALPHA2
+        ORDER BY 
+            CASE WHEN ALPHA2 = 'KR' THEN 1 ELSE 2 END,
+            ENG_NAME ASC
+    </select>
+
+</mapper>

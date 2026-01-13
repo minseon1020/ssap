@@ -1,0 +1,19 @@
+package com.future.my.login;
+
+import com.future.my.customer.Customer;
+import com.future.my.customer.CustomerDao;
+import org.springframework.stereotype.Service;
+
+@Service
+public class LoginService {
+
+    private final CustomerDao customerDao;
+
+    public LoginService(CustomerDao customerDao) {
+        this.customerDao = customerDao;
+    }
+
+    public Customer login(String loginId, String password) {
+        return customerDao.findActiveCustomerByLogin(loginId, password);
+    }
+}

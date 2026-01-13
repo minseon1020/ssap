@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko" class="light" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>SSAP 관리자 페이지 - 알림 로그</title>
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#FFC700',
+                        secondary: '#FF8A00',
+                        accent: '#4FD1C5',
+                        'background-light': '#F5F7FA',
+                        'background-dark': "#0d1220",
+                        'text-primary': '#1E293B',
+                        'text-primary-dark': '#F8FAFC',
+                        'text-secondary': '#64748B',
+                        'text-secondary-dark': '#94A3B8',
+                    },
+                    fontFamily: { sans: ["Noto Sans KR", "sans-serif"] }
+                }
+            }
+        };
+    </script>
+
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+    <style>
+        .material-symbols-outlined { font-variation-settings: 'FILL' 1; }
+    </style>
+
+    <!-- Dark Mode Script -->
+    <script>
+        if (localStorage.getItem("theme") === "dark") {
+            document.documentElement.classList.add("dark");
+        }
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            html.classList.toggle("dark");
+            localStorage.setItem(
+                "theme",
+                html.classList.contains("dark") ? "dark" : "light"
+            );
+        }
+    </script>
+</head>
+
+<body class="font-sans bg-background-light dark:bg-background-dark
+               text-text-primary dark:text-text-primary-dark">
+
+<div class="flex">
+
+    <!-- Sidebar -->
+    <aside class="w-64 h-screen bg-white dark:bg-slate-900
+                   border-r border-slate-200 dark:border-slate-700
+                   p-6 flex flex-col">
+
+        <div class="flex items-center gap-3 mb-10">
+            <span class="material-symbols-outlined text-primary text-4xl">admin_panel_settings</span>
+            <h1 class="text-xl font-bold dark:text-white">Admin Console</h1>
+        </div>
+
+        <nav class="flex flex-col gap-2 text-sm font-medium">
+
+            <a th:href="@{/admin/dashboard}"
+               class="flex items-center gap-3 px-4 py-3 rounded-lg
+                      text-text-secondary dark:text-text-secondary-dark
+                      hover:bg-slate-100 dark:hover:bg-slate-800">
+                <span class="material-symbols-outlined">dashboard</span>
+                대시보드
+            </a>
+
+            <a th:href="@{/admin/members}"
+               class="flex items-center gap-3 px-4 py-3 rounded-lg 
+                      text-text-secondary dark:text-text-secondary-dark 
+                      hover:bg-slate-100 dark:hover:bg-slate-800">
+                <span class="material-symbols-outlined">group</span>
+                회원 관리
+            </a>
+
+            <a th:href="@{/admin/panels}"
+               class="flex items-center gap-3 px-4 py-3 rounded-lg 
+                      text-text-secondary dark:text-text-secondary-dark 
+                      hover:bg-slate-100 dark:hover:bg-slate-800">
+                <span class="material-symbols-outlined">solar_power</span>
+                패널 승인
+            </a>
+
+            <a th:href="@{/admin/alerts}"
+               class="flex items-center gap-3 px-4 py-3 rounded-lg 
+                      bg-gradient-to-r from-secondary to-primary text-white shadow">
+                <span class="material-symbols-outlined">error</span>
+                알림 로그
+            </a>
+
+            <a th:href="@{/admin/rank}"
+               class="flex items-center gap-3 px-4 py-3 rounded-lg 
+                      text-text-secondary dark:text-text-secondary-dark 
+                      hover:bg-slate-100 dark:hover:bg-slate-800">
+                <span class="material-symbols-outlined">military_tech</span>
+                발전량 랭킹
+            </a>
+
+        </nav>
+    </aside>
+
+    <!-- Main -->
+    <main class="flex-1 p-10">
+
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-10">
+            <h2 class="text-2xl font-bold dark:text-white">알림 로그 / 고장 모니터링</h2>
+
+            <div class="flex items-center gap-4">
+                <button onclick="toggleDarkMode()"
+                        class="px-4 py-2 rounded-lg bg-slate-200 dark:bg-slate-700
+                               hover:bg-slate-300 dark:hover:bg-slate-600 transition">
+                    <span class="material-symbols-outlined dark:hidden">dark_mode</span>
+                    <span class="material-symbols-outlined hidden dark:block">light_mode</span>
+                </button>
+
+                <div class="h-10 w-10 rounded-full bg-gradient-to-br 
+                            from-primary to-secondary flex justify-center 
+                            items-center text-white font-bold">
+                    A
+                </div>
+            </div>
+        </div>
+
+        <!-- Search + Filter -->
+        <div class="flex items-center gap-3 mb-6">
+
+            <input type="text"
+                   placeholder="패널명 또는 알림 내용 검색"
+                   class="w-72 px-4 py-2 rounded-lg border border-slate-300
+                          dark:border-slate-600 dark:bg-slate-800 dark:text-white
+                          focus:ring-primary focus:border-primary">
+
+            <select
+                class="px-4 py-2 rounded-lg border border-slate-300 
+                       dark:border-slate-600 dark:bg-slate-800 dark:text-white">
+                <option>전체 유형</option>
+                <option>고장</option>
+                <option>경고</option>
+                <option>정보</option>
+                <option>시스템</option>
+            </select>
+
+            <button class="px-4 py-2 bg-primary text-slate-900 font-medium rounded-lg">
+                필터 적용
+            </button>
+        </div>
+
+        <!-- Alerts Table -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 
+                    dark:border-slate-700 rounded-xl shadow overflow-hidden">
+
+            <table class="w-full text-sm">
+                <thead class="bg-slate-100 dark:bg-slate-800
+                             text-text-secondary dark:text-text-secondary-dark">
+                    <tr>
+                        <th class="px-6 py-4 text-left">유형</th>
+                        <th class="px-6 py-4 text-left">패널명</th>
+                        <th class="px-6 py-4 text-left">내용</th>
+                        <th class="px-6 py-4 text-left">발생 시간</th>
+                        <th class="px-6 py-4 text-center">상세</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <!-- CRITICAL -->
+                    <tr class="border-b border-slate-200 dark:border-slate-700">
+                        <td class="px-6 py-4">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-medium
+                                   bg-red-100 text-red-700
+                                   dark:bg-red-900/40 dark:text-red-300">
+                                고장
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 font-medium dark:text-white">주차장 패널</td>
+                        <td class="px-6 py-4">출력 급락 감지</td>
+                        <td class="px-6 py-4">2024-02-14 10:21</td>
+                        <td class="px-6 py-4 text-center">
+                            <button class="text-blue-600 dark:text-blue-400 hover:underline">상세</button>
+                        </td>
+                    </tr>
+
+                    <!-- WARNING -->
+                    <tr class="border-b border-slate-200 dark:border-slate-700">
+                        <td class="px-6 py-4">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-medium
+                                   bg-yellow-100 text-yellow-800
+                                   dark:bg-yellow-900/40 dark:text-yellow-300">
+                                경고
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 font-medium dark:text-white">햇살농장 A동</td>
+                        <td class="px-6 py-4">온도 상승 감지</td>
+                        <td class="px-6 py-4">2024-02-14 09:12</td>
+                        <td class="px-6 py-4 text-center">
+                            <button class="text-blue-600 dark:text-blue-400 hover:underline">상세</button>
+                        </td>
+                    </tr>
+
+                    <!-- INFO -->
+                    <tr>
+                        <td class="px-6 py-4">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-medium
+                                   bg-blue-100 text-blue-800
+                                   dark:bg-blue-900/40 dark:text-blue-300">
+                                정보
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 font-medium dark:text-white">우리집 1호기</td>
+                        <td class="px-6 py-4">정상 작동</td>
+                        <td class="px-6 py-4">2024-02-13 20:45</td>
+                        <td class="px-6 py-4 text-center">
+                            <button class="text-blue-600 dark:text-blue-400 hover:underline">상세</button>
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="flex justify-center mt-6 gap-1">
+            <button class="px-3 py-1 rounded-lg bg-white dark:bg-slate-800
+                           border border-slate-300 dark:border-slate-600 text-sm">
+                이전
+            </button>
+
+            <button class="px-3 py-1 rounded-lg bg-primary text-slate-900
+                           font-medium text-sm">
+                1
+            </button>
+
+            <button class="px-3 py-1 rounded-lg bg-white dark:bg-slate-800
+                           border border-slate-300 dark:border-slate-600 text-sm">
+                2
+            </button>
+
+            <button class="px-3 py-1 rounded-lg bg-white dark:bg-slate-800
+                           border border-slate-300 dark:border-slate-600 text-sm">
+                다음
+            </button>
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

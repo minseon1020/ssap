@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>SSAP - Solar Insight</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Noto+Sans+KR:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <div th:replace="~{fragments/sidebar :: navbar(currentMenu='')}"></div>
+
+    <!-- Main Content -->
+    <div class="landing-page">
+        <!-- Hero Section -->
+        <section class="hero-landing">
+            <div class="hero-content">
+                <h1 class="hero-main-title" th:text="#{hero.title}">태양광 발전량 예측 및 수익 분석 서비스</h1>
+                <p class="hero-main-desc" th:text="#{hero.description}">
+                    SSAP와 함께 스마트한 에너지 관리를 시작하세요. 정확한 예측으로 수익을 극대화하고 지속가능한 미래를 만듭니다.
+                </p>
+                <div class="hero-buttons">
+                    <a href="/home" class="btn-hero primary">
+                        <i class="fas fa-rocket"></i>
+                        <span th:text="#{landing.start}">무료로 시작하기</span>
+                    </a>
+                    <button class="btn-hero secondary">
+                        <i class="fas fa-play-circle"></i>
+                        <span th:text="#{landing.demo}">데모 보기</span>
+                    </button>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="floating-card stat-preview">
+                    <div class="stat-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-number">150.7 kWh</div>
+                        <div class="stat-label" th:text="#{landing.today.generation}">오늘의 발전량</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Statistics Section -->
+        <section class="stats-showcase">
+            <div class="stats-showcase-grid">
+                <div class="showcase-item">
+                    <div class="showcase-number">1,000+</div>
+                    <div class="showcase-label" th:text="#{landing.stats.users}">활성 사용자</div>
+                </div>
+                <div class="showcase-item">
+                    <div class="showcase-number">500,000+</div>
+                    <div class="showcase-label" th:text="#{landing.stats.panels}">등록된 패널</div>
+                </div>
+                <div class="showcase-item">
+                    <div class="showcase-number">98.5%</div>
+                    <div class="showcase-label" th:text="#{landing.stats.accuracy}">예측 정확도</div>
+                </div>
+                <div class="showcase-item">
+                    <div class="showcase-number">24/7</div>
+                    <div class="showcase-label" th:text="#{landing.stats.monitoring}">실시간 모니터링</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="features-section">
+            <h2 class="section-title-landing" th:text="#{landing.features.title}">주요 기능</h2>
+            <p class="section-subtitle" th:text="#{landing.features.subtitle}">SSAP이 제공하는 스마트한 솔루션</p>
+
+            <div class="features-grid">
+                <!-- Feature 1 -->
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper icon-panel">
+                        <i class="fas fa-solar-panel"></i>
+                    </div>
+                    <div class="feature-title" th:text="#{card.panel.title}">패널 등록</div>
+                    <div class="feature-desc" th:text="#{card.panel.desc}">간편하게 태양광 패널 정보를 등록하고 관리하세요.</div>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper icon-predict">
+                        <i class="fas fa-sync-alt"></i>
+                    </div>
+                    <div class="feature-title" th:text="#{card.predict.title}">발전량 예측</div>
+                    <div class="feature-desc" th:text="#{card.predict.desc}">AI 기반으로 미래 발전량을 정확하게 예측합니다.</div>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper icon-analysis">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="feature-title" th:text="#{card.analysis.title}">수익/탄소량 분석</div>
+                    <div class="feature-desc" th:text="#{card.analysis.desc}">예상 수익과 환경 기여도를 한눈에 확인하세요.</div>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper icon-alert">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <div class="feature-title" th:text="#{card.alert.title}">이상 알림</div>
+                    <div class="feature-desc" th:text="#{card.alert.desc}">시스템 이상 발생 시 즉각적인 알림을 받습니다.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section class="cta-section">
+            <h2 class="cta-title" th:text="#{landing.cta.title}">지금 바로 시작하세요</h2>
+            <p class="cta-desc" th:text="#{landing.cta.desc}">무료로 SSAP의 모든 기능을 체험해보세요</p>
+            <a href="/home" class="btn-cta">
+                <span th:text="#{landing.cta.button}">무료 체험 시작하기</span>
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </section>
+
+        <!-- Footer -->
+        <footer class="landing-footer">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <div class="footer-logo">SSAP</div>
+                    <p class="footer-tagline" th:text="#{landing.footer.tagline}">스마트한 태양광 관리의 시작</p>
+                </div>
+                <div class="footer-links">
+                    <div class="footer-column">
+                        <h4 th:text="#{landing.footer.product}">제품</h4>
+                        <a href="/home" th:text="#{landing.footer.dashboard}">대시보드</a>
+                        <a href="/map" th:text="#{nav.map}">좌표기반예측</a>
+                        <a href="/ai" th:text="#{nav.ai}">AI 분석</a>
+                    </div>
+                    <div class="footer-column">
+                        <h4 th:text="#{landing.footer.company}">회사</h4>
+                        <a href="#" th:text="#{landing.footer.about}">회사 소개</a>
+                        <a href="#" th:text="#{landing.footer.contact}">문의하기</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 SSAP. All rights reserved.</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        function changeLanguage(lang) {
+            window.location.href = window.location.pathname + '?lang=' + lang;
+        }
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.future.my.mapper.AdminMapper">
+
+    <select id="selectDashboardKpi" resultType="com.future.my.vo.DashboardKpiVO">
+        SELECT
+            (SELECT COUNT(*) FROM CUSTOMER WHERE DEL_YN = 'N') AS totalMembers,
+            (SELECT COUNT(*) FROM CUST_SYS WHERE DEL_YN = 'N') AS totalPanels,
+            (SELECT COUNT(*) FROM MESSAGE 
+             WHERE CREATED_AT >= TRUNC(SYSDATE, 'MM')) AS monthlyAlerts,
+             -- 성공률은 DAILY_LOG 기반으로 계산 (예시: 실제 발전량이 있는 비율)
+            (SELECT ROUND(COUNT(CASE WHEN GEN > 0 THEN 1 END) / DECODE(COUNT(*), 0, 1, COUNT(*)) * 100, 1)
+             FROM DAILY_LOG 
+             WHERE LOG_DATE = TRUNC(SYSDATE - 1)) AS successRate
+        FROM DUAL
+    </select>
+    
+    <select id="selectPanelList" parameterType="map" resultType="com.future.my.vo.PanelManageVO">
+        SELECT * FROM (
+            -- 1. 신청 내역 (PANEL_REQUEST + CUSTOMER 조인)
+            SELECT 
+                TO_CHAR(P.REQUEST_ID) AS id,
+                P.USER_ID AS ownerId,
+                C.NAME AS ownerName,  P.PANEL_NAME AS panelName,
+                P.STATUS,
+                P.CREATED_AT AS regDate,
+                'REQUEST' AS source
+            FROM PANEL_REQUEST P
+            JOIN CUSTOMER C ON P.USER_ID = C.CUSTOMER_ID -- 회원 테이블 조인
+            WHERE P.STATUS != 'APPROVED'
+            
+            UNION ALL
+            
+            -- 2. 보유 패널 (CUST_SYS + CUSTOMER 조인)
+            SELECT 
+                S.CUST_SYS_ID AS id,
+                S.CUST_ID AS ownerId,
+                C.NAME AS ownerName,  S.SYSTEM_NAME AS panelName,
+                'APPROVED' AS status,
+                S.INSTALL_DATE AS regDate,
+                'SYSTEM' AS source
+            FROM CUST_SYS S
+            JOIN CUSTOMER C ON S.CUST_ID = C.CUSTOMER_ID -- 회원 테이블 조인
+            WHERE S.DEL_YN = 'N'
+        ) T
+        WHERE 1=1
+        
+        <if test="status != null and status != 'ALL'">
+            AND STATUS = #{status}
+        </if>
+        
+        <if test="keyword != null and keyword != ''">
+            AND (
+                UPPER(ownerId) LIKE '%' || UPPER(#{keyword}) || '%'
+                OR UPPER(panelName) LIKE '%' || UPPER(#{keyword}) || '%'
+                OR UPPER(ownerName) LIKE '%' || UPPER(#{keyword}) || '%'  )
+        </if>
+        ORDER BY regDate DESC
+    </select>
+
+    <select id="selectPanelStatusCount" resultType="map">
+        SELECT
+            E.CNT AS "error",
+            W.CNT AS "check",
+            T.CNT - A.CNT AS "normal"
+        FROM
+            -- 1. 고장(CRITICAL) 패널 수
+            (SELECT COUNT(DISTINCT CUST_SYS_ID) AS CNT 
+             FROM MESSAGE 
+             WHERE MSG_TYPE = 'CRITICAL' AND CREATED_AT >= SYSDATE - 1) E,
+             
+            -- 2. 점검(WARNING) 패널 수
+            (SELECT COUNT(DISTINCT CUST_SYS_ID) AS CNT 
+             FROM MESSAGE 
+             WHERE MSG_TYPE = 'WARNING' AND CREATED_AT >= SYSDATE - 1) W,
+             
+            -- 3. 고장 또는 점검 알림이 하나라도 있는 패널 수 (중복 제거)
+            (SELECT COUNT(DISTINCT CUST_SYS_ID) AS CNT 
+             FROM MESSAGE 
+             WHERE MSG_TYPE IN ('CRITICAL', 'WARNING') AND CREATED_AT >= SYSDATE - 1) A,
+             
+            -- 4. 전체 패널 수
+            (SELECT COUNT(*) AS CNT FROM CUST_SYS WHERE DEL_YN = 'N') T
+    </select>
+
+    <select id="selectRecentAlerts" resultType="com.future.my.vo.AlertLogVO">
+        SELECT * FROM (
+            SELECT 
+                M.MSG_ID,
+                M.MSG_TYPE,
+                M.MSG_CONTENT,
+                M.CREATED_AT,
+                NVL(CS.SYSTEM_NAME, '시스템 알림') AS panelName
+            FROM MESSAGE M
+            LEFT JOIN CUST_SYS CS ON M.CUST_SYS_ID = CS.CUST_SYS_ID
+            ORDER BY M.CREATED_AT DESC
+        )
+        WHERE ROWNUM &lt;= 5
+    </select>
+
+    <select id="selectRecentMembers" resultType="com.future.my.vo.MemberVO">
+        SELECT * FROM (
+            SELECT 
+                CUSTOMER_ID,
+                NAME,
+                EMAIL,
+                -- 가입일 컬럼이 없으면 PK나 다른 값으로 대체 필요. 여기선 임의로 SYSDATE 처리함.
+                -- 실제로는 CUSTOMER 테이블에 REG_DATE 같은 컬럼이 있어야 정확함.
+                NVL(NULL, SYSDATE) AS joinDate, 
+                (SELECT COUNT(*) FROM CUST_SYS WHERE CUST_ID = C.CUSTOMER_ID) AS panelCount
+            FROM CUSTOMER C
+            WHERE ROLE_ID != 0
+            ORDER BY CUSTOMER_ID DESC
+        )
+        WHERE ROWNUM &lt;= 5
+    </select>
+    
+    <select id="selectMemberList" parameterType="map" resultType="com.future.my.vo.MemberVO">
+        SELECT * FROM (
+            SELECT 
+                ROW_NUMBER() OVER (ORDER BY CUSTOMER_ID DESC) AS rnum,
+                CUSTOMER_ID,
+                NAME,
+                EMAIL,
+                ALPHA2,  DEL_YN,
+                (SELECT COUNT(*) FROM CUST_SYS WHERE CUST_ID = C.CUSTOMER_ID) AS panelCount,
+                SYSDATE AS joinDate -- 가입일 컬럼이 없어서 임시로 현재시간 사용
+            FROM CUSTOMER C
+            WHERE ROLE_ID != 0
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    UPPER(NAME) LIKE '%' || UPPER(#{keyword}) || '%' 
+                    OR UPPER(CUSTOMER_ID) LIKE '%' || UPPER(#{keyword}) || '%'
+                )
+            </if>
+        )
+        WHERE rnum BETWEEN #{startRow} AND #{endRow}
+    </select>
+
+    <select id="selectMemberCount" parameterType="map" resultType="int">
+        SELECT COUNT(*) 
+        FROM CUSTOMER
+        WHERE ROLE_ID != 0
+        <if test="keyword != null and keyword != ''">
+            AND (
+                NAME LIKE '%' || #{keyword} || '%' 
+                OR CUSTOMER_ID LIKE '%' || #{keyword} || '%'
+            )
+        </if>
+    </select>
+    
+    <select id="getPanelList" parameterType="map" resultType="com.future.my.vo.PanelManageVO">
+	    SELECT 
+	        panel_id as id,
+	        owner_id as ownerId,
+	        owner_name as ownerName,
+	        panel_name as panelName,
+	        status,
+	        reg_date as regDate,
+	        source
+	    FROM panels
+	    WHERE 1=1
+	    
+	    <if test="status != null and status != 'ALL'">
+	        AND status = #{status}
+	    </if>
+	    
+	    <if test="keyword != null and keyword != ''">
+	        AND (
+	               owner_name LIKE '%' || #{keyword} || '%'
+	            OR owner_id   LIKE '%' || #{keyword} || '%'
+	            OR panel_name LIKE '%' || #{keyword} || '%'
+	        )
+	    </if>
+	    
+	    ORDER BY reg_date DESC
+	</select>
+	
+	<delete id="deletePanel" parameterType="string">
+        DELETE FROM tb_panel 
+        WHERE panel_id = #{panelId}
+    </delete>
+
+</mapper>

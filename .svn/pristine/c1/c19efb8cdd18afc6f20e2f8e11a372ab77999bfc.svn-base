@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko" class="light" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/admin-header :: header-style}"></th:block>
+    <title>SSAP 관리자 - AI 관리</title>
+</head>
+<body class="font-sans bg-background-light dark:bg-slate-900 text-text-primary dark:text-text-primary-dark transition-colors duration-300">
+
+    <nav th:replace="~{fragments/admin-header :: top-header('ai')}"></nav>
+
+    <main class="w-full mx-auto p-6 animate-[fadeIn_0.3s_ease-out]">
+        <h2 class="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2 mb-8">
+            <span class="material-symbols-outlined text-primary">psychology</span> AI 모델 관리 및 학습
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
+                <h3 class="font-bold text-slate-700 dark:text-slate-200 mb-4 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-green-500">check_circle</span> 모델 상태
+                </h3>
+                <div class="text-center py-6">
+                    <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-green-50 text-green-500 mb-4 ring-4 ring-green-100">
+                        <span class="material-symbols-outlined text-4xl">smart_toy</span>
+                    </div>
+                    <p class="text-2xl font-bold text-slate-800 dark:text-white">정상 가동 중</p>
+                    <p class="text-sm text-slate-500 mt-2">v2.4.1 (Latest)</p>
+                </div>
+                <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700 flex justify-between text-sm">
+                    <span class="text-slate-500">가동 시간</span>
+                    <span class="font-bold text-slate-800 dark:text-white">124시간 30분</span>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
+                <h3 class="font-bold text-slate-700 dark:text-slate-200 mb-4 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">analytics</span> 예측 정확도 (Accuracy)
+                </h3>
+                <div class="flex items-end gap-2 mb-2">
+                    <span class="text-4xl font-bold text-slate-800 dark:text-white">96.8</span>
+                    <span class="text-lg font-bold text-primary mb-1">%</span>
+                </div>
+                <div class="w-full bg-slate-100 dark:bg-slate-700 rounded-full h-2.5 mb-4 overflow-hidden">
+                    <div class="bg-primary h-2.5 rounded-full" style="width: 96.8%"></div>
+                </div>
+                <p class="text-sm text-slate-500">지난 24시간 동안의 평균 예측 정확도입니다.</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700">
+                <h3 class="font-bold text-slate-700 dark:text-slate-200 mb-4 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-blue-500">model_training</span> 모델 재학습
+                </h3>
+                <p class="text-sm text-slate-500 mb-6">새로운 데이터를 기반으로 모델을 재학습시켜 정확도를 향상시킵니다.</p>
+                
+                <button onclick="alert('재학습 프로세스를 시작합니다...')" class="w-full py-3 bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 text-white rounded-xl font-bold transition flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined">refresh</span> 지금 재학습 시작
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <th:block th:replace="~{fragments/admin-header :: notification-script}"></th:block>
+</body>
+</html>

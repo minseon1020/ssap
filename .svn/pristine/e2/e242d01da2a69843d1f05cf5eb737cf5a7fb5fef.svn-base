@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>발전소 시스템 등록</title>
+
+  <link rel="stylesheet" th:href="@{/css/style.css}" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- (필요하면) Tailwind: 지금 UI처럼 빠르게 맞추기 좋음 -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+  <style>
+    :root {
+      --warm-yellow: #FFD62C;
+      --warm-orange: #FFA500;
+    }
+  </style>
+</head>
+
+<body class="bg-[#fbf7ef]">
+
+  <!-- Header -->
+  <header th:replace="~{fragments/header :: navbar(currentMenu='system')}"></header>
+
+  <main class="mx-auto w-full max-w-3xl px-4 py-10">
+    <h1 class="text-2xl font-black text-[#111418] mb-6" th:text="${isEditMode} ? '발전소 시스템 수정' : '발전소 시스템 등록'">발전소 시스템 등록
+    </h1>
+
+    <div class="rounded-2xl bg-white shadow-md border border-gray-100 p-6">
+      <form th:action="${isEditMode} ? @{/system/edit} : @{/system/register}" method="post"
+        th:object="${systemRegisterForm}" class="space-y-8">
+
+        <!-- 수정 모드일 때 ID 필요 -->
+        <input type="hidden" th:if="${isEditMode}" th:field="*{custSysId}" />
+
+        <!-- 패널 정보 등록 요청 -->
+        <section>
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-extrabold text-[#111418]">패널 정보 등록 요청</h2>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <div class="sm:col-span-1">
+              <label class="text-xs font-bold text-gray-600">제조사</label>
+              <input th:field="*{panelManufacturerText}" type="text" placeholder="제조사를 입력하세요"
+                class="mt-2 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-[var(--warm-orange)] focus:ring-2 focus:ring-[var(--warm-yellow)]/30" />
+            </div>
+
+            <div class="sm:col-span-1">
+              <label class="text-xs font-bold text-gray-600">모델명</label>
+              <input th:field="*{panelModelText}" type="text" placeholder="모델명을 입력하세요"
+                class="mt-2 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-[var(--warm-orange)] focus:ring-2 focus:ring-[var(--warm-yellow)]/30" />
+            </div>
+
+            <div class="sm:col-span-1">
+              <button type="button" onclick="requestPanelInfo()"
+                class="h-10 w-full rounded-lg bg-[var(--warm-yellow)] text-[#7a4b00] font-extrabold text-sm hover:opacity-95">
+                패널 정보 요청
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 시스템 세부 정보 -->
+        <section>
+          <h2 class="text-sm font-extrabold text-[#111418] mb-3">시스템 세부 정보</h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- 사용자 고유 ID -->
+            <div>
+              <label class="text-xs font-bold text-gray-600">사용자 고유 ID</label>
+              <input th:field="*{userKey}" readonly
+                class="mt-2 h-10 w-full rounded-lg border border-gray-200 bg-gray-50 px-3 text-sm text-gray-500" />
+            </div>
+
+            <!-- 시스템 이름 -->
+            <div>
+              <label class="text-xs font-bold text-gray-600">시스템 이름</label>
+              <input th:field="*{systemName}" type="text" placeholder="예: 우리집 태양광 발전소"
+                class="mt-2 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-[var(--warm-orange)] focus:ring-2 focus:ring-[var(--warm-yellow)]/30" />
+            </div>
+
+            <!-- 제조사 드롭다운 -->
+            <div>
+              <label class="text-xs font-bold text-gray-600">제조사</label>
+              <select th:field="*{manufacturer}" onchange="onChangeManufacturer()"
+                class="mt-2 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm bg-white focus:border-[var(--warm-orange)] focus:ring-2 focus:ring-[var(--warm-yellow)]/30">
+                <option value="">제조사를 선택하세요</option>
+                <!-- DTO의 mfId, mfName 사용 -->
+                <option th:each="m : ${manufacturers}" th:value="${m.mfId}" th:text="${m.mfName}"></option>
+              </select>
+            </div>
+
+            <!-- 패널 모델 -->
+            <div>
+              <label class="text-xs font-bold text-gray-600">패널 모델</label>
+              <select th:field="*{panelType}"
+                class="mt-2 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm bg-white focus:border-[var(--warm-orange)] focus:ring-2 focus:ring-[var(--warm-yellow)]/30">
+                <option value="">패널 종류를 선택하세요</option>
+                <option th:each="p : ${panelTypes}" th:value="${p}" th:text="${p}"></option>
+              </select>
+            </div>
+          </div>
+
+          <script>
+            function onChangeManufacturer() {
+              const mfId = document.getElementById("manufacturer").value;
+              const panelSelect = document.getElementById("panelType");
+
+              // 패널 목록 초기화
+              panelSelect.innerHTML = '<option value="">데이터 로딩 중...</option>';
+
+              if (!mfId) {
+                panelSelect.innerHTML = '<option value="">패널 종류를 선택하세요</option>';
+                return;
+              }
+
+              fetch('/system/api/panels?mfId=' + mfId)
+                .then(res => res.json())
+                .then(list => {
+                  // 초기화 후 옵션 추가
+                  panelSelect.innerHTML = '<option value="">패널 종류를 선택하세요</option>';
+                  list.forEach(name => {
+                    const opt = document.createElement("option");
+                    opt.value = name;
+                    opt.text = name;
+                    panelSelect.appendChild(opt);
+                  });
+                })
+                .catch(err => {
+                  console.error(err);
+                  panelSelect.innerHTML = '<option value="">목록 호출 실패</option>';
+                });
+            }
+          </script>
+
+          <!-- 패널 수량 -->
+          <div>
+            <label class="text-xs font-bold text-gray-600">패널 수량</label>
+            <input th:field="*{panelCount}" type="number" min="0" placeholder="0"
+              class="mt-2 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-[var(--warm-orange)] focus:ring-2 focus:ring-[var(--warm-yellow)]/30" />
+          </div>
+
+          <!-- 국가 -->
+          <div>
+            <label class="text-xs font-bold text-gray-600">국가</label>
+            <select th:field="*{country}"
+              class="mt-2 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm bg-white focus:border-[var(--warm-orange)] focus:ring-2 focus:ring-[var(--warm-yellow)]/30">
+              <option th:each="c : ${countries}" th:value="${c.code}" th:text="${c.name}"></option>
+            </select>
+          </div>
+
+          <!-- 우편번호 + 좌표 자동 변환 -->
+          <div class="sm:col-span-2">
+            <label class="text-xs font-bold text-gray-600">우편번호</label>
+            <div class="mt-2 flex gap-2">
+              <input th:field="*{postalCode}" type="text" placeholder="우편번호를 입력하세요"
+                class="h-10 flex-1 rounded-lg border border-gray-200 px-3 text-sm focus:border-[var(--warm-orange)] focus:ring-2 focus:ring-[var(--warm-yellow)]/30" />
+              <button type="button" onclick="autoGeocode()"
+                class="h-10 rounded-lg border border-gray-200 bg-white px-4 text-sm font-bold hover:bg-gray-50">
+                좌표 자동 변환
+              </button>
+            </div>
+          </div>
+
+          <!-- 위도/경도 -->
+          <div>
+            <label class="text-xs font-bold text-gray-600">위도</label>
+            <input th:field="*{lat}" type="text" placeholder="자동 변환 또는 직접 입력"
+              class="mt-2 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-[var(--warm-orange)] focus:ring-2 focus:ring-[var(--warm-yellow)]/30" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-gray-600">경도</label>
+            <input th:field="*{lon}" type="text" placeholder="자동 변환 또는 직접 입력"
+              class="mt-2 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:border-[var(--warm-orange)] focus:ring-2 focus:ring-[var(--warm-yellow)]/30" />
+          </div>
+
+          <!-- 설치일 -->
+          <div class="sm:col-span-2">
+            <label class="text-xs font-bold text-gray-600">설치일</label>
+            <input th:field="*{installDate}" type="date"
+              class="mt-2 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm bg-white focus:border-[var(--warm-orange)] focus:ring-2 focus:ring-[var(--warm-yellow)]/30" />
+          </div>
+    </div>
+    </section>
+
+    <div class="flex justify-end">
+      <button type="submit"
+        class="h-11 rounded-lg bg-[var(--warm-yellow)] px-6 text-sm font-extrabold text-[#7a4b00] hover:opacity-95"
+        th:text="${isEditMode} ? '시스템 수정' : '시스템 등록'">
+        시스템 등록
+      </button>
+    </div>
+    </form>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer th:replace="~{fragments/footer :: footerFragment}"></footer>
+
+  <script>
+    function requestPanelInfo() {
+      const mfName = document.getElementById("panelManufacturerText").value;
+      const modelName = document.getElementById("panelModelText").value;
+
+      if (!mfName || !modelName) {
+        alert("제조사와 모델명을 모두 입력해 주세요.");
+        return;
+      }
+
+      // UX상 전송 완료 처리 (실제 DB 연동 시 fetch 사용)
+      alert(`[요청 전송 완료]\n관리자에게 해당 패널 정보 추가 요청을 보냈습니다.\n\n요청 제조사: ${mfName}\n요청 모델명: ${modelName}`);
+
+      // 입력창 초기화
+      document.getElementById("panelManufacturerText").value = "";
+      document.getElementById("panelModelText").value = "";
+    }
+
+    function autoGeocode() {
+      const country = document.getElementById("country").value;
+      const postalCode = document.getElementById("postalCode").value;
+
+      if (!postalCode) {
+        alert("우편번호를 먼저 입력해 주세요.");
+        return;
+      }
+
+      // 검색어 구성: 더 정확한 검색을 위해 국가명도 함께 전송
+      let query = postalCode;
+      if (country) {
+        query += ", " + country;
+      }
+
+      // OpenStreetMap Nominatim API (무료/No-key)
+      const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`;
+
+      fetch(url)
+        .then(res => res.json())
+        .then(data => {
+          if (data && data.length > 0) {
+            // 첫 번째 결과 사용
+            const lat = data[0].lat;
+            const lon = data[0].lon;
+
+            document.getElementById("lat").value = lat;
+            document.getElementById("lon").value = lon;
+            alert("좌표 변환 성공: " + lat + ", " + lon);
+          } else {
+            alert("해당 우편번호 위/경도를 찾을 수 없습니다.");
+          }
+        })
+        .catch(err => {
+          console.error(err);
+          alert("지오코딩 서비스 연결 실패");
+        });
+    }
+  </script>
+
+</body>
+
+</html>

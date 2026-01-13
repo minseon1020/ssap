@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>SSAP - 알림 센터</title>
+    
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <style>
+        /* 알림 센터 전용 스타일 */
+        .noti-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .noti-header {
+            padding: 20px 30px;
+            border-bottom: 1px solid #f0f0f0;
+            background-color: #fafafa;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .noti-list { list-style: none; padding: 0; margin: 0; }
+
+        .noti-item {
+            display: flex;
+            gap: 20px;
+            padding: 25px 30px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            position: relative;
+        }
+
+        .noti-item:hover { background-color: #fffaf0; }
+
+        .noti-icon-box {
+            width: 50px; height: 50px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; flex-shrink: 0;
+        }
+
+        /* 알림 타입별 색상 */
+        .type-request { background-color: #e3f2fd; color: #1976d2; }
+        .type-approved { background-color: #e8f5e9; color: #388e3c; }
+        .type-rejected { background-color: #ffebee; color: #d32f2f; }
+
+        .noti-content { flex: 1; }
+        .noti-type { font-size: 0.9rem; font-weight: 700; color: #555; margin-bottom: 5px; display: block; }
+        .noti-text { font-size: 1rem; color: #333; line-height: 1.5; margin: 0; }
+        .noti-time { font-size: 0.85rem; color: #999; margin-top: 8px; display: block; }
+
+        /* 안 읽음(New) 빨간 점 */
+        .new-dot {
+            width: 8px; height: 8px; background-color: #ff4444;
+            border-radius: 50%; position: absolute; right: 30px; top: 50%; transform: translateY(-50%);
+        }
+
+        .empty-state { padding: 60px; text-align: center; color: #999; }
+        .empty-state i { font-size: 3rem; margin-bottom: 15px; opacity: 0.3; }
+        
+        /* 페이지 제목 여백 */
+        .page-header { margin-bottom: 30px; margin-top: 20px; }
+    </style>
+</head>
+
+<body>
+
+    <nav th:replace="~{fragments/header :: navbar('home')}"></nav>
+
+    <main class="main-content">
+        
+        <div class="page-header">
+            <h2 class="page-title" style="font-size: 1.8rem; font-weight: bold; color: #333;">
+                <i class="fas fa-bell" style="color: #FFB74D; margin-right: 10px;"></i>알림 센터
+            </h2>
+        </div>
+
+        <div class="noti-container">
+            <div class="noti-header">
+                <h2 style="font-size:1.1rem; font-weight:bold; color:#333; margin:0;">받은 알림 목록</h2>
+                <span style="font-size: 0.9rem; color: #888;">최근 30일 내역</span>
+            </div>
+
+            <ul class="noti-list" id="notiList">
+                
+                <li th:if="${#lists.isEmpty(notifications)}" class="empty-state">
+                    <i class="far fa-envelope-open"></i>
+                    <p>새로운 알림이 없습니다.</p>
+                </li>
+
+                <li th:each="noti : ${notifications}" 
+                    th:onclick="handleClick(this, [[${noti.MSG_ID}]], [[${noti.MSG_TYPE}]])"
+                    class="noti-item">
+                    
+                    <div class="noti-icon-box"
+                         th:classappend="${noti.MSG_TYPE == 'PANEL_APPROVED'} ? 'type-approved' : 
+                                        (${noti.MSG_TYPE == 'PANEL_REJECTED'} ? 'type-rejected' : 'type-request')">
+                        <i class="fas" 
+                           th:classappend="${noti.MSG_TYPE == 'PANEL_APPROVED'} ? 'fa-check' : 
+                                          (${noti.MSG_TYPE == 'PANEL_REJECTED'} ? 'fa-times' : 'fa-info')"></i>
+                    </div>
+
+                    <div class="noti-content">
+                        <span class="noti-type" th:text="${noti.MSG_TYPE}">TYPE</span>
+                        <p class="noti-text" th:text="${noti.MSG_CONTENT}">내용</p>
+                        <span class="noti-time" th:text="${#dates.format(noti.CREATED_AT, 'yyyy-MM-dd HH:mm')}">시간</span>
+                    </div>
+                    
+                    <div th:if="${noti.STATUS == 'NEW'}" class="new-dot"></div>
+                </li>
+            </ul>
+        </div>
+    </main>
+
+    <script>
+        function handleClick(element, msgId, msgType) {
+            // 1. 서버에 읽음 처리 요청
+            fetch('/api/notifications/' + msgId + '/read', { method: 'POST' })
+            .then(response => response.text())
+            .then(result => {
+                if (result === 'SUCCESS') {
+                    
+                    // 2. 상단 헤더의 뱃지 숫자 줄이기 (화면 갱신 없이 즉시 반영)
+                    const badge = document.getElementById("alarmBadge");
+                    if(badge && !badge.classList.contains('hidden')) {
+                        let currentCount = parseInt(badge.innerText);
+                        if(currentCount > 1) {
+                            badge.innerText = currentCount - 1;
+                        } else {
+                            badge.classList.add('hidden');
+                        }
+                    }
+
+                    // 3. 페이지 이동 또는 목록 삭제
+                    if (msgType === 'PANEL_REQUEST') {
+                        // 관리자가 요청 알림 클릭 시 -> 패널 관리 페이지로 이동
+                        location.href = '/admin/panels-list'; 
+                    } else {
+                        // 일반 사용자가 승인/반려 알림 클릭 시 -> 목록에서 쓱 지우기
+                        element.style.transition = 'all 0.3s';
+                        element.style.opacity = '0';
+                        element.style.transform = 'translateX(20px)'; // 살짝 오른쪽으로 밀면서 사라짐
+                        setTimeout(() => element.remove(), 300);
+                    }
+                }
+            })
+            .catch(err => console.error("알림 처리 실패", err));
+        }
+    </script>
+
+</body>
+</html>

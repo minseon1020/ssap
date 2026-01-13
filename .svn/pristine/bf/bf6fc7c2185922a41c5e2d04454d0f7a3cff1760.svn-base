@@ -1,0 +1,133 @@
+
+package com.future.my.system;
+
+import com.future.my.customer.Customer;
+import com.future.my.system.CustSysDto;
+import com.future.my.system.CustSysDetailDto;
+import jakarta.servlet.http.HttpSession;
+import java.util.List;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+
+@Controller
+@RequestMapping("/system")
+public class SystemController {
+
+    private final SystemService systemService;
+
+    public SystemController(SystemService systemService) {
+        this.systemService = systemService;
+    }
+
+    // 시스템 관리 페이지: GET /system
+    @GetMapping("")
+    public String systemPage(Model model, HttpSession session) {
+        Customer loginCustomer = (Customer) session.getAttribute("loginCustomer");
+        if (loginCustomer == null) {
+            return "redirect:/login";
+        }
+
+        // 로그인된 사용자의 시스템 목록 조회
+        List<CustSysDto> systems = systemService.getSystemList(loginCustomer.getCustomerId());
+        model.addAttribute("systems", systems);
+
+        return "system/system";
+    }
+
+    // 등록 페이지: GET /system/register
+    @GetMapping("/register")
+    public String registerPage(Model model, HttpSession session) {
+        // 로그인 체크
+        if (session.getAttribute("loginCustomer") == null) {
+            return "redirect:/login";
+        }
+
+        // 1) 제조사 목록 (MF_ID, MF_NAME)
+        model.addAttribute("manufacturers", systemService.getPanelManufacturers());
+        // 2) 패널 모델 목록: 처음엔 빈 리스트 (AJAX로 제조사 선택 시 로딩)
+        model.addAttribute("panelTypes", List.of());
+
+        // 국가 목록 로드
+        model.addAttribute("countries", systemService.getCountryList());
+
+        // th:object 바인딩용 폼 객체 필수
+        SystemRegisterForm form = new SystemRegisterForm();
+        form.setUserKey("USER-A1B2-C3D4"); // 임시(나중에 session에서 가져오면 됨)
+        form.setCountry("South Korea");
+        model.addAttribute("systemRegisterForm", form);
+
+        return "system/system_register"; // templates/system/system_register.html
+    }
+
+    // [AJAX] 제조사 ID에 따른 패널 목록 반환
+    @GetMapping("/api/panels")
+    @ResponseBody
+    public List<String> getPanelModels(@RequestParam("mfId") String mfId) {
+        return systemService.getPanelModels(mfId);
+    }
+
+    // 상세 페이지: GET /system/detail/{id}
+    @GetMapping("/detail/{id}")
+    public String systemDetail(@PathVariable("id") String custSysId, Model model, HttpSession session) {
+        if (session.getAttribute("loginCustomer") == null) {
+            return "redirect:/login";
+        }
+
+        CustSysDetailDto system = systemService.getSystemDetail(custSysId);
+        model.addAttribute("system", system);
+
+        return "system/system_detail";
+    }
+
+    // 발전량 관리 페이지: GET /system/power/{id}
+    @GetMapping("/power/{id}")
+    public String powerGeneration(@PathVariable("id") String custSysId, Model model, HttpSession session) {
+        if (session.getAttribute("loginCustomer") == null) {
+            return "redirect:/login";
+        }
+
+        // 시스템 기본 정보를 가져와서 상단 선택박스 등에 활용
+        CustSysDetailDto system = systemService.getSystemDetail(custSysId);
+        model.addAttribute("system", system);
+
+        return "system/system_power"; // 새로운 템플릿
+    }
+
+    // 등록 처리: POST /system/register
+    @PostMapping("/register")
+    public String registerSubmit(@ModelAttribute("systemRegisterForm") SystemRegisterForm form,
+            HttpSession session) {
+        Customer loginCustomer = (Customer) session.getAttribute("loginCustomer");
+        if (loginCustomer == null) {
+            return "redirect:/login";
+        }
+
+        try {
+            // 세션의 사용자 ID 주입
+            form.setCustId(loginCustomer.getCustomerId());
+
+            // 기본값 처리 (DB Not Null 또는 Type 에러 방지)
+            if (form.getPanelCount() == null)
+                form.setPanelCount(0);
+            if (form.getLat() == null)
+                form.setLat(0.0);
+            if (form.getLon() == null)
+                form.setLon(0.0);
+            if (form.getInstallDate() == null)
+                form.setInstallDate(java.time.LocalDate.now());
+            if (form.getCountry() == null || form.getCountry().isEmpty())
+                form.setCountry("KR");
+
+            // DB 등록
+            systemService.registerSystem(form);
+        } catch (Exception e) {
+            e.printStackTrace();
+            // 에러 발생 시 로그 찍고 다시 등록 페이지로 (가능하면 에러 메시지 전달)
+            return "redirect:/system/register?error=true";
+        }
+
+        return "redirect:/system";
+    }
+}

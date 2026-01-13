@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title th:text="${pageTitle} ?: 'SSAP - Power Generation Management'">SSAP - Power Generation Management</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Noto+Sans+KR:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+        .main-content {
+            margin-left: 0 !important;
+        }
+
+        .page-wrapper {
+            padding: 38px 40px;
+            max-width: 1400px;
+            margin: 0 auto !important;
+            width: 100%;
+        }
+
+        .page-title {
+            font-size: 34px;
+            font-weight: 800;
+            color: #111;
+            margin-bottom: 30px;
+            letter-spacing: -0.02em;
+        }
+
+        /* 카드 공통 스타일 */
+        .content-card {
+            background: #fff;
+            border: 1px solid #e7ebf2;
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+        }
+
+        .section-header {
+            font-size: 20px;
+            font-weight: 700;
+            color: #111;
+            margin-bottom: 20px;
+        }
+
+        /* 입력 폼 스타일 */
+        .input-row {
+            display: flex;
+            gap: 20px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .input-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-control {
+            height: 48px;
+            padding: 0 16px;
+            border: 1px solid #e1e1e1;
+            border-radius: 8px;
+            font-size: 15px;
+            color: #333;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: #FFA500;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255, 165, 0, 0.1);
+        }
+
+        .btn-register {
+            height: 48px;
+            padding: 0 32px;
+            background: linear-gradient(90deg, #FFB74D, #FFA726);
+            color: white;
+            font-weight: 700;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: transform 0.1s, opacity 0.1s;
+        }
+
+        .btn-register:hover {
+            opacity: 0.95;
+            transform: translateY(-1px);
+        }
+
+        /* 테이블 스타일 */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .data-table th {
+            text-align: left;
+            font-size: 13px;
+            color: #888;
+            font-weight: 600;
+            padding: 12px 16px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .data-table td {
+            padding: 18px 16px;
+            font-size: 14px;
+            color: #333;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .data-table tr:hover td {
+            background-color: #fafafa;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .action-link {
+            color: #555;
+            text-decoration: underline;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .action-link:hover {
+            color: #FFA500;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col">
+    <!-- Header -->
+    <header th:replace="~{fragments/header :: navbar(currentMenu='system')}"></header>
+
+    <div class="main-content page-wrapper flex-1">
+        <h1 class="page-title">발전량 관리</h1>
+
+        <!-- 1. 실제 발전량 등록 -->
+        <div class="content-card">
+            <div class="section-header">실제 발전량 등록</div>
+            <form th:action="@{/system/power/register}" method="post">
+                <div class="input-row">
+                    <!-- 날짜 -->
+                    <div class="input-group">
+                        <label class="input-label">날짜</label>
+                        <input type="date" class="form-control" name="logDate" required>
+                    </div>
+
+                    <!-- 발전소 시스템 선택 -->
+                    <div class="input-group">
+                        <label class="input-label">발전소 시스템</label>
+                        <select class="form-control" name="custSysId"
+                            onchange="if(this.value) location.href='/system/power/' + this.value">
+                            <option value="" th:if="${#lists.isEmpty(allSystems)}">등록된 발전소가 없습니다</option>
+                            <option th:each="sys : ${allSystems}" th:value="${sys.custSysId}"
+                                th:text="${sys.systemName}"
+                                th:selected="${system != null and sys.custSysId == system.custSysId}">
+                                서구 발전소
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- 실제 발전량 -->
+                    <div class="input-group">
+                        <label class="input-label">일일 발전량 (kWh)</label>
+                        <input type="number" class="form-control" name="gen" placeholder="발전량 입력" step="0.1" required>
+                    </div>
+
+                    <!-- 등록 버튼 -->
+                    <button type="submit" class="btn-register">등록</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 2. 발전량 데이터 (테이블) -->
+        <div class="content-card">
+            <div class="section-header">발전량 데이터</div>
+            <div style="overflow-x: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>날짜</th>
+                            <th>발전소</th>
+                            <th>총 발전소 출력</th>
+                            <th>일일 발전량</th>
+                            <th>예측 발전량</th>
+                            <th>수익</th>
+                            <th>탄소 저감 수치</th>
+                            <th>액션</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- 실제 데이터 바인딩 -->
+                        <tr th:each="log : ${dailyLogs}">
+                            <td th:text="${log.logDate}">2024-05-22</td>
+                            <td th:text="${system.systemName}">SSAP-A1 (서울)</td>
+                            <!-- panelMaxPower가 null일 경우 0 처리 -->
+                            <!-- panelMaxPower가 null일 경우 0 처리 -->
+                            <td
+                                th:text="${system.panelMaxPower != null ? #numbers.formatDecimal(system.panelMaxPower / 1000.0, 1, 1) : 0} + ' kW'">
+                                3.0 kW</td>
+                            <td th:text="${log.gen} + ' kWh'">450 kWh</td>
+                            <td th:text="${log.predGen} + ' kWh'">480 kWh</td>
+                            <td th:text="'₩' + ${#numbers.formatInteger(log.income, 3, 'COMMA')}">₩71,550</td>
+                            <td th:text="${#numbers.formatDecimal(log.co2, 1, 2)} + ' kg'">210.50 kg</td>
+                            <td>
+                                <form th:action="@{/system/power/delete}" method="post"
+                                    onsubmit="return confirm('정말 삭제하시겠습니까?');">
+                                    <input type="hidden" name="dailyLogId" th:value="${log.dailyLogId}">
+                                    <input type="hidden" name="custSysId" th:value="${system.custSysId}">
+                                    <button type="submit" class="action-link"
+                                        style="color: #ff4d4d; border:none; background:none; padding:0; text-decoration:underline;">삭제</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <!-- 데이터가 없을 경우 메시지 표시 -->
+                        <tr th:if="${#lists.isEmpty(dailyLogs)}">
+                            <td colspan="8" style="text-align:center; padding: 30px; color: #888;">
+                                등록된 발전량 데이터가 없습니다.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer th:replace="~{fragments/footer :: footerFragment}"></footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const dateInput = document.querySelector('input[name="logDate"]');
+            if (dateInput) {
+                const today = new Date();
+                const sixDaysAgo = new Date();
+                sixDaysAgo.setDate(today.getDate() - 6);
+
+                // YYYY-MM-DD 형식으로 변환 함수
+                const formatDate = (date) => {
+                    const year = date.getFullYear();
+                    const month = String(date.getMonth() + 1).padStart(2, '0');
+                    const day = String(date.getDate()).padStart(2, '0');
+                    return `${year}-${month}-${day}`;
+                };
+
+                // min: 6일 전, max: 오늘 (미래 날짜 선택 불가)
+                dateInput.min = formatDate(sixDaysAgo);
+                dateInput.max = formatDate(today);
+
+                // 편의를 위해 오늘 날짜를 기본 선택
+                dateInput.value = formatDate(today);
+            }
+        });
+    </script>
+</body>
+
+</html>

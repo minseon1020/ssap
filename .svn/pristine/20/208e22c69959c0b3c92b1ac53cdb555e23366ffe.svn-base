@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko" class="light" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/admin-header :: header-style}"></th:block>
+    <title>SSAP 관리자 - 시스템 장애/알림 로그</title>
+</head>
+<body class="font-sans bg-background-light dark:bg-slate-900 text-text-primary dark:text-text-primary-dark transition-colors duration-300">
+
+    <nav th:replace="~{fragments/admin-header :: top-header('alerts')}"></nav>
+
+    <main class="w-full mx-auto p-6 animate-[fadeIn_0.3s_ease-out]">
+        
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                <span class="material-symbols-outlined text-red-500">warning</span> 시스템 장애 로그
+            </h2>
+            <div class="text-sm text-slate-500">
+                발전소 설비에서 발생한 오류 및 경고 메시지를 모니터링합니다. (신청 알림 제외)
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 mb-6 flex flex-wrap items-center gap-3">
+            <div class="relative">
+                <select class="appearance-none py-2 pl-3 pr-8 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-sm font-bold text-slate-700 dark:text-white focus:ring-2 focus:ring-red-500 outline-none">
+                    <option value="ALL">전체 등급</option>
+                    <option value="CRITICAL">🔴 심각 (Critical)</option>
+                    <option value="ERROR">🟠 오류 (Error)</option>
+                    <option value="WARNING">🟡 경고 (Warning)</option>
+                </select>
+                <span class="absolute right-2 top-2.5 pointer-events-none text-slate-500 material-symbols-outlined text-lg">expand_more</span>
+            </div>
+            
+            <div class="ml-auto flex gap-2">
+                 <button type="button" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-sm font-bold transition flex items-center gap-1">
+                    <span class="material-symbols-outlined text-sm">download</span> 로그 다운로드
+                </button>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-sm overflow-hidden">
+            <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 dark:bg-slate-700/50 text-slate-500 dark:text-slate-400 font-medium border-b border-slate-200 dark:border-slate-700">
+                    <tr>
+                        <th class="px-6 py-4">등급</th>
+                        <th class="px-6 py-4">발생 시각</th>
+                        <th class="px-6 py-4">장비명 (ID)</th>
+                        <th class="px-6 py-4">오류 내용</th>
+                        <th class="px-6 py-4 text-center">조치 상태</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+                    
+                    <tr th:if="${#lists.isEmpty(alerts)}">
+                        <td colspan="5" class="px-6 py-16 text-center text-slate-400">
+                            <span class="material-symbols-outlined text-4xl mb-2 block text-green-500">check_circle</span>
+                            현재 발생한 시스템 장애가 없습니다.
+                        </td>
+                    </tr>
+
+                    <tr th:each="alert : ${alerts}" class="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition">
+                        
+                        <td class="px-6 py-4">
+                            <span th:if="${alert.alertType == 'CRITICAL'}" class="inline-flex items-center gap-1 px-2 py-1 bg-red-100 text-red-600 rounded-full text-xs font-bold">
+                                <span class="material-symbols-outlined text-sm">error</span> 심각
+                            </span>
+                            <span th:if="${alert.alertType == 'ERROR'}" class="inline-flex items-center gap-1 px-2 py-1 bg-orange-100 text-orange-600 rounded-full text-xs font-bold">
+                                <span class="material-symbols-outlined text-sm">warning</span> 오류
+                            </span>
+                            <span th:if="${alert.alertType == 'WARNING'}" class="inline-flex items-center gap-1 px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs font-bold">
+                                <span class="material-symbols-outlined text-sm">info</span> 경고
+                            </span>
+                            <span th:if="${alert.alertType != 'CRITICAL' and alert.alertType != 'ERROR' and alert.alertType != 'WARNING'}" 
+                                   class="inline-flex items-center gap-1 px-2 py-1 bg-slate-100 text-slate-600 rounded-full text-xs font-bold">
+                                <span class="material-symbols-outlined text-sm">notifications</span> 정보
+                            </span>
+                        </td>
+
+                        <td class="px-6 py-4">
+                            <div class="flex flex-col">
+                                <span class="text-slate-800 dark:text-white font-medium" th:text="${alert.timeAgo}">방금 전</span>
+                                <span class="text-xs text-slate-400" th:text="${#dates.format(alert.alertDate, 'yyyy-MM-dd HH:mm:ss')}">2026-01-06 12:00</span>
+                            </div>
+                        </td>
+
+                        <td class="px-6 py-4">
+                             <span class="font-bold text-slate-700 dark:text-gray-300" th:text="${alert.systemName != null ? alert.systemName : '시스템 공통'}">인버터 #3</span>
+                             <span class="text-xs text-slate-400 block" th:text="'ID: ' + ${alert.alertId}">ID: A-001</span>
+                        </td>
+
+                        <td class="px-6 py-4">
+                            <span class="text-slate-800 dark:text-gray-200" th:text="${alert.message}">DC 전압 과소 (Low Voltage)</span>
+                        </td>
+
+                        <td class="px-6 py-4 text-center">
+                            <button type="button" class="text-xs font-bold px-3 py-1.5 border border-slate-200 rounded hover:bg-slate-50 transition text-slate-500">
+                                확인
+                            </button>
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <th:block th:replace="~{fragments/admin-header :: notification-script}"></th:block>
+
+</body>
+</html>

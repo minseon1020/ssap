@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.future.my.home.dao.HomeDao">
+
+    <select id="selectSystemList" resultType="com.future.my.map.vo.CustSysVO">
+        SELECT
+            c.CUST_SYS_ID as "custSysId",
+            NVL(c.SYSTEM_NAME, '발전소 ' || SUBSTR(c.CUST_SYS_ID, 3) || ' (' || TO_CHAR(c.INSTALL_DATE, 'YYYY-MM-DD') || ')') as "systemName",
+            c.LAT as "lat",
+            c.LON as "lon",
+            -- Total Output: PNL_CNT * PNL_POWER(W) / 1000
+            ROUND((c.PNL_CNT * p.PNL_POWER) / 1000, 2) as "totalOutput"
+        FROM CUST_SYS c
+        LEFT JOIN PANEL_INFO p ON c.PNL_ID = p.PNL_ID
+        WHERE c.CUST_ID = #{custId}
+          AND (c.DEL_YN IS NULL OR c.DEL_YN = 'N')
+        ORDER BY c.CUST_SYS_ID DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html class="light" lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title th:text="${pageTitle} ?: '개인정보 관리'">개인정보 관리</title>
+
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Noto+Sans+KR:wght@100..900&display=swap"
+    rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+
+  <style type="text/tailwindcss">
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+    :root { --warm-yellow:#FFD62C; --warm-orange:#FFA500; }
+  </style>
+
+  <script>
+    tailwind = window.tailwind || {};
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "background-light": "#f6f7f8",
+            "background-dark": "#101922",
+            "warm-yellow": "#FFD62C",
+            "warm-orange": "#FFA500",
+          },
+          fontFamily: { display: ["Space Grotesk", "Noto Sans KR", "sans-serif"] }
+        }
+      }
+    }
+  </script>
+
+  <!-- 사이드바 제거 후 남는 좌측 여백 방지 (중앙 정렬) -->
+  <style>
+    .main-content {
+      margin-left: 0 !important;
+      max-width: 1400px;
+      margin: 0 auto !important;
+      width: 100%;
+    }
+  </style>
+</head>
+
+<body class="font-display bg-background-light dark:bg-background-dark min-h-screen flex flex-col">
+
+  <!-- Header (기존 sidebar -> header로 교체) -->
+  <header th:replace="~{fragments/header :: navbar(currentMenu='settings')}"></header>
+
+  <!-- Content -->
+  <div class="main-content flex-1">
+    <main class="mx-auto w-full max-w-4xl px-4 py-10">
+      <div class="rounded-3xl border border-gray-200 bg-white p-8 shadow-xl dark:border-gray-700 dark:bg-[#0f1722]">
+
+        <div class="mb-8">
+          <h1 class="text-2xl font-black text-[#111418] dark:text-white">개인정보 관리</h1>
+          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">계정 정보를 확인하고 수정할 수 있습니다.</p>
+        </div>
+
+        <!-- 메시지 -->
+        <div th:if="${successMessage}"
+          class="mb-6 rounded-2xl border border-green-200 bg-green-50 px-5 py-4 text-green-800 dark:border-green-700 dark:bg-green-900/30 dark:text-green-200">
+          <span th:text="${successMessage}"></span>
+        </div>
+        <div th:if="${errorMessage}"
+          class="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-red-700 dark:border-red-700 dark:bg-red-900/30 dark:text-red-200">
+          <span th:text="${errorMessage}"></span>
+        </div>
+
+        <!-- 프로필 영역 -->
+        <div class="flex items-center gap-6">
+          <div class="relative">
+            <div
+              class="h-20 w-20 rounded-full border border-gray-200 bg-gray-50 flex items-center justify-center dark:border-gray-700 dark:bg-gray-800">
+              <span class="material-symbols-outlined text-gray-400 text-4xl">person</span>
+            </div>
+            <div
+              class="absolute -bottom-1 -right-1 h-7 w-7 rounded-full bg-white border border-gray-200 flex items-center justify-center shadow-sm dark:bg-gray-900 dark:border-gray-700">
+              <span class="material-symbols-outlined text-gray-500 text-base">photo_camera</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 정보 수정 form 1개 (name/country/currentPassword 통합) -->
+        <form class="mt-8 space-y-6" th:action="@{/settings/update}" method="post" th:object="${settingsForm}">
+
+          <!-- ID -->
+          <div>
+            <label class="block text-xs font-bold text-gray-600 dark:text-gray-300">ID</label>
+            <input th:field="*{logId}" readonly class="mt-2 h-12 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 text-sm text-gray-500
+                        focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300" />
+          </div>
+
+          <!-- 이름 -->
+          <div>
+            <label class="block text-xs font-bold text-gray-600 dark:text-gray-300">이름</label>
+            <input th:field="*{name}" class="mt-2 h-12 w-full rounded-xl border border-gray-200 bg-white px-4 text-sm
+                        focus:border-[var(--warm-orange)] focus:outline-none focus:ring-2 focus:ring-[var(--warm-yellow)]/30
+                        dark:border-gray-700 dark:bg-gray-900 dark:text-white" />
+          </div>
+
+          <!-- 기본 국가 -->
+          <div>
+            <label class="block text-xs font-bold text-gray-600 dark:text-gray-300">기본 국가</label>
+            <select th:field="*{country}" class="mt-2 h-12 w-full rounded-xl border border-gray-200 bg-white px-4 text-sm
+                         focus:border-[var(--warm-orange)] focus:outline-none focus:ring-2 focus:ring-[var(--warm-yellow)]/30
+                         dark:border-gray-700 dark:bg-gray-900 dark:text-white">
+              <option th:each="c : ${countries}" th:value="${c.code}" th:text="${c.name}"></option>
+            </select>
+          </div>
+
+          <!-- 정보 수정 시 현재비번 -->
+          <div>
+            <label class="block text-xs font-bold text-gray-600 dark:text-gray-300">현재 비밀번호</label>
+            <input th:field="*{currentPassword}" type="password" placeholder="현재 비밀번호 입력" class="mt-2 h-12 w-full rounded-xl border border-gray-200 bg-white px-4 text-sm
+                        focus:border-[var(--warm-orange)] focus:outline-none focus:ring-2 focus:ring-[var(--warm-yellow)]/30
+                        dark:border-gray-700 dark:bg-gray-900 dark:text-white" />
+          </div>
+
+          <div class="flex justify-end">
+            <button type="submit"
+              class="h-10 rounded-xl bg-[var(--warm-orange)] px-6 text-xs font-black text-white hover:opacity-95">
+              수정
+            </button>
+          </div>
+        </form>
+
+        <hr class="my-8 border-gray-100 dark:border-gray-800" />
+
+        <!-- 비밀번호 변경 토글 -->
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-black text-[#111418] dark:text-white">비밀번호 변경</h2>
+            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+              보안을 위해 비밀번호를 주기적으로 변경하는 것을 권장합니다.
+            </p>
+          </div>
+          <button type="button" id="togglePwBox"
+            class="h-9 rounded-lg bg-[#111418] px-4 text-xs font-bold text-white hover:opacity-90">
+            비밀번호 변경
+          </button>
+        </div>
+
+        <!-- 비밀번호 변경 폼(토글) -->
+        <form id="pwBox" class="mt-5 hidden space-y-4" th:action="@{/settings/password}" method="post"
+          th:object="${passwordChangeForm}">
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div class="sm:col-span-1">
+              <label class="block text-xs font-bold text-gray-600 dark:text-gray-300">현재 비밀번호</label>
+              <input th:field="*{currentPassword}" type="password" class="mt-2 h-12 w-full rounded-xl border border-gray-200 bg-white px-4 text-sm
+                          focus:border-[var(--warm-orange)] focus:outline-none focus:ring-2 focus:ring-[var(--warm-yellow)]/30
+                          dark:border-gray-700 dark:bg-gray-900 dark:text-white" />
+            </div>
+            <div class="sm:col-span-1">
+              <label class="block text-xs font-bold text-gray-600 dark:text-gray-300">새 비밀번호</label>
+              <input th:field="*{newPassword}" type="password" class="mt-2 h-12 w-full rounded-xl border border-gray-200 bg-white px-4 text-sm
+                          focus:border-[var(--warm-orange)] focus:outline-none focus:ring-2 focus:ring-[var(--warm-yellow)]/30
+                          dark:border-gray-700 dark:bg-gray-900 dark:text-white" />
+            </div>
+            <div class="sm:col-span-1">
+              <label class="block text-xs font-bold text-gray-600 dark:text-gray-300">새 비밀번호 확인</label>
+              <input th:field="*{newPasswordConfirm}" type="password" class="mt-2 h-12 w-full rounded-xl border border-gray-200 bg-white px-4 text-sm
+                          focus:border-[var(--warm-orange)] focus:outline-none focus:ring-2 focus:ring-[var(--warm-yellow)]/30
+                          dark:border-gray-700 dark:bg-gray-900 dark:text-white" />
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="submit"
+              class="h-10 rounded-xl bg-[#111418] px-5 text-xs font-bold text-white hover:opacity-90">
+              변경 저장
+            </button>
+          </div>
+        </form>
+
+        <hr class="my-8 border-gray-100 dark:border-gray-800" />
+
+        <!-- 회원 탈퇴 섹션 -->
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-black text-red-600 dark:text-red-400">회원 탈퇴</h2>
+            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+              탈퇴 시 모든 정보가 삭제되며 복구할 수 없습니다.
+            </p>
+          </div>
+          <form id="withdrawForm" th:action="@{/settings/withdraw}" method="post"
+            onsubmit="return confirm('정말 탈퇴하시겠습니까? 탈퇴 후에는 데이터를 복구할 수 없습니다.');">
+            <button type="submit"
+              class="h-9 rounded-lg border border-red-200 bg-white px-4 text-xs font-bold text-red-600 hover:bg-red-50 dark:border-red-900 dark:bg-gray-900 dark:hover:bg-red-900/20">
+              회원 탈퇴
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Footer -->
+  <footer th:replace="~{fragments/footer :: footerFragment}"></footer>
+
+  <script>
+    const btn = document.getElementById("togglePwBox");
+    const box = document.getElementById("pwBox");
+    btn?.addEventListener("click", () => box.classList.toggle("hidden"));
+  </script>
+
+</body>
+
+</html>

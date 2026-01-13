@@ -1,0 +1,74 @@
+# English messages
+nav.home=Home
+nav.map=Location-based Prediction
+nav.ai=AI Analysis
+nav.system=System Management
+nav.ranking=Ranking
+nav.settings=Personal Settings
+nav.logout=Logout
+nav.login=Login
+
+page.title.home=Get Started
+hero.title=Solar Power Generation Prediction and Revenue Analysis Service
+hero.description=Start smart energy management with SSAP. Maximize profits with accurate predictions and create a sustainable future.
+
+card.panel.title=Panel Registration
+card.panel.desc=Easily register and manage solar panel information.
+
+card.predict.title=Generation Prediction
+card.predict.desc=Accurately predict future power generation based on AI.
+
+card.analysis.title=Revenue/Carbon Analysis
+card.analysis.desc=Check expected revenue and environmental contribution at a glance.
+
+card.alert.title=Anomaly Alert
+card.alert.desc=Receive immediate notifications when system anomalies occur.
+
+button.login=Login
+button.signup=Sign Up
+
+# Dashboard
+dashboard.welcome=Hello, {0}!
+dashboard.subtitle=Check today's power generation status.
+dashboard.panel.manage=Manage Panels
+dashboard.prediction.view=View Predictions
+
+dashboard.stats.today.actual=Today's Actual Generation (kWh)
+dashboard.stats.today.predicted=Today's Predicted Generation (kWh)
+dashboard.stats.month.total=Monthly Total Generation (kWh)
+dashboard.stats.month.revenue=Monthly Expected Revenue (KRW)
+
+dashboard.chart.title=Recent Power Generation Trend
+dashboard.chart.viewmore=View More →
+
+dashboard.alerts.title=Alerts
+dashboard.alert.panel3.title=Inverter #3 Inspection Required
+dashboard.alert.panel3.time=Just detected
+dashboard.alert.low.title=Panel Warranty Expiring Soon
+dashboard.alert.low.time=Panel A-2, 14 days remaining
+dashboard.alert.success.title=Regular Inspection Completed
+dashboard.alert.success.time=2024-05-20, Morning system check
+
+# Landing Page
+landing.start=Get Started for Free
+landing.demo=Watch Demo
+landing.today.generation=Today's Generation
+
+landing.stats.users=Active Users
+landing.stats.panels=Registered Panels
+landing.stats.accuracy=Prediction Accuracy
+landing.stats.monitoring=Real-time Monitoring
+
+landing.features.title=Key Features
+landing.features.subtitle=Smart Solutions Provided by SSAP
+
+landing.cta.title=Start Now
+landing.cta.desc=Experience all features of SSAP for free
+landing.cta.button=Start Free Trial
+
+landing.footer.tagline=The Beginning of Smart Solar Management
+landing.footer.product=Product
+landing.footer.dashboard=Dashboard
+landing.footer.company=Company
+landing.footer.about=About Us
+landing.footer.contact=Contact

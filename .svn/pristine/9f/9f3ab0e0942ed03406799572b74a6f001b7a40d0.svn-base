@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:fragment="header-style">
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script>
+            tailwind.config = {
+                darkMode: 'class',
+                theme: {
+                    extend: {
+                        colors: {
+                            // 오렌지/레드 (태양광 테마)
+                            primary: '#f97316',       
+                            'primary-hover': '#ea580c', 
+                            'primary-bg': '#fff7ed',    
+                            
+                            secondary: '#64748b',     
+                            accent: '#ef4444',        
+                            
+                            background: { light: '#f8fafc', dark: '#0f172a' },
+                            text: { primary: '#1e293b', 'primary-dark': '#f1f5f9' }
+                        },
+                        fontFamily: {
+                            sans: ['Pretendard', 'sans-serif'],
+                            gugi: ['Gugi', 'cursive'], 
+                        }
+                    }
+                }
+            }
+        </script>
+        <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700&family=Gugi&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+        
+        <style>
+            body { font-family: 'Pretendard', sans-serif; }
+            @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+            .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+            .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+            .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+            .dark .custom-scrollbar::-webkit-scrollbar-thumb { background: #475569; }
+        </style>
+    </th:block>
+</head>
+<body>
+
+    <nav th:fragment="top-header(activeMenu)" class="w-full h-[70px] bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 px-8 flex items-center justify-between sticky top-0 z-50 shadow-sm transition-colors duration-300">
+        
+        <a th:href="@{/home}" class="flex items-center gap-3 text-decoration-none group">
+            <img src="/img/logo.png" alt="SSAP Logo" 
+                 class="h-10 w-auto object-contain transition-transform duration-300 group-hover:scale-110"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'"> <div class="flex flex-col">
+                <span style="font-family: 'Gugi', cursive;" class="text-xl leading-tight text-slate-800 dark:text-white group-hover:text-primary transition-colors">SSAP</span>
+                <span class="text-[10px] font-bold text-red-500 tracking-wider">ADMIN SYSTEM</span>
+            </div>
+        </a>
+
+        <ul class="hidden md:flex gap-2 items-center bg-slate-50 dark:bg-slate-800 p-1.5 rounded-xl">
+            <li>
+                <a th:href="@{/admin/dashboard}" 
+                   th:classappend="${activeMenu == 'dashboard'} ? 'bg-white dark:bg-slate-700 text-primary shadow-sm ring-1 ring-slate-200 dark:ring-slate-600' : 'text-slate-500 dark:text-slate-400 hover:text-primary dark:hover:text-primary-hover hover:bg-orange-50 dark:hover:bg-slate-700/50'"
+                   class="flex items-center gap-2 px-4 py-2 rounded-lg transition-all duration-200 text-sm font-bold">
+                   <span class="material-symbols-outlined text-[20px]">dashboard</span> 대시보드
+                </a>
+            </li>
+            <li>
+                <a th:href="@{/admin/members}" 
+                   th:classappend="${activeMenu == 'members'} ? 'bg-white dark:bg-slate-700 text-primary shadow-sm ring-1 ring-slate-200 dark:ring-slate-600' : 'text-slate-500 dark:text-slate-400 hover:text-primary dark:hover:text-primary-hover hover:bg-orange-50 dark:hover:bg-slate-700/50'"
+                   class="flex items-center gap-2 px-4 py-2 rounded-lg transition-all duration-200 text-sm font-bold">
+                   <span class="material-symbols-outlined text-[20px]">group</span> 회원관리
+                </a>
+            </li>
+            <li>
+                <a th:href="@{/admin/panels}" 
+                   th:classappend="${activeMenu == 'panels'} ? 'bg-white dark:bg-slate-700 text-primary shadow-sm ring-1 ring-slate-200 dark:ring-slate-600' : 'text-slate-500 dark:text-slate-400 hover:text-primary dark:hover:text-primary-hover hover:bg-orange-50 dark:hover:bg-slate-700/50'"
+                   class="flex items-center gap-2 px-4 py-2 rounded-lg transition-all duration-200 text-sm font-bold">
+                   <span class="material-symbols-outlined text-[20px]">solar_power</span> 발전소관리
+                </a>
+            </li>
+            <li>
+                <a th:href="@{/admin/alerts}" 
+                   th:classappend="${activeMenu == 'alerts'} ? 'bg-white dark:bg-slate-700 text-primary shadow-sm ring-1 ring-slate-200 dark:ring-slate-600' : 'text-slate-500 dark:text-slate-400 hover:text-primary dark:hover:text-primary-hover hover:bg-orange-50 dark:hover:bg-slate-700/50'"
+                   class="flex items-center gap-2 px-4 py-2 rounded-lg transition-all duration-200 text-sm font-bold">
+                   <span class="material-symbols-outlined text-[20px]">notifications_active</span> 알림로그
+                </a>
+            </li>
+            <li>
+                <a th:href="@{/admin/ai}" 
+                   th:classappend="${activeMenu == 'ai'} ? 'bg-white dark:bg-slate-700 text-primary shadow-sm ring-1 ring-slate-200 dark:ring-slate-600' : 'text-slate-500 dark:text-slate-400 hover:text-primary dark:hover:text-primary-hover hover:bg-orange-50 dark:hover:bg-slate-700/50'"
+                   class="flex items-center gap-2 px-4 py-2 rounded-lg transition-all duration-200 text-sm font-bold">
+                   <span class="material-symbols-outlined text-[20px]">psychology</span> AI 관리
+                </a>
+            </li>
+        </ul>
+
+        <div class="flex items-center gap-3">
+            <button onclick="document.documentElement.classList.toggle('dark')" class="w-10 h-10 rounded-full flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition">
+                <span class="material-symbols-outlined">light_mode</span>
+            </button>
+
+            <div class="relative">
+                <button type="button" id="notiBtn" onclick="toggleNotificationPopup()" 
+                        class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-orange-50 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-primary transition relative">
+                    <span class="material-symbols-outlined">notifications</span>
+                    <span id="alarmBadge" class="hidden absolute top-2 right-2 bg-red-500 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-slate-900 animate-pulse"></span>
+                </button>
+
+                <div id="notiPopup" class="hidden absolute top-14 right-0 w-[360px] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl z-50 overflow-hidden animate-[fadeIn_0.2s_ease-out]">
+                    <div class="px-5 py-3 bg-slate-50 dark:bg-slate-900/50 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center">
+                        <span class="font-bold text-sm text-slate-800 dark:text-white">알림 센터</span>
+                        <button onclick="markAllRead()" class="text-xs text-slate-500 hover:text-primary transition">모두 읽음</button>
+                    </div>
+                    <ul id="notiPopupList" class="max-h-[350px] overflow-y-auto custom-scrollbar divide-y divide-slate-100 dark:divide-slate-700"></ul>
+                </div>
+            </div>
+
+            <div class="h-8 w-[1px] bg-slate-200 dark:bg-slate-700 mx-1"></div>
+
+            <a th:href="@{/logout}" class="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-sm font-medium transition shadow-lg shadow-slate-300 dark:shadow-none hover:ring-2 ring-offset-2 ring-slate-800">
+                <span class="material-symbols-outlined text-[18px]">logout</span> 로그아웃
+            </a>
+        </div>
+    </nav>
+
+    <script th:fragment="notification-script">
+        document.addEventListener("DOMContentLoaded", function() {
+            updateBadgeCount();
+            
+            document.addEventListener('click', function(e) {
+                const popup = document.getElementById('notiPopup');
+                const btn = document.getElementById('notiBtn');
+                if (popup && !popup.classList.contains('hidden') && !popup.contains(e.target) && !btn.contains(e.target)) {
+                    popup.classList.add('hidden');
+                }
+            });
+        });
+
+        function updateBadgeCount() {
+            fetch('/api/notifications/unread-count')
+                .then(res => res.json())
+                .then(count => {
+                    const badge = document.getElementById("alarmBadge");
+                    if (count > 0) {
+                        badge.classList.remove("hidden");
+                    } else {
+                        badge.classList.add("hidden");
+                    }
+                }).catch(e => console.error('알림 에러:', e));
+        }
+
+        function toggleNotificationPopup() {
+            const popup = document.getElementById('notiPopup');
+            if (popup.classList.contains('hidden')) {
+                popup.classList.remove('hidden');
+                loadNotifications();
+            } else {
+                popup.classList.add('hidden');
+            }
+        }
+
+        function loadNotifications() {
+            const list = document.getElementById('notiPopupList');
+            list.innerHTML = '<li class="p-8 text-center text-slate-400 text-sm"><i class="fas fa-spinner fa-spin mr-2"></i>로딩 중...</li>';
+            
+            fetch('/api/notifications/list')
+                .then(res => res.json())
+                .then(data => {
+                    list.innerHTML = '';
+                    if (!data || data.length === 0) {
+                        list.innerHTML = '<li class="p-8 text-center text-slate-400 text-sm">새로운 알림이 없습니다.</li>';
+                        return;
+                    }
+
+                    data.forEach(noti => {
+                        let iconBg = 'bg-blue-50 text-blue-600', icon = 'info';
+                        if(noti.MSG_TYPE === 'PANEL_APPROVED') { iconBg = 'bg-green-50 text-green-600'; icon = 'check_circle'; }
+                        if(noti.MSG_TYPE === 'PANEL_REJECTED') { iconBg = 'bg-red-50 text-red-600'; icon = 'cancel'; }
+                        if(noti.MSG_TYPE === 'CRITICAL') { iconBg = 'bg-red-50 text-red-600'; icon = 'bolt'; }
+                        if(noti.MSG_TYPE === 'WARNING') { iconBg = 'bg-orange-50 text-orange-600'; icon = 'warning'; }
+
+                        const date = new Date(noti.CREATED_AT).toLocaleString();
+                        const isUnread = noti.STATUS === 'NEW';
+                        
+                        const li = document.createElement('li');
+                        li.className = `flex gap-4 p-4 hover:bg-orange-50 dark:hover:bg-slate-700/50 cursor-pointer transition ${isUnread ? 'bg-orange-50/60 dark:bg-slate-800' : 'bg-white dark:bg-slate-800'} group`;
+                        li.onclick = () => handleNotiClick(li, noti.MSG_ID, noti.MSG_TYPE);
+                        
+                        li.innerHTML = `
+                            <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${iconBg} group-hover:scale-110 transition">
+                                <span class="material-symbols-outlined text-xl">${icon}</span>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm text-slate-800 dark:text-slate-200 leading-snug break-keep font-medium">${noti.MSG_CONTENT}</p>
+                                <span class="text-xs text-slate-400 mt-1 block">${date}</span>
+                            </div>
+                            ${isUnread ? '<div class="w-2 h-2 rounded-full bg-red-500 mt-1.5 flex-shrink-0 ring-2 ring-white dark:ring-slate-800"></div>' : ''}
+                        `;
+                        list.appendChild(li);
+                    });
+                })
+                .catch(e => list.innerHTML = '<li class="p-8 text-center text-red-400 text-sm">로드 실패</li>');
+        }
+
+        function handleNotiClick(element, msgId, msgType) {
+            fetch('/api/notifications/' + msgId + '/read', { method: 'POST' })
+                .then(res => res.text())
+                .then(result => {
+                    if (result === 'SUCCESS') {
+                        updateBadgeCount();
+                        if (msgType === 'PANEL_REQUEST') { location.href = '/admin/panels'; }
+                        else if (msgType === 'CRITICAL' || msgType === 'WARNING') { location.href = '/admin/alerts'; }
+                        else {
+                            element.classList.remove('bg-orange-50/60'); 
+                            loadNotifications(); 
+                        }
+                    }
+                });
+        }
+
+        function markAllRead() {
+            if(!confirm("모든 알림을 읽음 처리 하시겠습니까?")) return;
+            fetch('/api/notifications/read-all', { method: 'POST' })
+                .then(res => res.text())
+                .then(result => {
+                    if (result === 'SUCCESS') {
+                        updateBadgeCount();
+                        loadNotifications(); 
+                    }
+                });
+        }
+    </script>
+</body>
+</html>

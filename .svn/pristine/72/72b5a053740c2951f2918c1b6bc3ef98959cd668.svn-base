@@ -1,0 +1,42 @@
+package com.future.my.customer;
+
+import com.future.my.mapper.CustomerMapper;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public class CustomerDao {
+
+    private final CustomerMapper customerMapper;
+
+    public CustomerDao(CustomerMapper customerMapper) {
+        this.customerMapper = customerMapper;
+    }
+
+    // 로그인
+    public Customer findActiveCustomerByLogin(String logId, String logPass) {
+        return customerMapper.selectActiveCustomerByLogin(logId, logPass);
+    }
+
+    // 회원가입 중복 체크
+    public boolean existsByLogId(String logId) {
+        return customerMapper.countByLogId(logId) > 0;
+    }
+
+    // 회원가입 저장
+    public void save(Customer customer) {
+        if (customer.getRoleId() == null) {
+            customer.setRoleId(1);
+        }
+        customerMapper.insertCustomer(customer);
+    }
+
+    // 이름 변경
+    public void updateCustomerName(String customerId, String name) {
+        customerMapper.updateCustomerName(customerId, name);
+    }
+
+    // 비밀번호 변경
+    public void updateCustomerPassword(String customerId, String newPassword) {
+        customerMapper.updateCustomerPassword(customerId, newPassword);
+    }
+}

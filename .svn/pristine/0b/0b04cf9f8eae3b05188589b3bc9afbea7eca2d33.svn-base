@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.future.my.mapper.SystemMapper">
+
+    <!-- 제조사 목록 (패널 제조사만) -->
+    <select id="selectPanelManufacturers" resultType="com.future.my.system.ManufacturerDto">
+        SELECT MF_ID as "mfId", MF_NAME as "mfName"
+        FROM MANUFACTURER
+        WHERE PROD_TYPE = 'PNL'
+        ORDER BY MF_NAME ASC
+    </select>
+
+    <!-- 패널 모델 목록 (제조사 ID 기준 조회) -->
+    <select id="selectPanelModelsByMfId" resultType="string">
+        SELECT PNL_NAME
+        FROM PANEL_INFO
+        WHERE MF_ID = #{mfId}
+        ORDER BY PNL_NAME ASC
+    </select>
+
+    <!-- 국가 목록 (ISO_ALPHA2) -->
+    <select id="selectCountryList" resultType="com.future.my.system.CountryDto">
+        SELECT ALPHA2 AS "code", ENG_NAME AS "name"
+        FROM ISO_ALPHA2
+        ORDER BY ENG_NAME ASC
+    </select>
+
+    <!-- 내 발전소 목록 조회 -->
+    <select id="selectSystemList" resultType="com.future.my.system.CustSysDto">
+        SELECT
+            CUST_SYS_ID as "custSysId",
+            -- ADDRESS 컬럼이 없으므로 임의로 생성 (LAT, LON 등 활용 가능하나 일단 유지)
+            '발전소 ' || SUBSTR(CUST_SYS_ID, 3) || ' (' || TO_CHAR(INSTALL_DATE, 'YYYY-MM-DD') || ')' as "systemName",
+            INSTALL_DATE as "installDate"
+        FROM CUST_SYS
+        WHERE CUST_ID = #{custId}
+          AND (DEL_YN IS NULL OR DEL_YN = 'N')
+        ORDER BY CUST_SYS_ID DESC
+    </select>
+    
+    <!-- 시스템 상세 조회 -->
+    <select id="selectSystemDetail" resultType="com.future.my.system.CustSysDetailDto">
+        SELECT
+            cs.CUST_SYS_ID as "custSysId",
+            '발전소 ' || SUBSTR(cs.CUST_SYS_ID, 3) || ' (' || TO_CHAR(cs.INSTALL_DATE, 'YYYY-MM-DD') || ')' as "systemName",
+            m.MF_NAME as "manufacturerName",
+            p.PNL_NAME as "panelName",
+            cs.PNL_CNT as "panelCount",
+            ioc.ENG_NAME as "countryName",
+            cs.REGION_CODE as "regionCode",
+            cs.LAT as "lat",
+            cs.LON as "lon",
+            cs.INSTALL_DATE as "installDate"
+        FROM CUST_SYS cs
+        LEFT JOIN PANEL_INFO p ON cs.PNL_ID = p.PNL_ID
+        LEFT JOIN MANUFACTURER m ON p.MF_ID = m.MF_ID
+        LEFT JOIN ISO_ALPHA2 ioc ON cs.ALPHA2 = ioc.ALPHA2
+        WHERE cs.CUST_SYS_ID = #{custSysId}
+    </select>
+
+    <!-- 발전소 등록 -->
+    <insert id="insertCustomerSystem">
+        <selectKey keyProperty="custSysId" resultType="string" order="BEFORE">
+            SELECT 'CS' || LPAD(NVL(MAX(TO_NUMBER(SUBSTR(CUST_SYS_ID, 3))), 0) + 1, 6, '0')
+            FROM CUST_SYS
+        </selectKey>
+        INSERT INTO CUST_SYS (
+            CUST_SYS_ID,
+            CUST_ID,
+            PNL_ID,
+            INV_ID,    -- 필수(NOT NULL)
+            PNL_CNT,
+            LAT,       -- 컬럼명 수정 (LATITUDE -> LAT)
+            LON,       -- 컬럼명 수정 (LONGITUDE -> LON)
+            INSTALL_DATE,
+            ALPHA2,    -- 국가 코드 (필수)
+            REGION_CODE, -- 우편번호
+            DEL_YN
+        ) VALUES (
+            #{custSysId, jdbcType=VARCHAR},
+            #{custId, jdbcType=VARCHAR},
+            NVL(
+                (SELECT PNL_ID FROM PANEL_INFO WHERE PNL_NAME = #{panelName, jdbcType=VARCHAR} AND ROWNUM = 1),
+                (SELECT PNL_ID FROM PANEL_INFO WHERE ROWNUM = 1)
+            ),
+            (SELECT INV_ID FROM INVERTER_INFO WHERE ROWNUM = 1), -- 임시 인버터 ID
+            #{panelCount, jdbcType=NUMERIC},
+            #{lat, jdbcType=NUMERIC},
+            #{lon, jdbcType=NUMERIC},
+            #{installDate, jdbcType=DATE},
+            #{country, jdbcType=VARCHAR},
+            #{postalCode, jdbcType=VARCHAR},
+            'N'
+        )
+    </insert>
+
+</mapper>

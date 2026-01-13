@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ko" class="light" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>SSAP 관리자 페이지 - 대시보드</title>
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#FFC700',
+                        secondary: '#FF8A00',
+                        accent: '#4FD1C5',
+                        'background-light': '#F5F7FA',
+                        'background-dark': "#0d1220",
+                        'text-primary': '#1E293B',
+                        'text-primary-dark': '#F8FAFC',
+                        'text-secondary': '#64748B',
+                        'text-secondary-dark': '#94A3B8',
+                    },
+                    fontFamily: { sans: ["Noto Sans KR", "sans-serif"] }
+                }
+            }
+        };
+    </script>
+
+    <!-- Google Fonts / Icons -->
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 1;
+        }
+    </style>
+
+    <!-- Dark Mode -->
+    <script>
+        if (localStorage.getItem("theme") === "dark") {
+            document.documentElement.classList.add("dark");
+        }
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            html.classList.toggle("dark");
+            localStorage.setItem("theme",
+                html.classList.contains("dark") ? "dark" : "light"
+            );
+        }
+    </script>
+</head>
+
+<body class="font-sans bg-background-light dark:bg-background-dark text-text-primary dark:text-text-primary-dark">
+
+    <div class="flex">
+
+        <!-- Sidebar -->
+        <aside class="w-64 h-screen bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-700 p-6">
+            <div class="flex items-center gap-3 mb-10">
+                <span class="material-symbols-outlined text-primary text-4xl">admin_panel_settings</span>
+                <h1 class="text-xl font-bold dark:text-white">Admin Console</h1>
+            </div>
+
+            <nav class="flex flex-col gap-2 text-sm font-medium">
+                <a th:href="@{/home}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-lg text-text-secondary dark:text-text-secondary-dark hover:bg-slate-100 dark:hover:bg-slate-800 mb-2 border border-slate-100 dark:border-slate-800">
+                    <span class="material-symbols-outlined">home</span>
+                    메인 홈으로
+                </a>
+
+                <a th:href="@{/admin/dashboard}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-lg bg-gradient-to-r from-secondary to-primary text-white shadow">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    대시보드
+                </a>
+
+                <a th:href="@{/admin/members}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-lg text-text-secondary dark:text-text-secondary-dark hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <span class="material-symbols-outlined">group</span>
+                    회원 관리
+                </a>
+
+                <a th:href="@{/admin/panels}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-lg text-text-secondary dark:text-text-secondary-dark hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <span class="material-symbols-outlined">solar_power</span>
+                    패널 승인
+                </a>
+
+                <a th:href="@{/admin/alerts}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-lg text-text-secondary dark:text-text-secondary-dark hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <span class="material-symbols-outlined">error</span>
+                    알림 로그
+                </a>
+
+                <a th:href="@{/admin/rank}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-lg text-text-secondary dark:text-text-secondary-dark hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <span class="material-symbols-outlined">military_tech</span>
+                    발전량 랭킹
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main -->
+        <main class="flex-1 p-10">
+
+            <!-- Header -->
+            <div class="flex justify-between items-center mb-10">
+                <h2 class="text-2xl font-bold dark:text-white">관리자 대시보드</h2>
+
+                <div class="flex items-center gap-4">
+
+                    <!-- Dark Mode Button -->
+                    <button onclick="toggleDarkMode()"
+                        class="px-4 py-2 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 transition">
+                        <span class="material-symbols-outlined dark:hidden">dark_mode</span>
+                        <span class="material-symbols-outlined hidden dark:block">light_mode</span>
+                    </button>
+
+                    <!-- Profile -->
+                    <div
+                        class="h-10 w-10 rounded-full bg-gradient-to-br from-primary to-secondary flex justify-center items-center text-white font-bold">
+                        A
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
+
+                <div
+                    class="p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow">
+                    <p class="text-sm text-text-secondary dark:text-text-secondary-dark">전체 회원수</p>
+                    <h3 class="text-2xl font-bold mt-1">1,234명</h3>
+                </div>
+
+                <div
+                    class="p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow">
+                    <p class="text-sm text-text-secondary dark:text-text-secondary-dark">등록 패널 수</p>
+                    <h3 class="text-2xl font-bold mt-1">567개</h3>
+                </div>
+
+                <div
+                    class="p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow">
+                    <p class="text-sm text-text-secondary dark:text-text-secondary-dark">이번 달 고장 알림</p>
+                    <h3 class="text-2xl font-bold text-red-500 mt-1">12건</h3>
+                </div>
+
+                <div
+                    class="p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow">
+                    <p class="text-sm text-text-secondary dark:text-text-secondary-dark">데이터 수집 성공률</p>
+                    <h3 class="text-2xl font-bold text-green-500 mt-1">98.7%</h3>
+                </div>
+            </div>
+
+            <!-- Panel Status Chart -->
+            <div
+                class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow p-6 mb-10">
+                <h3 class="text-lg font-bold mb-4">패널 상태 비율</h3>
+
+                <!-- Simple Bar Chart -->
+                <div class="space-y-4">
+
+                    <div>
+                        <p class="text-sm mb-1">정상 (82%)</p>
+                        <div class="h-3 w-full bg-slate-200 dark:bg-slate-700 rounded-full">
+                            <div class="h-3 bg-green-500 rounded-full" style="width:82%"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="text-sm mb-1">점검 필요 (12%)</p>
+                        <div class="h-3 w-full bg-slate-200 dark:bg-slate-700 rounded-full">
+                            <div class="h-3 bg-yellow-500 rounded-full" style="width:12%"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="text-sm mb-1">오류 (6%)</p>
+                        <div class="h-3 w-full bg-slate-200 dark:bg-slate-700 rounded-full">
+                            <div class="h-3 bg-red-500 rounded-full" style="width:6%"></div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Bottom Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                <!-- Recent Alerts -->
+                <div
+                    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow p-6">
+                    <h3 class="text-lg font-bold mb-4">최근 고장 / 알림</h3>
+
+                    <div class="space-y-4">
+
+                        <div
+                            class="flex justify-between items-center border-b border-slate-200 dark:border-slate-700 pb-3">
+                            <div>
+                                <p class="font-medium dark:text-white">주차장 패널</p>
+                                <p class="text-sm text-text-secondary dark:text-text-secondary-dark">출력 급락 감지</p>
+                            </div>
+                            <span class="text-sm text-red-500">2시간 전</span>
+                        </div>
+
+                        <div
+                            class="flex justify-between items-center border-b border-slate-200 dark:border-slate-700 pb-3">
+                            <div>
+                                <p class="font-medium dark:text-white">햇살농장 B동</p>
+                                <p class="text-sm text-text-secondary dark:text-text-secondary-dark">인버터 이상 감지</p>
+                            </div>
+                            <span class="text-sm text-yellow-500">5시간 전</span>
+                        </div>
+
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <p class="font-medium dark:text-white">우리집 1호기</p>
+                                <p class="text-sm text-text-secondary dark:text-text-secondary-dark">데이터 수집 오류</p>
+                            </div>
+                            <span class="text-sm text-red-400">어제</span>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Recent Members -->
+                <div
+                    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow p-6">
+                    <h3 class="text-lg font-bold mb-4">최근 가입 회원</h3>
+
+                    <div class="space-y-4">
+
+                        <div
+                            class="flex justify-between items-center border-b border-slate-200 dark:border-slate-700 pb-3">
+                            <p class="font-medium dark:text-white">홍길동</p>
+                            <span class="text-sm text-text-secondary dark:text-text-secondary-dark">2024-02-12</span>
+                        </div>
+
+                        <div
+                            class="flex justify-between items-center border-b border-slate-200 dark:border-slate-700 pb-3">
+                            <p class="font-medium dark:text-white">김철수</p>
+                            <span class="text-sm text-text-secondary dark:text-text-secondary-dark">2024-02-10</span>
+                        </div>
+
+                        <div class="flex justify-between items-center">
+                            <p class="font-medium dark:text-white">이영희</p>
+                            <span class="text-sm text-text-secondary dark:text-text-secondary-dark">2024-02-09</span>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // URL에서 파라미터(?loginSuccess=true)를 가져옵니다.
+            const urlParams = new URLSearchParams(window.location.search);
+
+            if (urlParams.get('loginSuccess') === 'true') {
+                const Toast = Swal.mixin({
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 3000,
+                    timerProgressBar: true,
+                    didOpen: (toast) => {
+                        toast.addEventListener('mouseenter', Swal.stopTimer)
+                        toast.addEventListener('mouseleave', Swal.resumeTimer)
+                    }
+                });
+
+                Toast.fire({
+                    icon: 'success',
+                    title: '관리자 계정으로 로그인되었습니다.',
+                    text: '오늘도 좋은 하루 되세요!'
+                });
+
+                // 알림을 띄운 후 주소창의 파라미터를 깨끗하게 지웁니다.
+                // (새로고침 시 알림이 또 뜨는 것을 방지)
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+        });
+    </script>
+
+</body>
+
+</html>

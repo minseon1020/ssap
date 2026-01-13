@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title th:text="${pageTitle} ?: 'SSAP - System Management'">SSAP - System Management</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Noto+Sans+KR:wght@300;400;500;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+
+  <style>
+    .main-content {
+      margin-left: 0 !important;
+    }
+
+    .system-page {
+      padding: 38px 40px;
+      max-width: 1400px;
+      margin: 0 auto !important;
+      width: 100%;
+    }
+
+    .system-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .system-title {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #111;
+      margin: 0;
+    }
+
+    .system-desc {
+      margin: 10px 0 0 0;
+      color: #7a8599;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .system-add-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      height: 44px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      color: #7a4b00;
+      background: linear-gradient(90deg, #FFD68A, #FFA84A);
+      box-shadow: 0 8px 20px rgba(255, 168, 74, 0.25);
+      transition: transform .12s ease, opacity .12s ease;
+      white-space: nowrap;
+    }
+
+    .system-add-btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .system-section-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #111;
+      margin: 22px 0 12px 0;
+    }
+
+    .system-table-card {
+      border: 1px solid #e7ebf2;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .system-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .system-table thead th {
+      background: #f7f9fc;
+      color: #606b80;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      padding: 14px 16px;
+    }
+
+    .system-table tbody td {
+      padding: 18px 16px;
+      border-top: 1px solid #eef2f7;
+      font-size: 14px;
+      color: #111;
+    }
+
+    .system-table tbody tr:hover {
+      background: #fafcff;
+    }
+
+    .text-muted {
+      color: #7a8599;
+    }
+
+    @media (max-width: 480px) {
+      .col-id {
+        display: none;
+      }
+    }
+
+    /* 상세보기 버튼 스타일 (페이지 테마 적용) */
+    .btn-detail {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #7a4b00;
+      /* 짙은 갈색/오렌지 텍스트 */
+      background: linear-gradient(90deg, #FFD68A, #FFA84A);
+      border-radius: 8px;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      border: none;
+      box-shadow: 0 2px 6px rgba(255, 168, 74, 0.2);
+    }
+
+    .btn-detail:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(255, 168, 74, 0.3);
+      opacity: 0.95;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col">
+  <!-- Header (기존 sidebar -> header로 교체) -->
+  <header th:replace="~{fragments/header :: navbar(currentMenu='system')}"></header>
+
+  <div class="main-content system-page flex-1">
+    <div class="system-header">
+      <div>
+        <h1 class="system-title">개인 시스템 관리</h1>
+        <p class="system-desc">보유 중인 태양광 발전소 시스템을 관리하고 새로운 시스템을 등록하세요.</p>
+      </div>
+
+      <!-- 등록 페이지로 이동하도록 링크 권장 -->
+      <a th:href="@{/system/register}" class="system-add-btn"> <i class="fas fa-plus"></i> <span>발전소 시스템 등록</span>
+      </a>
+    </div>
+
+    <div class="system-section-title">보유 발전소 시스템</div>
+
+    <div class="system-table-card">
+      <table class="system-table">
+        <thead>
+          <tr>
+            <th class="col-id">시스템 고유 ID</th>
+            <th>시스템 이름</th>
+            <th>설치일</th>
+            <th>관리</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="sys : ${systems}" class="hover:bg-gray-50 transition-colors">
+            <td class="col-id text-muted" th:text="${sys.custSysId}">SSAP-00123</td>
+            <td>
+              <a th:href="@{/system/power/{id}(id=${sys.custSysId})}" th:text="${sys.systemName}"
+                class="font-bold text-[#111] hover:text-[var(--warm-orange)] hover:underline">
+                지역 / 패널 / 인버터
+              </a>
+            </td>
+            <td class="text-muted"
+              th:text="${sys.installDate != null ? #temporals.format(sys.installDate, 'yyyy-MM-dd') : '-'}">2023-05-15
+            </td>
+            <td>
+              <a th:href="@{/system/detail/{id}(id=${sys.custSysId})}" class="btn-detail">
+                상세보기
+              </a>
+            </td>
+          </tr>
+
+          <tr th:if="${systems == null || #lists.isEmpty(systems)}">
+            <td colspan="4" class="text-muted" style="padding:18px 16px;">
+              등록된 발전소 시스템이 없습니다.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer th:replace="~{fragments/footer :: footerFragment}"></footer>
+
+</body>
+
+</html>

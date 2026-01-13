@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${pageTitle} ?: 'SSAP - Solar Insight'">SSAP - Solar Insight</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Noto+Sans+KR:wght@300;400;500;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+
+  <!-- 사이드바 제거 후 여백 + footer 하단 고정(화면 채우기) -->
+  <style>
+    .main-content,
+    .landing-page {
+      margin-left: 0 !important;
+    }
+
+    /* body가 flex-column인 상태(너 CSS)에서 main이 공간을 채우게 */
+    .landing-page {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* =========================
+       Hero 섹션 영상 배경 추가
+       ========================= */
+    .hero-landing {
+      position: relative;
+      width: 100vw;
+      left: 50%;
+      right: 50%;
+      margin-left: -50vw;
+      margin-right: -50vw;
+      min-height: calc(100vh - 70px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #000;
+      /* Fallback for video */
+    }
+
+    /* 영상 레이어 - 화질 보정을 위해 미세한 블러 추가 */
+    .hero-landing .hero-bg-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      pointer-events: none;
+      filter: brightness(0.9) contrast(1.1) blur(1px);
+      /* 화질 노이즈를 뭉개주는 효과 */
+    }
+
+    /* 글자 가독성 + 화질 마스킹용 도트 패턴 오버레이 */
+    .hero-landing .hero-bg-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        linear-gradient(135deg, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0.2) 100%),
+        url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAAXNSR0IArs4c6QAAACRIREFUGF5jYmBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYAMDAAnvA776FfStAAAAAElFTkSuQmCC');
+      /* 미세 도트 패턴 */
+      background-repeat: repeat;
+      pointer-events: none;
+    }
+
+    /* 실제 컨텐츠는 위로 */
+    .hero-landing .hero-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1200px;
+      padding: 0 20px;
+      color: #ffffff;
+      /* Make text white for dark overlay */
+    }
+
+    /* Update title colors for visibility on video */
+    .hero-landing .hero-main-title {
+      background: none;
+      -webkit-text-fill-color: #ffffff;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .hero-landing .hero-main-desc {
+      color: rgba(255, 255, 255, 0.9);
+      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.3);
+    }
+
+    /* 모션 줄이기 설정 사용자는 영상 숨김(선택) */
+    @media (prefers-reduced-motion: reduce) {
+      .hero-landing .hero-bg-video {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Header -->
+  <header th:replace="~{fragments/header :: navbar(currentMenu='')}"></header>
+
+  <!-- Main Content -->
+  <main class="landing-page">
+
+    <!-- Hero Section -->
+    <section class="hero-landing">
+
+      <!-- 1) 배경 영상 -->
+      <video class="hero-bg-video" id="heroVideo" autoplay muted loop playsinline preload="auto">
+        <source th:src="@{/video/landing-bg.mp4(v=2)}" type="video/mp4">
+        <!-- 일부 브라우저 fallback -->
+      </video>
+
+      <script>
+        document.addEventListener('DOMContentLoaded', function () {
+          const video = document.getElementById('heroVideo');
+          if (video) {
+            video.play().catch(error => {
+              console.log("Autoplay was prevented, trying again on user interaction:", error);
+            });
+          }
+        });
+      </script>
+
+      <!-- 2) 가독성 오버레이 -->
+      <div class="hero-bg-overlay"></div>
+
+      <!-- 3) 기존 컨텐츠 -->
+      <div class="hero-content">
+        <h1 class="hero-main-title" th:text="#{hero.title}">태양광 발전량 시뮬레이션 플랫폼</h1>
+        <p class="hero-main-desc" th:text="#{hero.description}">
+          SSAP와 함께 스마트한 에너지 관리를 시작하세요. 정확한 예측으로 수익을 극대화하고 지속가능한 미래를 만듭니다.
+        </p>
+        <div class="hero-buttons">
+          <a th:href="@{/map}" class="btn-hero primary">
+            <i class="fas fa-rocket"></i>
+            <span th:text="#{landing.start}">무료로 시작하기</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Statistics Section -->
+    <section class="stats-showcase">
+      <div class="stats-showcase-grid">
+        <div class="showcase-item">
+          <div class="showcase-number">1,000+</div>
+          <div class="showcase-label" th:text="#{landing.stats.users}">활성 사용자</div>
+        </div>
+        <div class="showcase-item">
+          <div class="showcase-number">500,000+</div>
+          <div class="showcase-label" th:text="#{landing.stats.panels}">등록된 패널</div>
+        </div>
+        <div class="showcase-item">
+          <div class="showcase-number">98.5%</div>
+          <div class="showcase-label" th:text="#{landing.stats.accuracy}">예측 정확도</div>
+        </div>
+        <div class="showcase-item">
+          <div class="showcase-number">24/7</div>
+          <div class="showcase-label" th:text="#{landing.stats.monitoring}">실시간 모니터링</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section">
+      <h2 class="section-title-landing" th:text="#{landing.features.title}">주요 기능</h2>
+      <p class="section-subtitle" th:text="#{landing.features.subtitle}">SSAP이 제공하는 스마트한 솔루션</p>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon-wrapper icon-panel">
+            <i class="fas fa-solar-panel"></i>
+          </div>
+          <div class="feature-title" th:text="#{card.panel.title}">패널 등록</div>
+          <div class="feature-desc" th:text="#{card.panel.desc}">간편하게 태양광 패널 정보를 등록하고 관리하세요.</div>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon-wrapper icon-predict">
+            <i class="fas fa-sync-alt"></i>
+          </div>
+          <div class="feature-title" th:text="#{card.predict.title}">발전량 예측</div>
+          <div class="feature-desc" th:text="#{card.predict.desc}">AI 기반으로 미래 발전량을 정확하게 예측합니다.</div>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon-wrapper icon-analysis">
+            <i class="fas fa-chart-line"></i>
+          </div>
+          <div class="feature-title" th:text="#{card.analysis.title}">수익/탄소량 분석</div>
+          <div class="feature-desc" th:text="#{card.analysis.desc}">예상 수익과 환경 기여도를 한눈에 확인하세요.</div>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon-wrapper icon-alert">
+            <i class="fas fa-bell"></i>
+          </div>
+          <div class="feature-title" th:text="#{card.alert.title}">이상 알림</div>
+          <div class="feature-desc" th:text="#{card.alert.desc}">시스템 이상 발생 시 즉각적인 알림을 받습니다.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+      <h2 class="cta-title" th:text="#{landing.cta.title}">지금 바로 시작하세요</h2>
+      <p class="cta-desc" th:text="#{landing.cta.desc}">무료로 SSAP의 모든 기능을 체험해보세요</p>
+      <a th:href="@{/map}" class="btn-cta">
+        <span th:text="#{landing.cta.button}">무료 체험 시작하기</span>
+        <i class="fas fa-arrow-right"></i>
+      </a>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer th:replace="~{fragments/footer :: footerFragment}"></footer>
+
+</body>
+
+</html>

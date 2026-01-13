@@ -1,0 +1,236 @@
+# Navigation
+nav.home=Home
+nav.map=Power Prediction
+nav.ai=AI Analysis
+nav.system=System Mgmt
+nav.ranking=Ranking
+nav.history=History
+nav.settings=Settings
+nav.logout=Logout
+nav.login=Login
+
+# Page Titles
+page.title.home=SSAP - Dashboard
+page.title.map=SSAP - Power Prediction
+page.title.login=SSAP - Login
+page.title.signup=SSAP - Sign Up
+settings.page.title=Settings
+ranking.page.title=SSAP - Ranking
+password.page.title=SSAP - Forgot Password
+noti.page.title=SSAP - Notification Center
+system.page.title=SSAP - System Management
+
+# Common
+btn.login=Login
+btn.signup=Sign Up
+btn.confirm=Confirm
+btn.cancel=Cancel
+btn.search=Search
+btn.view_more=View More \u2192
+
+# Login Page
+login.heading=SSAP Login
+login.subheading=Solar Simulation and Analysis Platform
+login.label.id=ID
+login.label.password=Password
+login.placeholder.id=Enter your ID
+login.placeholder.password=Enter your password
+login.btn.submit=Login
+login.link.signup=Sign Up
+login.link.forgot_password=Forgot Password
+login.error.invalid=Invalid ID or Password.
+
+# Signup Page
+signup.heading=SSAP Sign Up
+signup.subheading=Please verify email to sign up
+signup.label.email=Email
+signup.label.auth_code=Auth Code
+signup.label.country=Country
+signup.label.name=Name
+signup.label.password=Password
+signup.label.password_confirm=Confirm Password
+signup.placeholder.email=example@email.com
+signup.placeholder.auth_code=- - - - - -
+signup.placeholder.country=Select Country
+signup.placeholder.name=John Doe
+signup.placeholder.password=Enter Password
+signup.placeholder.password_confirm=Re-enter Password
+signup.btn.send_code=Send Code
+signup.btn.verify=Verify
+signup.btn.submit=Sign Up
+signup.alert.email_required=Please enter your email.
+signup.alert.code_sent=Verification code sent to email.
+signup.alert.duplicate=Email already in use.
+signup.alert.invalid_email=Please enter a valid email.
+signup.alert.send_fail=Failed to send email.
+signup.alert.code_required=Please enter the auth code.
+signup.alert.verified=Email verified successfully.
+signup.alert.mismatch=Invalid auth code.
+signup.alert.expired=Auth code expired. Please resend.
+signup.alert.no_code=Please send verification code first.
+signup.alert.verify_first=Please complete email verification first.
+
+# Password Reset Page
+password.heading=Forgot Password
+password.subheading=We will send a temporary password to your registered email.
+password.label.email=Email
+password.placeholder.email=example@email.com
+password.btn.send=Send Temporary Password
+password.btn.back_login=Back to Login
+password.msg.success=A temporary password has been sent to your email.\nPlease check your spam folder if you do not receive it.
+password.msg.error=No account found with that email address.
+
+# Home / Dashboard
+dashboard.welcome=Hello, {0}!
+dashboard.subtitle=Check today's power generation status.
+dashboard.system.select=Select System
+dashboard.link.manage=Manage Generation
+dashboard.title.report=2-Week Forecast Report
+dashboard.stats.today.actual=Today's Actual (kWh)
+dashboard.stats.today.predicted=Today's Predicted (kWh)
+dashboard.stats.month.total=Monthly Total (kWh)
+dashboard.stats.month.revenue=2-Week Revenue (KRW)
+dashboard.chart.btn.gen=Generation
+dashboard.chart.btn.rev=Revenue
+dashboard.chart.label.gen=Predicted Generation (kWh)
+dashboard.chart.label.rev=Predicted Revenue (KRW)
+dashboard.weather.temp=Current Temp
+dashboard.weather.clear=☀️ Clear
+dashboard.weather.clouds_few=⛅ Few Clouds
+dashboard.weather.fog=🌫️ Fog
+dashboard.weather.rain=🌧️ Rain
+dashboard.weather.snow=❄️ Snow
+dashboard.weather.storm=⛈️ Storm
+dashboard.weather.irradiance=Solar Irradiance
+dashboard.weather.wind=Wind Speed
+dashboard.weather.cloud=Cloud Cover
+dashboard.weather.humidity=Humidity
+dashboard.weather.rain_prob=Rain Prob.
+dashboard.weather.sun_time=Sunrise/Sunset
+error.chart.load=Error: Chart library not loaded.
+
+# Map Page
+map.sidebar.location.title=Selected Location
+map.sidebar.address=Address
+map.sidebar.coords=Lat / Lon
+map.sidebar.coords.help=(Manual Input)
+map.sidebar.search.title=Location Search
+map.sidebar.search.placeholder=Zipcode / Address
+map.sidebar.btn.move=Move
+map.sidebar.config.title=System Config
+map.sidebar.capacity.label=Capacity (kW)
+map.sidebar.capacity.option.3=3 kW (Home Avg)
+map.sidebar.capacity.option.6=6 kW
+map.sidebar.capacity.option.10=10 kW
+map.sidebar.capacity.option.custom=Custom Input
+map.sidebar.btn.predict=Predict Generation (2 Weeks)
+map.sidebar.btn.register=Register System Here
+map.sidebar.cta.manage=Manage My Systems
+map.sidebar.cta.login_desc=Login to save predictions and manage your plants.
+map.sidebar.cta.login_btn=Go to Login / Sign Up
+map.manage.back=My Systems
+map.manage.btn.register_now=Register Now
+map.manage.empty=No registered systems.
+map.address.loading=Loading Address...
+map.address.not_found=Address Not Found
+map.alert.google_api_fail=Google Maps API Failed. Check API Key.
+map.unit.kw=kW
+map.unit.count=ea
+map.panel.capacity=Panel Capacity
+map.panel.count=Panel Count
+
+# Settings Page
+settings.heading=Privacy Settings
+settings.subheading=Check and update your account information.
+settings.label.id=ID
+settings.label.name=Name
+settings.label.country=Default Country
+settings.label.current_pw=Current Password
+settings.label.new_pw=New Password
+settings.label.confirm_pw=Confirm New Password
+settings.btn.update=Update
+settings.section.pw.title=Change Password
+settings.section.pw.desc=We recommend changing your password periodically for security.
+settings.btn.pw_toggle=Change Password
+settings.btn.pw_save=Save Changes
+settings.section.withdraw.title=Delete Account
+settings.section.withdraw.desc=Deleting your account is permanent and cannot be undone.
+settings.btn.withdraw=Delete Account
+settings.confirm.withdraw=Are you sure you want to delete your account? This cannot be undone.
+
+# Ranking Page
+ranking.welcome=Hello, {0}!
+ranking.subtitle=Check today's generation efficiency ranking.
+ranking.heading=TOP 50 Efficiency
+ranking.btn.all=All Time
+ranking.btn.month=Last Month
+ranking.table.rank=Rank
+ranking.table.name=System Name
+ranking.table.gen=Total Gen (kW)
+ranking.table.pred=Total Pred (kW)
+ranking.table.efficiency=Efficiency
+ranking.empty=No data available.
+ranking.error.load=Failed to load data.
+
+# Header / Notification
+header.admin.title=Admin Dashboard
+header.noti.title=Notifications
+header.noti.mark_all_read=Mark All Read
+header.noti.empty=No new notifications.
+header.noti.loading=Loading...
+header.noti.error=Failed to load.
+header.noti.confirm_read_all=Mark all notifications as read?
+
+# Notifications Page
+noti.heading=Notification Center
+noti.list.title=Notifications List
+noti.list.recent=Result of last 30 days
+noti.empty=No new notifications.
+
+# System Page
+system.heading=My Systems
+system.desc=Manage your solar systems and register new ones.
+system.btn.add=Register System
+system.btn.detail=Details
+system.section.list=Registered Systems
+system.table.id=System ID
+system.table.name=System Name
+system.table.date=Install Date
+system.table.manage=Manage
+system.empty=No registered systems.
+
+# Landing Page
+landing.start=Get Started for Free
+landing.demo=Watch Demo
+landing.today.generation=Today's Generation
+landing.stats.users=Active Users
+landing.stats.panels=Registered Panels
+landing.stats.accuracy=Prediction Accuracy
+landing.stats.monitoring=Real-time Monitoring
+landing.features.title=Key Features
+landing.features.subtitle=Smart Solutions Provided by SSAP
+landing.cta.title=Start Now
+landing.cta.desc=Experience all features of SSAP for free
+landing.cta.button=Start Free Trial
+landing.footer.tagline=The Beginning of Smart Solar Management
+landing.footer.product=Product
+landing.footer.dashboard=Dashboard
+landing.footer.company=Company
+landing.footer.about=About Us
+landing.footer.contact=Contact
+footer.desc=Start smart solar management with SSAP
+footer.copyright=© 2024 SSAP. All rights reserved.
+
+# Intro / Landing Page (New)
+hero.title=Solar Power Simulation Platform
+hero.description=Start smart energy management with SSAP. Maximize revenue with accurate predictions.
+
+# Feature Cards (New)
+card.panel.title=Register Panel
+card.panel.desc=Easily register and manage solar panel information.
+card.predict.title=Predict Generation
+card.predict.desc=Accurately predict future power generation using AI.
+card.analysis.title=Revenue/Carbon Analysis
+card.analysis.desc=Check expected revenue and environmental contribution at a glance.
+card.alert.title=Alerts
+card.alert.desc=Receive immediate alerts when system issues occur.

@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>SSAP - Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Noto+Sans+KR:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <!-- Local Chart.js -->
+    <script th:src="@{/js/chart.min.js}"></script>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <div th:replace="~{fragments/header :: navbar(currentMenu='home')}"></div>
+
+    <!-- Dashboard Content -->
+    <div class="main-content dashboard">
+        <!-- Welcome Header -->
+        <div class="dashboard-header">
+            <div class="welcome-section">
+
+                <!-- 여기만 바뀜: 세션 이름을 메시지 파라미터로 넣기 -->
+                <h2 th:with="username=${session.loginCustomer != null ? session.loginCustomer.name : 'Guest'}"
+                    th:text="#{dashboard.welcome(${username})}">
+                    안녕하세요!
+                </h2>
+
+                <p class="welcome-subtitle" th:text="#{dashboard.subtitle}">오늘의 발전 현황을 확인하세요.</p>
+            </div>
+            <div class="header-actions">
+                <!-- System Selector -->
+                <form th:if="${session.loginCustomer != null and systemList != null}" th:action="@{/home/selectSystem}"
+                    method="post" style="margin-right: 10px;">
+                    <select name="systemId" onchange="this.form.submit()"
+                        style="padding: 10px; border-radius: 8px; border: 1px solid #ddd; font-family: 'Noto Sans KR';">
+                        <option th:each="sys : ${systemList}" th:value="${sys.custSysId}" th:text="${sys.systemName}"
+                            th:selected="${session.selectedSystemId == sys.custSysId}">
+                            내 발전소 선택
+                        </option>
+                    </select>
+                </form>
+
+                <a class="action-btn primary" th:href="@{/system/power/{id}(id=${session.selectedSystemId})}"
+                    style="text-decoration: none; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-solar-panel" style="margin-right: 8px;"></i>
+                    <span>발전량 관리</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card yellow">
+                <div class="stat-icon">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-label" th:text="#{dashboard.stats.today.actual}">오늘 실제 발전량(kWh)</div>
+                    <div class="stat-value" th:text="${dashboard != null ? dashboard.todayGen : '0.0'}">150.7</div>
+                </div>
+            </div>
+
+            <div class="stat-card blue">
+                <div class="stat-icon">
+                    <i class="fas fa-cloud-sun"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-label" th:text="#{dashboard.stats.today.predicted}">오늘 예측 발전량(kWh)</div>
+                    <div class="stat-value" th:text="${dashboard != null ? dashboard.todayPred : '0.0'}">145.2</div>
+                </div>
+            </div>
+
+            <div class="stat-card white">
+                <div class="stat-icon">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-label">이번 달 누적 발전량(kWh)</div>
+                    <div class="stat-value" th:text="${dashboard != null ? dashboard.monthTotal : '0.0'}">2,120.5</div>
+                </div>
+            </div>
+
+            <div class="stat-card green">
+                <div class="stat-icon">
+                    <i class="fas fa-won-sign"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-label">향후 2주 예상 수익(원)</div>
+                    <div class="stat-value"
+                        th:text="${dashboard != null ? #numbers.formatInteger(dashboard.monthRevenue, 0, 'COMMA') : '0'}">
+                        318,075</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart and Alerts Section -->
+        <div class="dashboard-bottom">
+            <!-- Chart Section -->
+            <div class="chart-section">
+                <div class="section-header"
+                    style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+                    <h5 class="card-title" style="margin: 0; font-weight: 700; font-size: 1.1rem;">향후 2주 리포트</h5>
+
+                    <!-- Custom Styled Buttons Internal Style -->
+                    <style>
+                        .chart-toggle-group {
+                            background: #f8f9fa;
+                            border-radius: 50px;
+                            padding: 4px;
+                            display: inline-flex;
+                            gap: 2px;
+                            border: 1px solid #e9ecef;
+                        }
+
+                        .chart-btn {
+                            border: none;
+                            background: transparent;
+                            padding: 6px 18px;
+                            border-radius: 50px;
+                            font-size: 0.85rem;
+                            font-weight: 600;
+                            color: #adb5bd;
+                            cursor: pointer;
+                            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+                            display: flex;
+                            align-items: center;
+                            gap: 6px;
+                        }
+
+                        .chart-btn i {
+                            font-size: 0.9em;
+                        }
+
+                        .chart-btn:hover {
+                            color: #495057;
+                        }
+
+                        /* Generate Active */
+                        .chart-btn.active-gen {
+                            background: #fff;
+                            color: #FFD700;
+                            box-shadow: 0 2px 6px rgba(255, 215, 0, 0.25);
+                            transform: translateY(-1px);
+                        }
+
+                        /* Revenue Active */
+                        .chart-btn.active-rev {
+                            background: #fff;
+                            color: #28a745;
+                            box-shadow: 0 2px 6px rgba(40, 167, 69, 0.25);
+                            transform: translateY(-1px);
+                        }
+                    </style>
+
+                    <div class="chart-toggle-group">
+                        <button type="button" class="chart-btn active-gen" id="btnGen" onclick="updateChart('gen')">
+                            <i class="fas fa-bolt"></i>발전량
+                        </button>
+                        <button type="button" class="chart-btn" id="btnRev" onclick="updateChart('rev')">
+                            <i class="fas fa-won-sign"></i>수익
+                        </button>
+                    </div>
+                </div>
+                <div class="chart-container" style="height: 300px; position: relative;">
+                    <canvas id="generationChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Weather Section (Detailed & Cute) -->
+            <div class="alerts-section">
+
+
+                <!-- Main Weather Card -->
+                <div class="weather-card"
+                    style="background: linear-gradient(180deg, #a1c4fd 0%, #c2e9fb 100%); border-radius: 24px; padding: 24px; box-shadow: 0 8px 32px rgba(161, 196, 253, 0.4); color: #1a3b6e; position: relative; overflow: hidden;"
+                    th:if="${dashboard != null}">
+
+                    <!-- Background Decoration (Cloud) -->
+                    <div
+                        style="position: absolute; top: -20px; right: -20px; font-size: 150px; opacity: 0.2; color: white;">
+                        <i class="fas fa-cloud"></i>
+                    </div>
+
+                    <!-- Top: Current Status -->
+                    <div
+                        style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; position: relative; z-index: 1;">
+                        <div>
+                            <div style="font-size: 1.1rem; font-weight: 600; opacity: 0.8; margin-bottom: 4px;">현재 기온
+                            </div>
+                            <div style="font-size: 3.5rem; font-weight: 800; line-height: 1;">
+                                <span th:text="${dashboard.weatherTemp}">24</span><span
+                                    style="font-size: 2rem;">°C</span>
+                            </div>
+                            <div style="font-size: 1.2rem; font-weight: 600; margin-top: 8px;">
+                                <span th:if="${dashboard.weatherCode == 0}">☀️ 맑음</span>
+                                <span th:if="${dashboard.weatherCode > 0 && dashboard.weatherCode <= 3}">⛅ 구름 조금</span>
+                                <span th:if="${dashboard.weatherCode == 45 || dashboard.weatherCode == 48}">🌫️
+                                    안개</span>
+                                <span th:if="${dashboard.weatherCode >= 51 && dashboard.weatherCode <= 67}">🌧️ 비</span>
+                                <span th:if="${dashboard.weatherCode >= 71 && dashboard.weatherCode <= 77}">❄️ 눈</span>
+                                <span th:if="${dashboard.weatherCode >= 80}">⛈️ 폭우/뇌우</span>
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <!-- Current Weather Icon (Large) -->
+                            <i class="fas fa-sun"
+                                style="font-size: 5rem; color: #fff; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1));"
+                                th:if="${dashboard.weatherCode == 0}"></i>
+                            <i class="fas fa-cloud-sun" style="font-size: 5rem; color: #fff;"
+                                th:if="${dashboard.weatherCode > 0 && dashboard.weatherCode <= 3}"></i>
+                            <i class="fas fa-cloud-rain" style="font-size: 5rem; color: #fff;"
+                                th:if="${dashboard.weatherCode >= 51}"></i>
+                            <i class="fas fa-snowflake" style="font-size: 5rem; color: #fff;"
+                                th:if="${dashboard.weatherCode >= 71}"></i>
+                        </div>
+                    </div>
+
+                    <!-- Bottom: Details Grid -->
+                    <div
+                        style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; background: rgba(255, 255, 255, 0.4); border-radius: 16px; padding: 16px; backdrop-filter: blur(5px);">
+
+                        <!-- 1. Solar Irradiance -->
+                        <div style="text-align: center;">
+                            <div style="font-size: 1.5rem; margin-bottom: 4px;">☀️</div>
+                            <div style="font-size: 0.8rem; opacity: 0.8;">일조량</div>
+                            <div style="font-weight: 700; font-size: 0.95rem;"
+                                th:text="${dashboard.solarIrradiance} + 'W'">500W</div>
+                        </div>
+
+                        <!-- 2. Wind Speed -->
+                        <div style="text-align: center;">
+                            <div style="font-size: 1.5rem; margin-bottom: 4px;">💨</div>
+                            <div style="font-size: 0.8rem; opacity: 0.8;">풍속</div>
+                            <div style="font-weight: 700; font-size: 0.95rem;" th:text="${dashboard.windSpeed} + 'm/s'">
+                                3.2m/s</div>
+                        </div>
+
+                        <!-- 3. Cloud Cover -->
+                        <div style="text-align: center;">
+                            <div style="font-size: 1.5rem; margin-bottom: 4px;">☁️</div>
+                            <div style="font-size: 0.8rem; opacity: 0.8;">구름</div>
+                            <div style="font-weight: 700; font-size: 0.95rem;" th:text="${dashboard.cloudCover} + '%'">
+                                15%</div>
+                        </div>
+
+                        <!-- 4. Humidity -->
+                        <div style="text-align: center;">
+                            <div style="font-size: 1.5rem; margin-bottom: 4px;">💧</div>
+                            <div style="font-size: 0.8rem; opacity: 0.8;">습도</div>
+                            <div style="font-weight: 700; font-size: 0.95rem;" th:text="${dashboard.humidity} + '%'">45%
+                            </div>
+                        </div>
+
+                        <!-- 5. Rain Prob -->
+                        <div style="text-align: center;">
+                            <div style="font-size: 1.5rem; margin-bottom: 4px;">☔</div>
+                            <div style="font-size: 0.8rem; opacity: 0.8;">강수확률</div>
+                            <div style="font-weight: 700; font-size: 0.95rem;" th:text="${dashboard.rainProb} + '%'">0%
+                            </div>
+                        </div>
+
+                        <!-- 6. Sun Time -->
+                        <div style="text-align: center;">
+                            <div style="font-size: 1.5rem; margin-bottom: 4px;">🌅</div>
+                            <div style="font-size: 0.8rem; opacity: 0.8;">일출/일몰</div>
+                            <div style="font-weight: 700; font-size: 0.8rem;">
+                                <span th:text="${dashboard.sunrise}">06:00</span> ~ <span
+                                    th:text="${dashboard.sunset}">19:00</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            <!-- Robust Data Transfer: Render to hidden elements -->
+            <div id="raw-labels" style="display:none;" th:text="${dashboard != null ? dashboard.chartLabels : '[]'}">
+            </div>
+            <div id="raw-values" style="display:none;" th:text="${dashboard != null ? dashboard.chartData : '[]'}">
+            </div>
+        </div>
+        <!-- Spacer for Footer -->
+        <div style="height: 40px;"></div>
+    </div>
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script>
+        function changeLanguage(lang) {
+            window.location.href = window.location.pathname + '?lang=' + lang;
+        }
+
+        let chartInstance = null;
+        let labels = [];
+        let genData = [];
+        let revData = [];
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Debug: Check Library
+            if (typeof Chart === 'undefined') {
+                alert('오류: 차트 라이브러리(Chart.js)가 로드되지 않았습니다.\n새로고침을 해도 안 되면 관리자에게 문의하세요.');
+                return;
+            }
+
+            // Read from DOM
+            const labelsStr = document.getElementById('raw-labels').textContent.trim();
+            const valuesStr = document.getElementById('raw-values').textContent.trim();
+
+            console.log("Labels:", labelsStr);
+            console.log("Values:", valuesStr); // Check console if possible
+
+            // Parse Labels
+            try {
+                if (labelsStr && labelsStr.length > 2 && labelsStr !== '[]') {
+                    labels = labelsStr.replace(/^\[|\]$/g, '').split(',').map(s => s.trim());
+                } else {
+                    labels = ['11-01', '11-02', '11-03', '11-04', '11-05', '11-06', '11-07']; // Dummy
+                }
+            } catch (e) {
+                console.error("Labels error", e);
+                labels = [];
+            }
+
+            // Parse Values
+            try {
+                if (valuesStr && valuesStr.length > 2 && valuesStr !== '[]') {
+                    genData = valuesStr.replace(/^\[|\]$/g, '').split(',').map(s => parseFloat(s.trim()));
+                } else {
+                    genData = [10, 20, 15, 30, 25, 40, 35]; // Dummy
+                }
+            } catch (e) {
+                console.error("Values error", e);
+                genData = [];
+            }
+
+            // Failsafe Logic
+            if (labels.length === 0) labels = ['No Data'];
+            if (genData.length === 0) genData = [0];
+
+            // Calculate Revenue
+            revData = genData.map(v => Math.round(v * 163));
+
+            // Init Chart
+            try {
+                renderChart('gen');
+                console.log("Chart rendered successfully");
+            } catch (e) {
+                alert("차트 그리기 오류: " + e.message);
+            }
+        });
+
+        function updateChart(type) {
+            const btnGen = document.getElementById('btnGen');
+            const btnRev = document.getElementById('btnRev');
+
+            if (type === 'gen') {
+                btnGen.classList.add('active-gen');
+                btnRev.classList.remove('active-rev');
+                renderChart('gen');
+            } else {
+                btnGen.classList.remove('active-gen');
+                btnRev.classList.add('active-rev');
+                renderChart('rev');
+            }
+        }
+
+        function renderChart(type) {
+            const ctx = document.getElementById('generationChart').getContext('2d');
+
+            let data = (type === 'gen') ? genData : revData;
+            let label = (type === 'gen') ? '예상 발전량 (kWh)' : '예상 수익 (원)';
+            let color = (type === 'gen') ? '#FFD700' : '#28a745';
+            let bg = (type === 'gen') ? 'rgba(255, 215, 0, 0.1)' : 'rgba(40, 167, 69, 0.1)';
+
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: label,
+                        data: data,
+                        borderColor: color,
+                        backgroundColor: bg,
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 3,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: color,
+                        pointHoverRadius: 6,
+                        pointHoverBackgroundColor: color,
+                        pointHoverBorderColor: '#fff',
+                        pointHoverBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                            titleColor: '#333',
+                            bodyColor: '#666',
+                            borderColor: '#eee',
+                            borderWidth: 1,
+                            padding: 10,
+                            callbacks: {
+                                label: function (context) {
+                                    let val = context.parsed.y;
+                                    if (type === 'rev') val = val.toLocaleString();
+                                    return label + ': ' + val;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(0, 0, 0, 0.05)', drawBorder: false },
+                            ticks: { font: { size: 12 }, color: '#666' }
+                        },
+                        x: {
+                            grid: { display: false, drawBorder: false },
+                            ticks: { font: { size: 12 }, color: '#666' }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+
+</body>
+
+</html>
